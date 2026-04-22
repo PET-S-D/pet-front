@@ -1,16 +1,37 @@
-# React + Vite
+# pet-front
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+[![Frontend CI](https://github.com/PET-S-D/pet-front/actions/workflows/ci.yml/badge.svg)](https://github.com/PET-S-D/pet-front/actions/workflows/ci.yml)
 
-Currently, two official plugins are available:
+Frontend do projeto PET, desenvolvido com React + Vite.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- React 19
+- Vite 8
+- React Router DOM 7
+- ESLint + Prettier
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Configuração local
 
-## Expanding the ESLint configuration
+```bash
+# Instalar dependências
+npm install
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+# Servidor de desenvolvimento
+npm run dev
+
+# Lint
+npm run lint
+
+# Build de produção
+npm run build
+```
+
+## CI
+
+O pipeline roda automaticamente em push e PR para `main` e `develop`:
+
+| Job | Ferramenta |
+|-----|-----------|
+| Lint | `eslint` |
+| Build | `vite build` |
