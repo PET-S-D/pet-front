@@ -23,9 +23,21 @@ npm run dev
 # Lint
 npm run lint
 
+# Formatar código (Prettier)
+npm run format
+
 # Build de produção
 npm run build
 ```
+
+## Editor
+
+Abrindo o repositório no **VS Code**, ele sugere as extensões recomendadas
+(ESLint, Prettier, EditorConfig). Ao aceitar, o **format on save** com Prettier
+e o **fix on save** com ESLint ficam ativos automaticamente — basta salvar.
+
+Detalhes, troubleshooting e setup para outros editores em
+[`docs/dev/eslint-prettier.md`](docs/dev/eslint-prettier.md).
 
 ## CI
 
