@@ -56,9 +56,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <p className="token-hint">
-            🔐 Autenticado via JWT · token salvo no localStorage
-          </p>
+          <p className="token-hint">🔐 Autenticado via JWT · token salvo no localStorage</p>
         </div>
       </div>
     </div>
