@@ -37,6 +37,22 @@ npm run storybook
 npm run build-storybook
 ```
 
+## Docker
+
+### Desenvolvimento com hot-reload
+```bash
+docker compose up app-dev
+```
+Acesse em `http://localhost:5173`
+
+### Produção
+```bash
+docker compose up app-prod
+```
+Acesse em `http://localhost:3000`
+
+Para instruções detalhadas, veja [DOCKER_MANUAL.md](DOCKER_MANUAL.md).
+
 ## Design System
 
 O catálogo completo dos componentes vive no **Storybook** (`npm run storybook`).
