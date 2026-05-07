@@ -1,0 +1,68 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+}
+
+/* ----- Variantes genericas (semantica) ----- */
+.neutral {
+  background: var(--color-gray-100);
+  color: var(--color-gray-700);
+}
+.info {
+  background: var(--color-info-bg);
+  color: var(--color-cyan-dark);
+}
+.success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+/* ----- Variantes de estado de Caso (dominio) ----- */
+.case-aberto {
+  background: #dbeafe;
+  color: var(--color-case-aberto);
+}
+.case-em_discussao {
+  background: var(--color-warning-bg);
+  color: var(--color-case-em-discussao);
+}
+.case-aguardando_reuniao {
+  background: #ede9fe;
+  color: var(--color-case-aguardando-reuniao);
+}
+.case-aguardando_complemento {
+  background: #fef9c3;
+  color: var(--color-case-aguardando-complemento);
+}
+.case-encerrado {
+  background: var(--color-success-bg);
+  color: var(--color-case-encerrado);
+}
+.case-recusado {
+  background: var(--color-danger-bg);
+  color: var(--color-case-recusado);
+}

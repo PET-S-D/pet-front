@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
+import { Button, Input } from '../../components/ui'
 import styles from './Login.module.css'
 
 export default function Login() {
@@ -37,7 +38,9 @@ export default function Login() {
           <h1 className={styles.brandName}>
             Matrici<span className={styles.brandAt}>@</span>mente
           </h1>
-          <p className={styles.brandTagline}>Apoio especializado a um clique de distância</p>
+          <p className={styles.brandTagline}>
+            Apoio especializado a um clique de distância
+          </p>
         </div>
         <div className={styles.brandCircles} aria-hidden="true">
           <span className={`${styles.circle} ${styles.c1}`} />
@@ -54,33 +57,26 @@ export default function Login() {
           </div>
 
           <form onSubmit={handleSubmit} className={styles.loginForm}>
-            <div className={styles.field}>
-              <label htmlFor="username">Usuário</label>
-              <input
-                id="username"
-                name="username"
-                type="text"
-                autoComplete="username"
-                value={form.username}
-                onChange={handleChange}
-                placeholder="Digite seu usuário"
-                required
-              />
-            </div>
+            <Input
+              label="Usuário"
+              name="username"
+              autoComplete="username"
+              value={form.username}
+              onChange={handleChange}
+              placeholder="Digite seu usuário"
+              required
+            />
 
-            <div className={styles.field}>
-              <label htmlFor="password">Senha</label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                value={form.password}
-                onChange={handleChange}
-                placeholder="Digite sua senha"
-                required
-              />
-            </div>
+            <Input
+              label="Senha"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              value={form.password}
+              onChange={handleChange}
+              placeholder="Digite sua senha"
+              required
+            />
 
             {error && (
               <div className={styles.errorBox} role="alert">
@@ -88,16 +84,9 @@ export default function Login() {
               </div>
             )}
 
-            <button type="submit" disabled={loading} className={styles.btnLogin}>
-              {loading ? (
-                <span className={styles.btnLoading}>
-                  <span className={styles.spinner} />
-                  Entrando...
-                </span>
-              ) : (
-                'Entrar'
-              )}
-            </button>
+            <Button type="submit" block loading={loading} size="lg">
+              {loading ? 'Entrando...' : 'Entrar'}
+            </Button>
           </form>
         </div>
       </div>
