@@ -10,6 +10,7 @@ Frontend do projeto PET, desenvolvido com React + Vite.
 - Vite 8
 - React Router DOM 7
 - ESLint + Prettier
+- Storybook 10 (catálogo do Design System)
 
 ## Configuração local
 
@@ -28,7 +29,19 @@ npm run format
 
 # Build de produção
 npm run build
+
+# Storybook (catálogo de componentes em http://localhost:6006)
+npm run storybook
+
+# Build estático do Storybook
+npm run build-storybook
 ```
+
+## Design System
+
+O catálogo completo dos componentes vive no **Storybook** (`npm run storybook`).
+A documentação textual (tokens, princípios, API de cada componente, checklist
+de acessibilidade) está em [`docs/design-system.md`](docs/design-system.md).
 
 ## Editor
 

@@ -28,3 +28,6 @@ jobs:
 
       - name: Build de produção
         run: npm run build
+
+      - name: Build do Storybook
+        run: npm run build-storybook
