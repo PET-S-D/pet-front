@@ -5,6 +5,9 @@
 > não está coberto, abra um PR estendendo o sistema antes de criar
 > variações pontuais.
 
+> 🎨 **Catálogo visual interativo:** `npm run storybook` (http://localhost:6006).
+> Cada componente tem stories cobrindo variantes, sizes e estados.
+
 ---
 
 ## 1. Princípios
