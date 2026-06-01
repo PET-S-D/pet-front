@@ -8,14 +8,12 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const navigate = useNavigate()
   const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(
+    () => !!localStorage.getItem('access_token')
+  )
 
   useEffect(() => {
-    const token = localStorage.getItem('access_token')
-    if (!token) {
-      setLoading(false)
-      return
-    }
+    if (!loading) return
     api
       .get('/auth/me/')
       .then(({ data }) => setUser(data))
@@ -24,7 +22,7 @@ export function AuthProvider({ children }) {
         localStorage.removeItem('refresh_token')
       })
       .finally(() => setLoading(false))
-  }, [])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function login(credentials) {
     const { data } = await api.post('/auth/login/', credentials)
@@ -53,6 +51,7 @@ AuthProvider.propTypes = {
   children: PropTypes.node.isRequired,
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider')
