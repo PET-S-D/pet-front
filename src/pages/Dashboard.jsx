@@ -1,28 +1,8 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import api from '../services/api'
+import { useAuth } from '../contexts/AuthContext'
 import './Dashboard.css'
 
 export default function Dashboard() {
-  const navigate = useNavigate()
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    api
-      .get('/auth/me/')
-      .then(({ data }) => setUser(data))
-      .catch(() => navigate('/login'))
-      .finally(() => setLoading(false))
-  }, [navigate])
-
-  function logout() {
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('refresh_token')
-    navigate('/login')
-  }
-
-  if (loading) return <div className="dashboard-loading">Carregando...</div>
+  const { user, logout } = useAuth()
 
   return (
     <div className="dashboard-container">

@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import api from '../../services/api'
+import { useAuth } from '../../contexts/AuthContext'
 import { Button, Input } from '../../components/ui'
 import styles from './Login.module.css'
 
 export default function Login() {
-  const navigate = useNavigate()
+  const { login } = useAuth()
   const [form, setForm] = useState({ username: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -19,10 +18,7 @@ export default function Login() {
     setError('')
     setLoading(true)
     try {
-      const { data } = await api.post('/auth/login/', form)
-      localStorage.setItem('access_token', data.access)
-      localStorage.setItem('refresh_token', data.refresh)
-      navigate('/dashboard')
+      await login(form)
     } catch {
       setError('Usuário ou senha inválidos.')
     } finally {
