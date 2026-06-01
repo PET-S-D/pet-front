@@ -34,7 +34,7 @@ export default function Login() {
     <div className={styles.loginWrapper}>
       <div className={styles.loginBrand}>
         <div className={styles.brandContent}>
-          <img src="images/Matrici@mente Icon 1.png" alt="" />
+          <img src="images/Matrici@mente Icon 1.png" alt="" className={styles.brandLogo} />
           <h1 className={styles.brandName}>
             Matrici<span className={styles.brandAt}>@</span>mente
           </h1>
