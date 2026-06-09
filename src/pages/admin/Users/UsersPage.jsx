@@ -19,10 +19,13 @@ export default function UsersPage() {
 
   const authReady = !!authUser && authUser.perfil === 'ADMIN'
 
-  // Listagem
+  // filters = estado dos inputs do form (não dispara fetch)
+  // appliedFilters = filtros efetivamente aplicados (dispara fetch via useCallback)
+  const [filters, setFilters] = useState({ search: '', perfil: '', is_active: '' })
+  const [appliedFilters, setAppliedFilters] = useState({ search: '', perfil: '', is_active: '' })
+
   const [users, setUsers] = useState([])
   const [pagination, setPagination] = useState({ page: 1, count: 0, totalPages: 1 })
-  const [filters, setFilters] = useState({ search: '', perfil: '', is_active: '' })
   const [listLoading, setListLoading] = useState(false)
   const [listError, setListError] = useState('')
 
@@ -31,7 +34,7 @@ export default function UsersPage() {
       setListLoading(true)
       setListError('')
       try {
-        const { data } = await listUsers({ ...filters, page })
+        const { data } = await listUsers({ ...appliedFilters, page })
         setUsers(data.results ?? [])
         const pageSize = data.results?.length || 10
         const totalPages = Math.ceil((data.count ?? 0) / pageSize) || 1
@@ -42,7 +45,7 @@ export default function UsersPage() {
         setListLoading(false)
       }
     },
-    [filters]
+    [appliedFilters]
   )
 
   useEffect(() => {
@@ -55,7 +58,7 @@ export default function UsersPage() {
 
   function handleFilterSubmit(e) {
     e.preventDefault()
-    fetchUsers(1)
+    setAppliedFilters({ ...filters }) // dispara fetchUsers via useCallback dep
   }
 
   // Modal
@@ -74,7 +77,10 @@ export default function UsersPage() {
 
   function handleModalSuccess() {
     setModalOpen(false)
-    fetchUsers(pagination.page)
+    // criar: volta p/ página 1 (novo usuário pode estar lá)
+    // editar: mantém página atual
+    const targetPage = selectedUser ? pagination.page : 1
+    fetchUsers(targetPage)
   }
 
   // Toggle ativo/inativo
