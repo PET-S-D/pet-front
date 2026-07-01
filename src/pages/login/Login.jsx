@@ -5,7 +5,7 @@ import styles from './Login.module.css'
 
 export default function Login() {
   const { login } = useAuth()
-  const [form, setForm] = useState({ username: '', password: '' })
+  const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -54,12 +54,13 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className={styles.loginForm}>
             <Input
-              label="Usuário"
-              name="username"
-              autoComplete="username"
-              value={form.username}
+              label="E-mail"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={form.email}
               onChange={handleChange}
-              placeholder="Digite seu usuário"
+              placeholder="Digite seu e-mail"
               required
             />
 
