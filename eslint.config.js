@@ -9,7 +9,7 @@ import react from 'eslint-plugin-react'
 import prettier from 'eslint-config-prettier'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
-export default defineConfig([globalIgnores(['dist']), {
+export default defineConfig([globalIgnores(['dist', 'storybook-static']), {
   files: ['**/*.{js,jsx}'],
   extends: [
     js.configs.recommended,
