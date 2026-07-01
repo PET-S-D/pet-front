@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import Login from './pages/login/Login'
 import Dashboard from './pages/Dashboard'
+import ProfilePage from './pages/profile/ProfilePage'
 import UsersPage from './pages/admin/Users/UsersPage'
 
 function PrivateRoute({ children }) {
@@ -26,6 +27,14 @@ export default function App() {
             element={
               <PrivateRoute>
                 <Dashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/perfil"
+            element={
+              <PrivateRoute>
+                <ProfilePage />
               </PrivateRoute>
             }
           />
