@@ -39,4 +39,10 @@ export default defineConfig([globalIgnores(['dist', 'storybook-static']), {
     'react/prop-types': 'warn',
     'react/jsx-no-target-blank': 'error',
   },
+}, {
+  // Testes E2E e config do Playwright rodam em ambiente Node.
+  files: ['e2e/**/*.{js,jsx}', 'playwright.config.js'],
+  languageOptions: {
+    globals: { ...globals.node },
+  },
 }, ...storybook.configs["flat/recommended"]])
