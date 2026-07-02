@@ -25,7 +25,15 @@ api.interceptors.response.use(
   async (error) => {
     const original = error.config
 
-    if (error.response?.status !== 401 || original._retry) {
+    // Endpoints de autenticação (login/refresh) tratam o próprio 401 —
+    // não faz sentido tentar renovar o token nesses casos. Deixa o erro
+    // fluir para quem chamou (ex.: a tela de login exibir "credenciais
+    // inválidas") em vez de redirecionar/recarregar a página.
+    const isAuthEndpoint = /\/auth\/(login|token\/refresh)\/?$/.test(
+      original?.url || ''
+    )
+
+    if (error.response?.status !== 401 || original._retry || isAuthEndpoint) {
       return Promise.reject(error)
     }
 
