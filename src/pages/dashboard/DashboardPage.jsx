@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { listCasos, ESTADOS } from '../../services/casosService'
 import { Badge, Button, Card, CardBody, CardHeader, Input } from '../../components/ui'
@@ -12,6 +13,7 @@ function formatarData(iso) {
 
 export default function DashboardPage() {
   const { user } = useAuth()
+  const navigate = useNavigate()
 
   // filters = inputs do form; applied = filtros que disparam fetch
   const [filters, setFilters] = useState({ search: '', estado: '' })
@@ -150,6 +152,7 @@ export default function DashboardPage() {
                     <th>Criador</th>
                     <th>Estado</th>
                     <th>Aberto em</th>
+                    <th aria-label="Ações" />
                   </tr>
                 </thead>
                 <tbody>
@@ -166,6 +169,15 @@ export default function DashboardPage() {
                         <Badge caseState={c.estado} withDot />
                       </td>
                       <td className={styles.cellMuted}>{formatarData(c.created_at)}</td>
+                      <td className={styles.cellAction}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => navigate(`/casos/${c.id}`)}
+                        >
+                          Ver
+                        </Button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
