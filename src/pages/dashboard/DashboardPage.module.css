@@ -136,6 +136,15 @@
   margin-bottom: var(--space-4);
 }
 
+.feedbackBox {
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-success);
+}
+
 @media (max-width: 640px) {
   .page {
     padding: var(--space-4);
