@@ -37,6 +37,14 @@ async function mockLoginSuccess(page) {
       body: JSON.stringify(ADMIN_ME),
     })
   )
+  // O dashboard carrega a lista de casos ao montar.
+  await page.route('**/api/casos/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ count: 0, next: null, previous: null, results: [] }),
+    })
+  )
 }
 
 /** Mocka o endpoint de login com resposta de falha (401). */
@@ -62,7 +70,9 @@ test.describe('Fluxo de login', () => {
     await page.getByRole('button', { name: 'Entrar' }).click()
 
     await expect(page).toHaveURL(/\/dashboard$/)
-    await expect(page.getByText('Front e back conectados com sucesso')).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Meus casos' })
+    ).toBeVisible()
   })
 
   test('login com credenciais inválidas mostra erro', async ({ page }) => {

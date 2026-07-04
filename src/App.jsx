@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import Login from './pages/login/Login'
-import Dashboard from './pages/Dashboard'
+import DashboardPage from './pages/dashboard/DashboardPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import UsersPage from './pages/admin/Users/UsersPage'
 
@@ -26,7 +26,7 @@ export default function App() {
             path="/dashboard"
             element={
               <PrivateRoute>
-                <Dashboard />
+                <DashboardPage />
               </PrivateRoute>
             }
           />
