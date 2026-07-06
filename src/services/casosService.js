@@ -27,3 +27,15 @@ export function getCaso(id) {
 export function createCaso(data) {
   return api.post('/casos/', data)
 }
+
+export function listComentarios(id) {
+  return api.get(`/casos/${id}/comentarios/`)
+}
+
+export function addComentario(id, texto) {
+  return api.post(`/casos/${id}/comentarios/`, { texto })
+}
+
+export function transicionarCaso(id, estado, motivo = '') {
+  return api.post(`/casos/${id}/transicao/`, { estado, motivo })
+}
