@@ -171,6 +171,43 @@
   color: var(--color-gray-500);
 }
 
+/* Discussão (comentários) */
+.comentarioForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.comentarioInput {
+  padding: var(--space-3);
+  border: 1.5px solid var(--color-gray-200);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-700);
+  background: var(--color-white);
+  resize: vertical;
+  min-height: 72px;
+  line-height: var(--line-height-normal);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.comentarioInput:focus-visible {
+  outline: none;
+  border-color: var(--color-cyan);
+  box-shadow: var(--shadow-focus);
+}
+
+.comentarioActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.fieldError {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+}
+
 @media (max-width: 640px) {
   .page {
     padding: var(--space-4);
