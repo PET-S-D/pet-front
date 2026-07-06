@@ -5,9 +5,64 @@ import {
   addComentario,
   getCaso,
   listComentarios,
+  transicionarCaso,
 } from '../../services/casosService'
-import { Badge, Button, Card, CardBody, CardHeader } from '../../components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  Modal,
+} from '../../components/ui'
 import styles from './CasoDetailPage.module.css'
+
+// Ações contextuais por papel e estado atual — espelha a máquina de estados
+// do backend (casos/transitions.py). `motivo: true` abre campo obrigatório.
+const ACOES_POR_PAPEL = {
+  ESPECIALISTA_DESTINO: {
+    ABERTO: [
+      { estado: 'EM_DISCUSSAO', label: 'Iniciar discussão' },
+      { estado: 'RECUSADO', label: 'Recusar caso', motivo: true, variant: 'danger' },
+    ],
+    EM_DISCUSSAO: [
+      { estado: 'AGUARDANDO_REUNIAO', label: 'Marcar reunião' },
+      {
+        estado: 'AGUARDANDO_COMPLEMENTO',
+        label: 'Solicitar complemento',
+        motivo: true,
+      },
+      { estado: 'ENCERRADO', label: 'Encerrar caso' },
+    ],
+    AGUARDANDO_REUNIAO: [
+      { estado: 'EM_DISCUSSAO', label: 'Retomar discussão' },
+      { estado: 'ENCERRADO', label: 'Encerrar caso' },
+    ],
+    AGUARDANDO_COMPLEMENTO: [
+      { estado: 'EM_DISCUSSAO', label: 'Retomar discussão' },
+    ],
+  },
+  CRIADOR: {
+    AGUARDANDO_COMPLEMENTO: [
+      { estado: 'EM_DISCUSSAO', label: 'Enviar complemento e retomar' },
+    ],
+  },
+}
+
+function papelNoCaso(user, caso) {
+  if (!user || !caso) return null
+  if (user.perfil === 'ESPECIALIZADO' && user.unidade === caso.unidade_destino) {
+    return 'ESPECIALISTA_DESTINO'
+  }
+  if (user.id === caso.criador) return 'CRIADOR'
+  return null
+}
+
+function acoesDisponiveis(user, caso) {
+  const papel = papelNoCaso(user, caso)
+  if (!papel) return []
+  return ACOES_POR_PAPEL[papel]?.[caso.estado] ?? []
+}
 
 /** True se o usuário participa do caso (criador APS ou especialista do destino). */
 function ehParticipante(user, caso) {
@@ -51,27 +106,6 @@ function montarEventos(caso, comentarios) {
   )
 }
 
-/**
- * Ações disponíveis por perfil (S2-07, visão inicial).
- *
- * As transições de estado em si chegam na Sprint 3 — aqui apenas expomos
- * quais ações cada perfil terá, desabilitadas por enquanto.
- */
-function acoesPorPerfil(user, caso) {
-  if (!user || !caso) return []
-  const ehCriador = user.id === caso.criador
-  const ehEspecialistaDestino =
-    user.perfil === 'ESPECIALIZADO' && user.unidade === caso.unidade_destino
-
-  if (ehEspecialistaDestino) {
-    return ['Iniciar discussão', 'Solicitar complemento', 'Recusar caso']
-  }
-  if (ehCriador) {
-    return ['Adicionar complemento']
-  }
-  return []
-}
-
 export default function CasoDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -113,12 +147,47 @@ export default function CasoDetailPage() {
   const [enviando, setEnviando] = useState(false)
   const [erroComentario, setErroComentario] = useState('')
 
-  const acoes = useMemo(() => acoesPorPerfil(user, caso), [user, caso])
+  const [acaoSelecionada, setAcaoSelecionada] = useState(null)
+  const [motivoTransicao, setMotivoTransicao] = useState('')
+  const [transicionando, setTransicionando] = useState(false)
+  const [erroTransicao, setErroTransicao] = useState('')
+
+  const acoes = useMemo(() => acoesDisponiveis(user, caso), [user, caso])
   const eventos = useMemo(
     () => montarEventos(caso, comentarios),
     [caso, comentarios]
   )
   const participante = ehParticipante(user, caso)
+
+  function abrirAcao(acao) {
+    setAcaoSelecionada(acao)
+    setMotivoTransicao('')
+    setErroTransicao('')
+  }
+
+  async function confirmarTransicao() {
+    if (!acaoSelecionada) return
+    const motivo = motivoTransicao.trim()
+    if (acaoSelecionada.motivo && !motivo) {
+      setErroTransicao('O motivo é obrigatório para esta ação.')
+      return
+    }
+    setTransicionando(true)
+    setErroTransicao('')
+    try {
+      const { data } = await transicionarCaso(id, acaoSelecionada.estado, motivo)
+      setCaso(data)
+      setAcaoSelecionada(null)
+    } catch (err) {
+      const backendMsg =
+        err.response?.data?.motivo?.[0] ||
+        err.response?.data?.detail ||
+        'Não foi possível concluir a ação.'
+      setErroTransicao(backendMsg)
+    } finally {
+      setTransicionando(false)
+    }
+  }
 
   const recarregarComentarios = useCallback(async () => {
     const { data } = await listComentarios(id)
@@ -202,18 +271,17 @@ export default function CasoDetailPage() {
           <CardHeader title="Ações" />
           <CardBody>
             <p className={styles.acoesHint}>
-              Ações do seu perfil neste caso (disponíveis no fluxo de discussão):
+              Ações disponíveis para o seu perfil no estado atual do caso:
             </p>
             <div className={styles.acoes}>
-              {acoes.map((label) => (
+              {acoes.map((acao) => (
                 <Button
-                  key={label}
-                  variant="secondary"
+                  key={acao.estado}
+                  variant={acao.variant || 'secondary'}
                   size="sm"
-                  disabled
-                  title="Disponível na próxima etapa"
+                  onClick={() => abrirAcao(acao)}
                 >
-                  {label}
+                  {acao.label}
                 </Button>
               ))}
             </div>
@@ -299,6 +367,55 @@ export default function CasoDetailPage() {
       <Button variant="ghost" onClick={() => navigate('/dashboard')}>
         ← Voltar ao dashboard
       </Button>
+
+      <Modal
+        open={!!acaoSelecionada}
+        onClose={() => setAcaoSelecionada(null)}
+        title={acaoSelecionada?.label || 'Confirmar ação'}
+        size="sm"
+        footer={
+          <>
+            <Button
+              variant="ghost"
+              onClick={() => setAcaoSelecionada(null)}
+              disabled={transicionando}
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant={acaoSelecionada?.variant || 'primary'}
+              onClick={confirmarTransicao}
+              loading={transicionando}
+            >
+              Confirmar
+            </Button>
+          </>
+        }
+      >
+        <p className={styles.confirmText}>
+          Deseja mesmo <strong>{acaoSelecionada?.label?.toLowerCase()}</strong>?
+        </p>
+        {acaoSelecionada?.motivo && (
+          <div className={styles.comentarioForm}>
+            <label htmlFor="motivo-transicao" className={styles.fieldLabel}>
+              Motivo <span className={styles.required}>*</span>
+            </label>
+            <textarea
+              id="motivo-transicao"
+              value={motivoTransicao}
+              onChange={(e) => setMotivoTransicao(e.target.value)}
+              rows={3}
+              className={styles.comentarioInput}
+              placeholder="Descreva o motivo desta ação..."
+            />
+          </div>
+        )}
+        {erroTransicao && (
+          <span className={styles.fieldError} role="alert">
+            {erroTransicao}
+          </span>
+        )}
+      </Modal>
     </div>
   )
 }
