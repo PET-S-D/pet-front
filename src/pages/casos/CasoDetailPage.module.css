@@ -208,6 +208,24 @@
   color: var(--color-danger);
 }
 
+.confirmText {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-700);
+}
+
+.fieldLabel {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.required {
+  color: var(--color-danger);
+}
+
 @media (max-width: 640px) {
   .page {
     padding: var(--space-4);
