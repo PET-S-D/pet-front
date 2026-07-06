@@ -1,13 +1,41 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
-import { getCaso } from '../../services/casosService'
+import { getCaso, listComentarios } from '../../services/casosService'
 import { Badge, Button, Card, CardBody, CardHeader } from '../../components/ui'
 import styles from './CasoDetailPage.module.css'
 
 function formatarDataHora(iso) {
   if (!iso) return '—'
   return new Date(iso).toLocaleString('pt-BR')
+}
+
+/**
+ * Une histórico de estados e comentários em uma única linha do tempo
+ * ordenada cronologicamente (S3-05).
+ */
+function montarEventos(caso, comentarios) {
+  const doHistorico = (caso?.historico ?? []).map((h) => ({
+    id: `h-${h.id}`,
+    tipo: 'estado',
+    data: h.created_at,
+    autor: h.autor_nome || 'Sistema',
+    titulo: h.estado_anterior_display
+      ? `${h.estado_anterior_display} → ${h.estado_novo_display}`
+      : `Caso aberto — ${h.estado_novo_display}`,
+    motivo: h.motivo || '',
+  }))
+  const doComentarios = comentarios.map((c) => ({
+    id: `c-${c.id}`,
+    tipo: 'comentario',
+    data: c.created_at,
+    autor: c.autor_nome || 'Usuário',
+    titulo: c.texto,
+    motivo: '',
+  }))
+  return [...doHistorico, ...doComentarios].sort(
+    (a, b) => new Date(a.data) - new Date(b.data)
+  )
 }
 
 /**
@@ -37,6 +65,7 @@ export default function CasoDetailPage() {
   const { user } = useAuth()
 
   const [caso, setCaso] = useState(null)
+  const [comentarios, setComentarios] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -46,9 +75,11 @@ export default function CasoDetailPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     setError('')
-    getCaso(id)
-      .then(({ data }) => {
-        if (ativo) setCaso(data)
+    Promise.all([getCaso(id), listComentarios(id)])
+      .then(([casoResp, comentariosResp]) => {
+        if (!ativo) return
+        setCaso(casoResp.data)
+        setComentarios(comentariosResp.data ?? [])
       })
       .catch((err) => {
         if (!ativo) return
@@ -67,6 +98,10 @@ export default function CasoDetailPage() {
   }, [id])
 
   const acoes = useMemo(() => acoesPorPerfil(user, caso), [user, caso])
+  const eventos = useMemo(
+    () => montarEventos(caso, comentarios),
+    [caso, comentarios]
+  )
 
   if (loading) {
     return <div className={styles.stateMsg}>Carregando...</div>
@@ -148,28 +183,42 @@ export default function CasoDetailPage() {
       )}
 
       <Card>
-        <CardHeader title="Histórico" />
+        <CardHeader title="Linha do tempo" />
         <CardBody>
-          {caso.historico?.length ? (
+          {eventos.length ? (
             <ol className={styles.timeline}>
-              {caso.historico.map((h) => (
-                <li key={h.id} className={styles.timelineItem}>
-                  <span className={styles.timelineDot} aria-hidden="true" />
+              {eventos.map((ev) => (
+                <li
+                  key={ev.id}
+                  className={`${styles.timelineItem} ${
+                    ev.tipo === 'comentario' ? styles.isComentario : styles.isEstado
+                  }`}
+                >
+                  <span className={styles.timelineDot} aria-hidden="true">
+                    {ev.tipo === 'comentario' ? '💬' : ''}
+                  </span>
                   <div className={styles.timelineBody}>
-                    <span className={styles.timelineTransition}>
-                      {h.estado_anterior_display
-                        ? `${h.estado_anterior_display} → ${h.estado_novo_display}`
-                        : `Caso aberto — ${h.estado_novo_display}`}
+                    <span
+                      className={
+                        ev.tipo === 'comentario'
+                          ? styles.timelineComentario
+                          : styles.timelineTransition
+                      }
+                    >
+                      {ev.titulo}
                     </span>
+                    {ev.motivo && (
+                      <span className={styles.timelineMotivo}>Motivo: {ev.motivo}</span>
+                    )}
                     <span className={styles.timelineMeta}>
-                      {h.autor_nome || 'Sistema'} · {formatarDataHora(h.created_at)}
+                      {ev.autor} · {formatarDataHora(ev.data)}
                     </span>
                   </div>
                 </li>
               ))}
             </ol>
           ) : (
-            <div className={styles.stateMsg}>Sem histórico registrado.</div>
+            <div className={styles.stateMsg}>Sem eventos registrados.</div>
           )}
         </CardBody>
       </Card>
