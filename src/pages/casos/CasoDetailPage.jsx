@@ -1,9 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
-import { getCaso, listComentarios } from '../../services/casosService'
+import {
+  addComentario,
+  getCaso,
+  listComentarios,
+} from '../../services/casosService'
 import { Badge, Button, Card, CardBody, CardHeader } from '../../components/ui'
 import styles from './CasoDetailPage.module.css'
+
+/** True se o usuário participa do caso (criador APS ou especialista do destino). */
+function ehParticipante(user, caso) {
+  if (!user || !caso) return false
+  const ehCriador = user.id === caso.criador
+  const ehEspecialistaDestino =
+    user.perfil === 'ESPECIALIZADO' && user.unidade === caso.unidade_destino
+  return ehCriador || ehEspecialistaDestino
+}
 
 function formatarDataHora(iso) {
   if (!iso) return '—'
@@ -72,7 +85,6 @@ export default function CasoDetailPage() {
   useEffect(() => {
     let ativo = true
     // Reset a cada troca de :id para reexibir o loading e limpar erro antigo.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     setError('')
     Promise.all([getCaso(id), listComentarios(id)])
@@ -97,11 +109,38 @@ export default function CasoDetailPage() {
     }
   }, [id])
 
+  const [novoComentario, setNovoComentario] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const [erroComentario, setErroComentario] = useState('')
+
   const acoes = useMemo(() => acoesPorPerfil(user, caso), [user, caso])
   const eventos = useMemo(
     () => montarEventos(caso, comentarios),
     [caso, comentarios]
   )
+  const participante = ehParticipante(user, caso)
+
+  const recarregarComentarios = useCallback(async () => {
+    const { data } = await listComentarios(id)
+    setComentarios(data ?? [])
+  }, [id])
+
+  async function handleComentar(e) {
+    e.preventDefault()
+    const texto = novoComentario.trim()
+    if (!texto) return
+    setEnviando(true)
+    setErroComentario('')
+    try {
+      await addComentario(id, texto)
+      setNovoComentario('')
+      await recarregarComentarios()
+    } catch {
+      setErroComentario('Não foi possível enviar o comentário.')
+    } finally {
+      setEnviando(false)
+    }
+  }
 
   if (loading) {
     return <div className={styles.stateMsg}>Carregando...</div>
@@ -222,6 +261,40 @@ export default function CasoDetailPage() {
           )}
         </CardBody>
       </Card>
+
+      {participante && (
+        <Card>
+          <CardHeader title="Discussão" />
+          <CardBody>
+            <form onSubmit={handleComentar} className={styles.comentarioForm}>
+              <textarea
+                name="comentario"
+                value={novoComentario}
+                onChange={(e) => setNovoComentario(e.target.value)}
+                rows={3}
+                className={styles.comentarioInput}
+                placeholder="Escreva um comentário para a discussão do caso..."
+                aria-label="Novo comentário"
+              />
+              {erroComentario && (
+                <span className={styles.fieldError} role="alert">
+                  {erroComentario}
+                </span>
+              )}
+              <div className={styles.comentarioActions}>
+                <Button
+                  type="submit"
+                  size="sm"
+                  loading={enviando}
+                  disabled={!novoComentario.trim()}
+                >
+                  Comentar
+                </Button>
+              </div>
+            </form>
+          </CardBody>
+        </Card>
+      )}
 
       <Button variant="ghost" onClick={() => navigate('/dashboard')}>
         ← Voltar ao dashboard
