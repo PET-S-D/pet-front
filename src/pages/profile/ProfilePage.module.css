@@ -1,199 +1,98 @@
-.wrapper {
-  display: flex;
-  min-height: 100vh;
-}
-
-/* ---- Sidebar (mesma linguagem visual do login) ---- */
-.sidebar {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(145deg, var(--color-navy) 0%, var(--color-navy-mid) 100%);
-  overflow: hidden;
-  padding: var(--space-12);
-}
-
-.sideContent {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.avatar {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-white);
-  letter-spacing: -1px;
-}
-
-.sidebarName {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-white);
-  margin: 0;
-  text-align: center;
-}
-
-/* decorative circles — igual ao login */
-.brandCircles {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.circle {
-  position: absolute;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.07);
-}
-
-.c1 {
-  width: 320px;
-  height: 320px;
-  top: -80px;
-  right: -80px;
-}
-
-.c2 {
-  width: 240px;
-  height: 240px;
-  bottom: -60px;
-  left: -60px;
-  border-color: rgba(0, 176, 240, 0.1);
-}
-
-.c3 {
-  width: 160px;
-  height: 160px;
-  bottom: 40px;
-  right: 20px;
-  border-color: rgba(0, 176, 240, 0.08);
-}
-
-/* ---- Panel (direita) ---- */
-.panel {
-  flex: 0 0 420px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-gray-50);
+.page {
+  max-width: 720px;
+  margin: 0 auto;
   padding: var(--space-8);
-}
-
-.card {
-  width: 100%;
-  max-width: 360px;
-  background: var(--color-white);
-  border-radius: var(--radius-xl);
-  padding: var(--space-10) var(--space-8);
-  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
 }
 
-.cardHeader {
+.pageHeader {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
-.cardTitle {
+.pageTitle {
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-navy);
   margin: 0;
 }
 
-.cardSubtitle {
+.pageSubtitle {
   font-size: var(--font-size-sm);
-  color: var(--color-gray-400);
+  color: var(--color-gray-500);
   margin: 0;
 }
 
-/* ---- Info list ---- */
-.infoList {
+/* Identidade (avatar + nome + perfil) */
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-gray-100);
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-navy), var(--color-navy-mid));
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  flex-shrink: 0;
+}
+
+.identityText {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--space-2);
+}
+
+.identityName {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-navy);
   margin: 0;
-  padding: 0;
+}
+
+/* Lista de informações */
+.infoList {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .infoRow {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--color-gray-100);
-}
-
-.infoRow:first-child {
-  padding-top: 0;
-}
-
-.infoRow:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
 }
 
 .infoLabel {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-gray-500);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  margin: 0;
+  color: var(--color-gray-500);
 }
 
 .infoValue {
-  font-size: var(--font-size-sm);
-  color: var(--color-gray-700);
-  font-weight: var(--font-weight-medium);
   margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-800);
 }
 
-/* ---- Actions ---- */
-.actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--color-gray-100);
-}
-
-/* ---- Responsive ---- */
-@media (max-width: 768px) {
-  .wrapper {
-    flex-direction: column;
-  }
-
-  .sidebar {
-    flex: none;
-    padding: var(--space-10) var(--space-6);
-  }
-
-  .sidebarName {
-    font-size: var(--font-size-lg);
-  }
-
-  .panel {
-    flex: none;
-    padding: var(--space-6) var(--space-4) var(--space-10);
+@media (max-width: 640px) {
+  .page {
+    padding: var(--space-4);
   }
 }

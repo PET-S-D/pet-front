@@ -1,8 +1,6 @@
-import { useNavigate } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { useAuth } from '../../contexts/AuthContext'
-import Badge from '../../components/ui/Badge/Badge'
-import Button from '../../components/ui/Button/Button'
+import { Badge, Card, CardBody } from '../../components/ui'
 import styles from './ProfilePage.module.css'
 
 const PERFIL_LABELS = {
@@ -34,41 +32,38 @@ InfoRow.propTypes = {
 }
 
 export default function ProfilePage() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
+  const { user } = useAuth()
 
-  const initials = [user?.first_name?.[0], user?.last_name?.[0]]
-    .filter(Boolean)
-    .join('')
-    .toUpperCase() || user?.username?.[0]?.toUpperCase() || '?'
+  const initials =
+    [user?.first_name?.[0], user?.last_name?.[0]].filter(Boolean).join('').toUpperCase() ||
+    user?.username?.[0]?.toUpperCase() ||
+    '?'
 
   const fullName =
     [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username
 
   const perfilLabel = PERFIL_LABELS[user?.perfil] || user?.perfil
   const perfilVariant = PERFIL_VARIANT[user?.perfil] || 'neutral'
+  const unidadeNome = user?.unidade_detail?.nome
 
   return (
-    <div className={styles.wrapper}>
-      <aside className={styles.sidebar}>
-        <div className={styles.sideContent}>
-          <div className={styles.avatar}>{initials}</div>
-          <h2 className={styles.sidebarName}>{fullName}</h2>
-          <Badge variant={perfilVariant}>{perfilLabel}</Badge>
-        </div>
-        <div className={styles.brandCircles} aria-hidden="true">
-          <span className={`${styles.circle} ${styles.c1}`} />
-          <span className={`${styles.circle} ${styles.c2}`} />
-          <span className={`${styles.circle} ${styles.c3}`} />
-        </div>
-      </aside>
+    <div className={styles.page}>
+      <div className={styles.pageHeader}>
+        <h1 className={styles.pageTitle}>Meu perfil</h1>
+        <p className={styles.pageSubtitle}>Informações da sua conta</p>
+      </div>
 
-      <main className={styles.panel}>
-        <div className={styles.card}>
-          <header className={styles.cardHeader}>
-            <h1 className={styles.cardTitle}>Meu perfil</h1>
-            <p className={styles.cardSubtitle}>Informações da sua conta</p>
-          </header>
+      <Card>
+        <CardBody>
+          <div className={styles.identity}>
+            <div className={styles.avatar} aria-hidden="true">
+              {initials}
+            </div>
+            <div className={styles.identityText}>
+              <h2 className={styles.identityName}>{fullName}</h2>
+              <Badge variant={perfilVariant}>{perfilLabel}</Badge>
+            </div>
+          </div>
 
           <dl className={styles.infoList}>
             <InfoRow label="Nome completo">{fullName}</InfoRow>
@@ -77,19 +72,10 @@ export default function ProfilePage() {
             <InfoRow label="Perfil de acesso">
               <Badge variant={perfilVariant}>{perfilLabel}</Badge>
             </InfoRow>
-            {user?.unidade && <InfoRow label="Unidade">{user.unidade}</InfoRow>}
+            {unidadeNome && <InfoRow label="Unidade">{unidadeNome}</InfoRow>}
           </dl>
-
-          <div className={styles.actions}>
-            <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')}>
-              Voltar ao dashboard
-            </Button>
-            <Button variant="danger" size="sm" onClick={logout}>
-              Sair da conta
-            </Button>
-          </div>
-        </div>
-      </main>
+        </CardBody>
+      </Card>
     </div>
   )
 }

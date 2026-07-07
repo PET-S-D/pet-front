@@ -133,3 +133,49 @@ body {
 button {
   font-family: inherit;
 }
+
+/* -------- Acessibilidade -------- */
+
+/* Foco visivel e consistente para navegacao por teclado (WCAG 2.4.7).
+   Usa :focus-visible para nao poluir o clique de mouse. */
+:focus-visible {
+  outline: 2px solid var(--color-cyan-dark);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Remove o outline nativo apenas quando ha :focus-visible cuidando do foco. */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Respeita a preferencia de menos movimento (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Atalho "pular para o conteudo" — visivel so quando focado. */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -60px;
+  z-index: var(--z-toast);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-navy);
+  color: var(--color-white);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  transition: top var(--transition-fast);
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
