@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
+import AppLayout from './layout/AppLayout'
 import Login from './pages/login/Login'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import CasoDetailPage from './pages/casos/CasoDetailPage'
@@ -10,7 +11,8 @@ import UsersPage from './pages/admin/Users/UsersPage'
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
   if (loading) return null
-  return user ? children : <Navigate to="/login" replace />
+  if (!user) return <Navigate to="/login" replace />
+  return <AppLayout>{children}</AppLayout>
 }
 
 PrivateRoute.propTypes = {
