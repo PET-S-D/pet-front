@@ -7,6 +7,7 @@ import DashboardPage from './pages/dashboard/DashboardPage'
 import CasoDetailPage from './pages/casos/CasoDetailPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import UsersPage from './pages/admin/Users/UsersPage'
+import NotificacoesPage from './pages/notificacoes/NotificacoesPage'
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
@@ -38,6 +39,14 @@ export default function App() {
             element={
               <PrivateRoute>
                 <CasoDetailPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/notificacoes"
+            element={
+              <PrivateRoute>
+                <NotificacoesPage />
               </PrivateRoute>
             }
           />
