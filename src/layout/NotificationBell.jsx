@@ -84,6 +84,11 @@ export default function NotificationBell() {
     }
   }
 
+  function verTodas() {
+    setAberto(false)
+    navigate('/notificacoes')
+  }
+
   return (
     <div className={styles.area} ref={areaRef}>
       <button
@@ -136,6 +141,12 @@ export default function NotificationBell() {
               ))}
             </ul>
           )}
+
+          <div className={styles.footer}>
+            <button type="button" className={styles.verTodas} onClick={verTodas}>
+              Ver todas
+            </button>
+          </div>
         </div>
       )}
     </div>
