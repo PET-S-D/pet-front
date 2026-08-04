@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { useAuth } from '../contexts/AuthContext'
+import NotificationBell from './NotificationBell'
 import styles from './AppLayout.module.css'
 
 const PERFIL_LABEL = {
@@ -73,6 +74,8 @@ export default function AppLayout({ children }) {
               </NavLink>
             )}
           </nav>
+
+          <NotificationBell />
 
           <div className={styles.userArea} ref={areaRef}>
             <button

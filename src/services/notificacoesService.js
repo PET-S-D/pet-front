@@ -1,0 +1,35 @@
+import api from './api'
+import { getEstadoLabel } from './casosService'
+
+export function listNotificacoes({ lida, page = 1 } = {}) {
+  const params = { page }
+  if (lida !== undefined) params.lida = lida
+  return api.get('/notificacoes/', { params })
+}
+
+export function marcarLida(id) {
+  return api.patch(`/notificacoes/${id}/`, { lida: true })
+}
+
+export function marcarTodasLidas() {
+  return api.post('/notificacoes/marcar-todas-lidas/')
+}
+
+/** Monta o texto legível de uma notificação a partir do tipo + payload. */
+export function textoNotificacao({ tipo, payload = {} }) {
+  const pront = payload.prontuario ? `caso ${payload.prontuario}` : 'um caso'
+  switch (tipo) {
+    case 'CASO_CRIADO':
+      return `Novo ${pront} encaminhado para a sua unidade.`
+    case 'TRANSICAO':
+      return `O ${pront} mudou para "${getEstadoLabel(payload.estado)}"${
+        payload.autor ? ` (por ${payload.autor})` : ''
+      }.`
+    case 'COMENTARIO':
+      return `${payload.autor || 'Alguém'} comentou no ${pront}${
+        payload.trecho ? `: "${payload.trecho}"` : '.'
+      }`
+    default:
+      return 'Você tem uma nova notificação.'
+  }
+}
