@@ -45,6 +45,14 @@ async function mockLoginSuccess(page) {
       body: JSON.stringify({ count: 0, next: null, previous: null, results: [] }),
     })
   )
+  // O sino de notificações faz polling ao montar o shell.
+  await page.route('**/api/notificacoes/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ count: 0, next: null, previous: null, results: [] }),
+    })
+  )
 }
 
 /** Mocka o endpoint de login com resposta de falha (401). */
