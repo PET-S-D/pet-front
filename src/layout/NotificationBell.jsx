@@ -6,6 +6,7 @@ import {
   marcarTodasLidas,
   textoNotificacao,
 } from '../services/notificacoesService'
+import { IconNotificacoes } from '../components/icons'
 import styles from './NotificationBell.module.css'
 
 const POLL_MS = 30000
@@ -99,7 +100,7 @@ export default function NotificationBell() {
         aria-label={`Notificações${naoLidas ? `, ${naoLidas} não lidas` : ''}`}
         onClick={() => setAberto((o) => !o)}
       >
-        <span aria-hidden="true">🔔</span>
+        <IconNotificacoes size={22} />
         {naoLidas > 0 && (
           <span className={styles.badge} aria-hidden="true">
             {naoLidas > 9 ? '9+' : naoLidas}

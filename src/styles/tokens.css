@@ -89,12 +89,21 @@
   --radius-xl: 16px;
   --radius-pill: 999px;
 
-  /* -------- SOMBRAS -------- */
-  --shadow-sm: 0 1px 2px rgba(13, 44, 107, 0.06);
-  --shadow-md: 0 4px 12px rgba(13, 44, 107, 0.08);
-  --shadow-lg: 0 4px 32px rgba(13, 44, 107, 0.12);
-  --shadow-xl: 0 12px 48px rgba(13, 44, 107, 0.18);
+  /* -------- SOMBRAS (neutras, discretas — estilo SaaS) -------- */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 4px 16px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --shadow-xl: 0 12px 32px rgba(15, 23, 42, 0.12);
   --shadow-focus: 0 0 0 3px rgba(0, 176, 240, 0.25);
+
+  /* -------- BORDAS SEMANTICAS -------- */
+  --color-border: var(--color-gray-200);
+  --color-border-strong: var(--color-gray-300);
+
+  /* -------- LAYOUT -------- */
+  --sidebar-width: 248px;
+  --topbar-height: 60px;
+  --content-max: 1160px;
 
   /* -------- TRANSICOES -------- */
   --transition-fast: 0.15s ease;
