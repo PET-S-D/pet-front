@@ -10,24 +10,24 @@
   width: 40px;
   height: 40px;
   border: none;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 50%;
-  color: var(--color-white);
-  font-size: var(--font-size-lg);
+  background: none;
+  border-radius: var(--radius-md);
+  color: var(--color-gray-600);
   cursor: pointer;
-  transition: background var(--transition-fast);
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .bell:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--color-gray-100);
+  color: var(--color-navy);
 }
 
 .badge {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  min-width: 18px;
-  height: 18px;
+  top: 2px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
   padding: 0 4px;
   border-radius: var(--radius-pill);
   background: var(--color-danger);
@@ -37,7 +37,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-navy);
+  border: 2px solid var(--color-white);
 }
 
 .dropdown {
