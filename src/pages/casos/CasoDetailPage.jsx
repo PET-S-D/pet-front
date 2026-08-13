@@ -15,6 +15,7 @@ import {
   CardHeader,
   Modal,
 } from '../../components/ui'
+import CasoChat from './CasoChat'
 import styles from './CasoDetailPage.module.css'
 
 // Ações contextuais por papel e estado atual — espelha a máquina de estados
@@ -363,6 +364,8 @@ export default function CasoDetailPage() {
           </CardBody>
         </Card>
       )}
+
+      {participante && <CasoChat casoId={caso.id} ativo={participante} />}
 
       <Button variant="ghost" onClick={() => navigate('/dashboard')}>
         ← Voltar ao dashboard

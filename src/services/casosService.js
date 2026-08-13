@@ -39,3 +39,19 @@ export function addComentario(id, texto) {
 export function transicionarCaso(id, estado, motivo = '') {
   return api.post(`/casos/${id}/transicao/`, { estado, motivo })
 }
+
+export function listMensagens(id) {
+  return api.get(`/casos/${id}/mensagens/`)
+}
+
+export function marcarMensagensLidas(id) {
+  return api.post(`/casos/${id}/mensagens/marcar-lidas/`)
+}
+
+/** URL do WebSocket de chat do caso (deriva do baseURL da API + token JWT). */
+export function chatWsUrl(id) {
+  const base = api.defaults.baseURL || 'http://localhost:8000/api'
+  const wsBase = base.replace(/^http/, 'ws').replace(/\/api\/?$/, '')
+  const token = localStorage.getItem('access_token')
+  return `${wsBase}/ws/casos/${id}/chat/?token=${token}`
+}

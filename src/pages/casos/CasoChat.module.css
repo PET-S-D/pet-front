@@ -1,0 +1,121 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.online {
+  color: var(--color-success);
+}
+
+.offline {
+  color: var(--color-warning);
+}
+
+/* Lista de mensagens */
+.mensagens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 380px;
+  overflow-y: auto;
+  padding-right: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.vazio {
+  text-align: center;
+  color: var(--color-gray-500);
+  font-size: var(--font-size-sm);
+  padding: var(--space-8) 0;
+  margin: 0;
+}
+
+.linha {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.linhaPropria {
+  justify-content: flex-end;
+}
+
+.bolha {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 78%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-gray-100);
+  border-top-left-radius: var(--radius-sm);
+}
+
+.bolhaPropria {
+  background: var(--color-info-bg);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-sm);
+}
+
+.autor {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-navy);
+}
+
+.texto {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-800);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.hora {
+  align-self: flex-end;
+  font-size: 10px;
+  color: var(--color-gray-500);
+}
+
+.digitando {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+  font-style: italic;
+  padding: var(--space-1) var(--space-2);
+}
+
+/* Input */
+.form {
+  display: flex;
+  gap: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+.input {
+  flex: 1;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  color: var(--color-navy);
+  background: var(--color-white);
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.input:focus {
+  border-color: var(--color-cyan);
+  box-shadow: var(--shadow-focus);
+}
