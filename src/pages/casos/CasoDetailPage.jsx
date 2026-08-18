@@ -8,6 +8,10 @@ import {
   transicionarCaso,
 } from '../../services/casosService'
 import {
+  listReunioes,
+  cancelarReuniao,
+} from '../../services/reunioesService'
+import {
   Badge,
   Button,
   Card,
@@ -16,6 +20,7 @@ import {
   Modal,
 } from '../../components/ui'
 import CasoChat from './CasoChat'
+import AgendarReuniaoModal from './AgendarReuniaoModal'
 import styles from './CasoDetailPage.module.css'
 
 // Ações contextuais por papel e estado atual — espelha a máquina de estados
@@ -153,12 +158,59 @@ export default function CasoDetailPage() {
   const [transicionando, setTransicionando] = useState(false)
   const [erroTransicao, setErroTransicao] = useState('')
 
+  const [reunioes, setReunioes] = useState([])
+  const [carregandoReunioes, setCarregandoReunioes] = useState(false)
+  const [erroReunioes, setErroReunioes] = useState('')
+  const [agendarAberto, setAgendarAberto] = useState(false)
+  const [cancelando, setCancelando] = useState(null)
+
   const acoes = useMemo(() => acoesDisponiveis(user, caso), [user, caso])
   const eventos = useMemo(
     () => montarEventos(caso, comentarios),
     [caso, comentarios]
   )
   const participante = ehParticipante(user, caso)
+
+  const recarregarReunioes = useCallback(async () => {
+    setCarregandoReunioes(true)
+    setErroReunioes('')
+    try {
+      const { data } = await listReunioes({ caso: id })
+      setReunioes(data.results ?? [])
+    } catch {
+      setErroReunioes('Não foi possível carregar as reuniões.')
+    } finally {
+      setCarregandoReunioes(false)
+    }
+  }, [id])
+
+  const recarregarCaso = useCallback(async () => {
+    const { data } = await getCaso(id)
+    setCaso(data)
+  }, [id])
+
+  useEffect(() => {
+    if (!participante) return
+    recarregarReunioes()
+  }, [participante, recarregarReunioes])
+
+  async function handleReuniaoAgendada() {
+    setAgendarAberto(false)
+    await Promise.all([recarregarReunioes(), recarregarCaso()])
+  }
+
+  async function handleCancelarReuniao(reuniaoId) {
+    if (!window.confirm('Deseja mesmo cancelar esta reunião?')) return
+    setCancelando(reuniaoId)
+    try {
+      await cancelarReuniao(reuniaoId)
+      await recarregarReunioes()
+    } catch {
+      setErroReunioes('Não foi possível cancelar a reunião.')
+    } finally {
+      setCancelando(null)
+    }
+  }
 
   function abrirAcao(acao) {
     setAcaoSelecionada(acao)
@@ -333,6 +385,78 @@ export default function CasoDetailPage() {
 
       {participante && (
         <Card>
+          <CardHeader
+            title="Reuniões"
+            action={
+              <Button size="sm" onClick={() => setAgendarAberto(true)}>
+                Agendar reunião
+              </Button>
+            }
+          />
+          <CardBody>
+            {erroReunioes && (
+              <div className={styles.errorBox} role="alert">
+                {erroReunioes}
+              </div>
+            )}
+            {carregandoReunioes ? (
+              <div className={styles.stateMsg}>Carregando reuniões...</div>
+            ) : reunioes.length === 0 ? (
+              <div className={styles.stateMsg}>
+                Nenhuma reunião agendada para este caso.
+              </div>
+            ) : (
+              <ul className={styles.reunioesLista}>
+                {reunioes.map((r) => (
+                  <li key={r.id} className={styles.reuniaoItem}>
+                    <div className={styles.reuniaoInfo}>
+                      <span className={styles.reuniaoData}>
+                        {formatarDataHora(r.data_hora)}
+                      </span>
+                      <span className={styles.reuniaoMeta}>
+                        {r.duracao_minutos} min
+                        {r.criado_por_nome ? ` · agendada por ${r.criado_por_nome}` : ''}
+                      </span>
+                      {r.link && (
+                        <a
+                          href={r.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.reuniaoLink}
+                        >
+                          Acessar link da reunião
+                        </a>
+                      )}
+                      {r.pauta && (
+                        <span className={styles.reuniaoPauta}>{r.pauta}</span>
+                      )}
+                      {r.participantes_detail?.length > 0 && (
+                        <span className={styles.reuniaoParticipantes}>
+                          Participantes:{' '}
+                          {r.participantes_detail.map((p) => p.nome).join(', ')}
+                        </span>
+                      )}
+                    </div>
+                    {user?.id === r.criado_por && (
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        loading={cancelando === r.id}
+                        onClick={() => handleCancelarReuniao(r.id)}
+                      >
+                        Cancelar
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardBody>
+        </Card>
+      )}
+
+      {participante && (
+        <Card>
           <CardHeader title="Discussão" />
           <CardBody>
             <form onSubmit={handleComentar} className={styles.comentarioForm}>
@@ -419,6 +543,13 @@ export default function CasoDetailPage() {
           </span>
         )}
       </Modal>
+
+      <AgendarReuniaoModal
+        open={agendarAberto}
+        onClose={() => setAgendarAberto(false)}
+        casoId={caso.id}
+        onSuccess={handleReuniaoAgendada}
+      />
     </div>
   )
 }
