@@ -3,7 +3,12 @@ import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { listReunioes } from '../../services/reunioesService'
-import { Badge, Card, CardBody, CardHeader } from '../../components/ui'
+import {
+  getGoogleStatus,
+  getGoogleAuthUrl,
+  disconnectGoogle,
+} from '../../services/googleService'
+import { Badge, Button, Card, CardBody, CardHeader } from '../../components/ui'
 import styles from './ProfilePage.module.css'
 
 const PERFIL_LABELS = {
@@ -82,6 +87,59 @@ export default function ProfilePage() {
   useEffect(() => {
     carregar()
   }, [carregar])
+
+  // Integração com Google Calendar
+  const [googleStatus, setGoogleStatus] = useState(null)
+  const [googleLoading, setGoogleLoading] = useState(true)
+  const [googleBusy, setGoogleBusy] = useState(false)
+  const [googleError, setGoogleError] = useState('')
+  const [googleSucesso, setGoogleSucesso] = useState('')
+
+  const carregarGoogleStatus = useCallback(async () => {
+    setGoogleLoading(true)
+    setGoogleError('')
+    try {
+      const { data } = await getGoogleStatus()
+      setGoogleStatus(data)
+    } catch {
+      setGoogleStatus(null)
+      setGoogleError('Não foi possível verificar o status da integração com o Google.')
+    } finally {
+      setGoogleLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    carregarGoogleStatus()
+  }, [carregarGoogleStatus])
+
+  const conectarGoogle = async () => {
+    setGoogleBusy(true)
+    setGoogleError('')
+    setGoogleSucesso('')
+    try {
+      const { data } = await getGoogleAuthUrl()
+      window.location.href = data.url
+    } catch {
+      setGoogleError('Não foi possível iniciar a conexão com o Google. Tente novamente.')
+      setGoogleBusy(false)
+    }
+  }
+
+  const desconectarGoogle = async () => {
+    setGoogleBusy(true)
+    setGoogleError('')
+    setGoogleSucesso('')
+    try {
+      await disconnectGoogle()
+      await carregarGoogleStatus()
+      setGoogleSucesso('Conta Google desconectada.')
+    } catch {
+      setGoogleError('Não foi possível desconectar a conta Google. Tente novamente.')
+    } finally {
+      setGoogleBusy(false)
+    }
+  }
 
   return (
     <div className={styles.page}>
@@ -174,6 +232,57 @@ export default function ProfilePage() {
                 </li>
               ))}
             </ul>
+          )}
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Integração com Google Calendar" />
+        <CardBody>
+          {googleError && (
+            <div className={styles.errorBox} role="alert">
+              {googleError}
+            </div>
+          )}
+          {googleSucesso && (
+            <div className={styles.successBox} role="status">
+              {googleSucesso}
+            </div>
+          )}
+
+          {googleLoading ? (
+            <div className={styles.stateMsg}>Verificando integração...</div>
+          ) : googleStatus?.habilitado === false ? (
+            <p className={styles.googleNota}>
+              Integração não configurada neste ambiente.
+            </p>
+          ) : googleStatus?.conectado ? (
+            <div className={styles.googleConta}>
+              <div className={styles.googleContaInfo}>
+                <Badge variant="success" withDot>
+                  Conectado
+                </Badge>
+                <span className={styles.googleContaTexto}>
+                  Sua conta Google está conectada ao Matrici@mente.
+                </span>
+              </div>
+              <Button
+                variant="secondary"
+                onClick={desconectarGoogle}
+                loading={googleBusy}
+              >
+                Desconectar
+              </Button>
+            </div>
+          ) : (
+            <div className={styles.googleConta}>
+              <span className={styles.googleContaTexto}>
+                Conecte sua conta para sincronizar reuniões com o Google Calendar.
+              </span>
+              <Button onClick={conectarGoogle} loading={googleBusy}>
+                Conectar Google Calendar
+              </Button>
+            </div>
           )}
         </CardBody>
       </Card>
