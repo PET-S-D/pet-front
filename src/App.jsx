@@ -8,6 +8,7 @@ import CasoDetailPage from './pages/casos/CasoDetailPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import UsersPage from './pages/admin/Users/UsersPage'
 import NotificacoesPage from './pages/notificacoes/NotificacoesPage'
+import GoogleCallbackPage from './pages/google/GoogleCallbackPage'
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
@@ -55,6 +56,14 @@ export default function App() {
             element={
               <PrivateRoute>
                 <ProfilePage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/google/callback"
+            element={
+              <PrivateRoute>
+                <GoogleCallbackPage />
               </PrivateRoute>
             }
           />
