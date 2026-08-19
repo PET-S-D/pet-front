@@ -3,7 +3,10 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import {
   addComentario,
+  baixarCasoPdf,
+  enviarFeedback,
   getCaso,
+  getFeedback,
   listComentarios,
   transicionarCaso,
 } from '../../services/casosService'
@@ -158,6 +161,22 @@ export default function CasoDetailPage() {
   const [transicionando, setTransicionando] = useState(false)
   const [erroTransicao, setErroTransicao] = useState('')
 
+  // S8-04 — editor de parecer no encerramento
+  const [parecer, setParecer] = useState('')
+  const [encerrando, setEncerrando] = useState(false)
+  const [erroEncerramento, setErroEncerramento] = useState('')
+
+  // S8-05 — feedback (avaliação em estrelas)
+  const [feedback, setFeedback] = useState(null)
+  const [notaFeedback, setNotaFeedback] = useState(0)
+  const [comentarioFeedback, setComentarioFeedback] = useState('')
+  const [enviandoFeedback, setEnviandoFeedback] = useState(false)
+  const [erroFeedback, setErroFeedback] = useState('')
+
+  // S8-06 — download do PDF
+  const [baixandoPdf, setBaixandoPdf] = useState(false)
+  const [erroPdf, setErroPdf] = useState('')
+
   const [reunioes, setReunioes] = useState([])
   const [carregandoReunioes, setCarregandoReunioes] = useState(false)
   const [erroReunioes, setErroReunioes] = useState('')
@@ -170,6 +189,25 @@ export default function CasoDetailPage() {
     [caso, comentarios]
   )
   const participante = ehParticipante(user, caso)
+  const encerrado = caso?.estado === 'ENCERRADO'
+  const ehCriadorAPS = !!user && !!caso && user.id === caso.criador
+  const podeAvaliar = encerrado && ehCriadorAPS
+
+  // Busca o feedback existente quando o usuário APS pode avaliar (S8-05).
+  useEffect(() => {
+    if (!podeAvaliar) return undefined
+    let ativo = true
+    getFeedback(id)
+      .then(({ data }) => {
+        if (!ativo) return
+        // Backend devolve `{}` quando ainda não há avaliação.
+        setFeedback(data && data.nota ? data : null)
+      })
+      .catch(() => {})
+    return () => {
+      ativo = false
+    }
+  }, [podeAvaliar, id])
 
   const recarregarReunioes = useCallback(async () => {
     setCarregandoReunioes(true)
@@ -216,6 +254,76 @@ export default function CasoDetailPage() {
     setAcaoSelecionada(acao)
     setMotivoTransicao('')
     setErroTransicao('')
+    setParecer('')
+    setErroEncerramento('')
+  }
+
+  // S8-04 — confirma o encerramento enviando o parecer final.
+  async function confirmarEncerramento() {
+    const texto = parecer.trim()
+    if (!texto) return
+    setEncerrando(true)
+    setErroEncerramento('')
+    try {
+      const { data } = await transicionarCaso(id, 'ENCERRADO', '', texto)
+      setCaso(data)
+      setAcaoSelecionada(null)
+    } catch (err) {
+      const backendMsg =
+        err.response?.data?.parecer?.[0] ||
+        err.response?.data?.detail ||
+        'Não foi possível encerrar o caso.'
+      setErroEncerramento(backendMsg)
+    } finally {
+      setEncerrando(false)
+    }
+  }
+
+  // S8-05 — envia a avaliação do matriciamento (uma única vez).
+  async function handleEnviarFeedback(e) {
+    e.preventDefault()
+    if (!notaFeedback) {
+      setErroFeedback('Selecione uma nota de 1 a 5 estrelas.')
+      return
+    }
+    setEnviandoFeedback(true)
+    setErroFeedback('')
+    try {
+      const { data } = await enviarFeedback(id, {
+        nota: notaFeedback,
+        comentario: comentarioFeedback.trim(),
+      })
+      setFeedback(data)
+    } catch (err) {
+      const backendMsg =
+        err.response?.data?.detail ||
+        err.response?.data?.nota?.[0] ||
+        'Não foi possível enviar a avaliação.'
+      setErroFeedback(backendMsg)
+    } finally {
+      setEnviandoFeedback(false)
+    }
+  }
+
+  // S8-06 — baixa o PDF do caso e dispara o download no navegador.
+  async function handleBaixarPdf() {
+    setBaixandoPdf(true)
+    setErroPdf('')
+    try {
+      const { data } = await baixarCasoPdf(id)
+      const url = URL.createObjectURL(data)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `caso-${caso.prontuario}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch {
+      setErroPdf('Não foi possível baixar o PDF.')
+    } finally {
+      setBaixandoPdf(false)
+    }
   }
 
   async function confirmarTransicao() {
@@ -288,8 +396,25 @@ export default function CasoDetailPage() {
           <h1 className={styles.pageTitle}>Caso #{caso.id}</h1>
           <p className={styles.pageSubtitle}>Prontuário {caso.prontuario}</p>
         </div>
-        <Badge caseState={caso.estado} withDot />
+        <div className={styles.headerActions}>
+          <Badge caseState={caso.estado} withDot />
+          {encerrado && (
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={baixandoPdf}
+              onClick={handleBaixarPdf}
+            >
+              Baixar PDF
+            </Button>
+          )}
+        </div>
       </div>
+      {erroPdf && (
+        <div className={styles.errorBox} role="alert">
+          {erroPdf}
+        </div>
+      )}
 
       <Card>
         <CardHeader title="Dados do caso" />
@@ -338,6 +463,91 @@ export default function CasoDetailPage() {
                 </Button>
               ))}
             </div>
+          </CardBody>
+        </Card>
+      )}
+
+      {encerrado && caso.parecer_final && (
+        <Card>
+          <CardHeader title="Parecer final" />
+          <CardBody>
+            <p className={styles.parecerText}>{caso.parecer_final}</p>
+          </CardBody>
+        </Card>
+      )}
+
+      {podeAvaliar && (
+        <Card>
+          <CardHeader title="Avaliar matriciamento" />
+          <CardBody>
+            {feedback ? (
+              <div className={styles.feedbackReadonly}>
+                <p className={styles.feedbackNota}>
+                  Sua avaliação:{' '}
+                  <span className={styles.feedbackEstrelas} aria-hidden="true">
+                    {'★'.repeat(feedback.nota)}
+                    {'☆'.repeat(5 - feedback.nota)}
+                  </span>{' '}
+                  {feedback.nota}/5
+                </p>
+                {feedback.comentario && (
+                  <p className={styles.feedbackComentario}>{feedback.comentario}</p>
+                )}
+              </div>
+            ) : (
+              <form onSubmit={handleEnviarFeedback} className={styles.comentarioForm}>
+                <span className={styles.fieldLabel} id="label-nota-feedback">
+                  Nota <span className={styles.required}>*</span>
+                </span>
+                <div
+                  className={styles.estrelas}
+                  role="radiogroup"
+                  aria-labelledby="label-nota-feedback"
+                >
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      role="radio"
+                      aria-checked={notaFeedback === n}
+                      aria-label={`${n} ${n === 1 ? 'estrela' : 'estrelas'}`}
+                      className={`${styles.estrela} ${
+                        n <= notaFeedback ? styles.estrelaAtiva : ''
+                      }`}
+                      onClick={() => setNotaFeedback(n)}
+                    >
+                      {n <= notaFeedback ? '★' : '☆'}
+                    </button>
+                  ))}
+                </div>
+                <label htmlFor="comentario-feedback" className={styles.fieldLabel}>
+                  Comentário (opcional)
+                </label>
+                <textarea
+                  id="comentario-feedback"
+                  value={comentarioFeedback}
+                  onChange={(e) => setComentarioFeedback(e.target.value)}
+                  rows={3}
+                  className={styles.comentarioInput}
+                  placeholder="Conte como foi a experiência do matriciamento..."
+                />
+                {erroFeedback && (
+                  <span className={styles.fieldError} role="alert">
+                    {erroFeedback}
+                  </span>
+                )}
+                <div className={styles.comentarioActions}>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    loading={enviandoFeedback}
+                    disabled={!notaFeedback}
+                  >
+                    Enviar avaliação
+                  </Button>
+                </div>
+              </form>
+            )}
           </CardBody>
         </Card>
       )}
@@ -496,7 +706,7 @@ export default function CasoDetailPage() {
       </Button>
 
       <Modal
-        open={!!acaoSelecionada}
+        open={!!acaoSelecionada && acaoSelecionada.estado !== 'ENCERRADO'}
         onClose={() => setAcaoSelecionada(null)}
         title={acaoSelecionada?.label || 'Confirmar ação'}
         size="sm"
@@ -540,6 +750,67 @@ export default function CasoDetailPage() {
         {erroTransicao && (
           <span className={styles.fieldError} role="alert">
             {erroTransicao}
+          </span>
+        )}
+      </Modal>
+
+      <Modal
+        open={acaoSelecionada?.estado === 'ENCERRADO'}
+        onClose={() => setAcaoSelecionada(null)}
+        title="Encerrar caso"
+        size="lg"
+        footer={
+          <>
+            <Button
+              variant="ghost"
+              onClick={() => setAcaoSelecionada(null)}
+              disabled={encerrando}
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant="primary"
+              onClick={confirmarEncerramento}
+              loading={encerrando}
+              disabled={!parecer.trim()}
+            >
+              Encerrar caso
+            </Button>
+          </>
+        }
+      >
+        <div className={styles.encerramentoGrid}>
+          <div className={styles.comentarioForm}>
+            <label htmlFor="parecer-final" className={styles.fieldLabel}>
+              Parecer final <span className={styles.required}>*</span>
+            </label>
+            <textarea
+              id="parecer-final"
+              value={parecer}
+              onChange={(e) => setParecer(e.target.value)}
+              rows={10}
+              className={styles.comentarioInput}
+              placeholder="Descreva as condutas, orientações e o desfecho do matriciamento..."
+            />
+            <span className={styles.helperText}>
+              O parecer será registrado no caso e no PDF. As quebras de linha são
+              preservadas.
+            </span>
+          </div>
+          <div className={styles.previewPanel}>
+            <span className={styles.fieldLabel}>Pré-visualização</span>
+            {parecer.trim() ? (
+              <p className={styles.previewText}>{parecer}</p>
+            ) : (
+              <p className={styles.previewVazio}>
+                O parecer digitado aparecerá aqui.
+              </p>
+            )}
+          </div>
+        </div>
+        {erroEncerramento && (
+          <span className={styles.fieldError} role="alert">
+            {erroEncerramento}
           </span>
         )}
       </Modal>

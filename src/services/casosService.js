@@ -36,8 +36,23 @@ export function addComentario(id, texto) {
   return api.post(`/casos/${id}/comentarios/`, { texto })
 }
 
-export function transicionarCaso(id, estado, motivo = '') {
-  return api.post(`/casos/${id}/transicao/`, { estado, motivo })
+export function transicionarCaso(id, estado, motivo = '', parecer = '') {
+  return api.post(`/casos/${id}/transicao/`, { estado, motivo, parecer })
+}
+
+/** Retorna o feedback (avaliação) do caso, ou `{}` se ainda não houver. */
+export function getFeedback(id) {
+  return api.get(`/casos/${id}/feedback/`)
+}
+
+/** Envia a avaliação do matriciamento (nota 1-5 + comentário opcional). */
+export function enviarFeedback(id, { nota, comentario }) {
+  return api.post(`/casos/${id}/feedback/`, { nota, comentario })
+}
+
+/** Baixa o PDF do caso como blob (requer o header de autenticação). */
+export function baixarCasoPdf(id) {
+  return api.get(`/casos/${id}/pdf/`, { responseType: 'blob' })
 }
 
 export function listMensagens(id) {
