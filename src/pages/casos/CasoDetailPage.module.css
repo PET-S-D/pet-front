@@ -401,6 +401,10 @@
     padding: var(--space-4);
   }
 
+  .pageHeader {
+    flex-wrap: wrap;
+  }
+
   .infoGrid {
     grid-template-columns: 1fr;
   }

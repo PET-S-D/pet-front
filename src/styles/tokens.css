@@ -119,6 +119,42 @@
   --z-toast: 1100;
 }
 
+/* =============================================================
+   Tema de ALTO CONTRASTE (S10-06)
+   Ativado via data-contrast="alto" no <html> (toggle no Perfil,
+   persistido em localStorage). Reforca o contraste de textos,
+   bordas e foco para atender WCAG 2.1 AA, sem tocar no tema padrao.
+   Redefine apenas tokens — nenhum componente precisa mudar.
+   ============================================================= */
+:root[data-contrast='alto'] {
+  /* Neutros: texto quase preto; "muted" sobe p/ gray-700+ (contraste AA) */
+  --color-gray-400: #475569;
+  --color-gray-500: #334155;
+  --color-gray-600: #1e293b;
+  --color-gray-700: #0f172a;
+  --color-gray-800: #060b16;
+  --color-gray-900: #000000;
+
+  /* Bordas mais fortes e visiveis */
+  --color-border: var(--color-gray-600);
+  --color-border-strong: var(--color-gray-800);
+
+  /* Estados com tom mais escuro p/ garantir contraste do texto */
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+  --color-cyan-dark: #005b80;
+
+  /* Foco mais evidente */
+  --shadow-focus: 0 0 0 4px rgba(13, 44, 107, 0.6);
+}
+
+/* Foco de navegacao por teclado mais espesso no alto contraste. */
+:root[data-contrast='alto'] :focus-visible {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
 /* Reset minimo + tipografia base */
 *,
 *::before,
@@ -137,6 +173,19 @@ body {
   background: var(--color-gray-50);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Rede de seguranca (S10-01): impede scroll horizontal do body no mobile.
+   `clip` nao cria contexto de rolagem, entao nao quebra position: sticky. */
+body {
+  overflow-x: clip;
+}
+
+/* Midia nunca estoura a largura do container (evita overflow em telas pequenas). */
+img,
+video,
+canvas {
+  max-width: 100%;
 }
 
 button {
