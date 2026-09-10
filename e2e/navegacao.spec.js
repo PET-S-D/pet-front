@@ -1,0 +1,123 @@
+import { test, expect } from '@playwright/test'
+
+/**
+ * Testes E2E de regressão da navegação (S10-07).
+ *
+ * Cobrem os principais fluxos do app com a API 100% mockada via
+ * `page.route` — sem depender de Django/Postgres, para rodar estável no CI.
+ * Fluxos: login (admin) -> Dashboard -> abrir um caso e ver o título ->
+ * página de Notificações -> conferir o link "Usuários" (visível só p/ admin).
+ */
+
+const ADMIN_ME = {
+  id: 1,
+  username: 'admin',
+  email: 'admin@test.com',
+  first_name: 'Admin',
+  last_name: 'Sistema',
+  perfil: 'ADMIN',
+  is_active: true,
+  unidade: null,
+  unidade_detail: null,
+}
+
+const CASO = {
+  id: 42,
+  prontuario: 'PRT-0042',
+  estado: 'ABERTO',
+  descricao: 'Paciente encaminhado para discussão com o especialista.',
+  criador: 99,
+  criador_nome: 'Maria APS',
+  created_at: '2026-09-01T12:00:00Z',
+  unidade_origem_detail: { id: 1, nome: 'UBS Central' },
+  unidade_destino_detail: { id: 2, nome: 'CAPS II' },
+}
+
+/** Resposta paginada no formato do DRF. */
+function paginado(results) {
+  return { count: results.length, next: null, previous: null, results }
+}
+
+/** Atalho para responder JSON 200. */
+function json(route, body) {
+  return route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(body),
+  })
+}
+
+/**
+ * Registra todas as rotas mockadas para um usuário admin autenticado.
+ * Um único handler para `/api/casos/**` inspeciona o path e devolve a
+ * lista, o detalhe ou os sub-recursos (comentários/mensagens) conforme o caso.
+ */
+async function mockAdmin(page) {
+  await page.route('**/api/auth/login/', (route) =>
+    json(route, { access: 'fake-access', refresh: 'fake-refresh' })
+  )
+  await page.route('**/api/auth/me/', (route) => json(route, ADMIN_ME))
+
+  await page.route('**/api/casos/**', (route) => {
+    const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/comentarios/')) return json(route, [])
+    if (path.endsWith('/mensagens/')) return json(route, [])
+    if (/\/api\/casos\/\d+\/$/.test(path)) return json(route, CASO)
+    if (/\/api\/casos\/?$/.test(path)) return json(route, paginado([CASO]))
+    // marcar-lidas, feedback e afins: resposta neutra.
+    return json(route, {})
+  })
+
+  await page.route('**/api/reunioes/**', (route) => json(route, paginado([])))
+  await page.route('**/api/notificacoes/**', (route) =>
+    json(route, paginado([]))
+  )
+}
+
+/** Faz o login pela tela e aguarda o dashboard. */
+async function login(page) {
+  await page.goto('/login')
+  await page.getByLabel('E-mail').fill('admin@test.com')
+  await page.getByLabel('Senha').fill('admin123')
+  await page.getByRole('button', { name: 'Entrar' }).click()
+  await expect(page).toHaveURL(/\/dashboard$/)
+}
+
+test.describe('Navegação (regressão)', () => {
+  test('do dashboard até abrir um caso e ver o título', async ({ page }) => {
+    await mockAdmin(page)
+    await login(page)
+
+    // Dashboard carregou com o caso mockado na tabela.
+    await expect(page.getByRole('heading', { name: 'Meus casos' })).toBeVisible()
+    await expect(page.getByText('PRT-0042')).toBeVisible()
+
+    // Abrir o caso pela ação "Ver" da linha.
+    await page.getByRole('button', { name: 'Ver' }).click()
+
+    await expect(page).toHaveURL(/\/casos\/42$/)
+    await expect(page.getByRole('heading', { name: 'Caso #42' })).toBeVisible()
+    await expect(page.getByText('Prontuário PRT-0042')).toBeVisible()
+  })
+
+  test('navega para a página de Notificações pela barra lateral', async ({
+    page,
+  }) => {
+    await mockAdmin(page)
+    await login(page)
+
+    await page.getByRole('link', { name: 'Notificações' }).click()
+
+    await expect(page).toHaveURL(/\/notificacoes$/)
+    await expect(
+      page.getByRole('heading', { name: 'Notificações', level: 1 })
+    ).toBeVisible()
+  })
+
+  test('admin vê o link de Usuários na navegação', async ({ page }) => {
+    await mockAdmin(page)
+    await login(page)
+
+    await expect(page.getByRole('link', { name: 'Usuários' })).toBeVisible()
+  })
+})
