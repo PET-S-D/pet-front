@@ -79,3 +79,12 @@ export function IconMenu(props) {
     </Base>
   )
 }
+
+export function IconRelatorios(props) {
+  return (
+    <Base {...props}>
+      <path d="M4 20h16" />
+      <path d="M7 20V11M12 20V4M17 20v-6" />
+    </Base>
+  )
+}
