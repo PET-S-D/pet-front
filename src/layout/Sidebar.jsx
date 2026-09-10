@@ -6,6 +6,7 @@ import {
   IconCasos,
   IconNotificacoes,
   IconPerfil,
+  IconRelatorios,
   IconSair,
   IconUsuarios,
 } from '../components/icons'
@@ -29,6 +30,7 @@ export default function Sidebar({ onNavegar }) {
   const userRef = useRef(null)
 
   const isAdmin = user?.perfil === 'ADMIN'
+  const isGestor = user?.perfil === 'GESTOR' || user?.perfil === 'ADMIN'
   const nome =
     [user?.first_name, user?.last_name].filter(Boolean).join(' ') ||
     user?.username ||
@@ -74,6 +76,12 @@ export default function Sidebar({ onNavegar }) {
           <IconNotificacoes size={20} />
           <span>Notificações</span>
         </NavLink>
+        {isGestor && (
+          <NavLink to="/relatorios" className={linkClass} onClick={onNavegar}>
+            <IconRelatorios size={20} />
+            <span>Relatórios</span>
+          </NavLink>
+        )}
         {isAdmin && (
           <NavLink to="/admin/usuarios" className={linkClass} onClick={onNavegar}>
             <IconUsuarios size={20} />

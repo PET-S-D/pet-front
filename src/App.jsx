@@ -8,6 +8,7 @@ import CasoDetailPage from './pages/casos/CasoDetailPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import UsersPage from './pages/admin/Users/UsersPage'
 import NotificacoesPage from './pages/notificacoes/NotificacoesPage'
+import RelatoriosPage from './pages/relatorios/RelatoriosPage'
 import GoogleCallbackPage from './pages/google/GoogleCallbackPage'
 
 function PrivateRoute({ children }) {
@@ -48,6 +49,14 @@ export default function App() {
             element={
               <PrivateRoute>
                 <NotificacoesPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/relatorios"
+            element={
+              <PrivateRoute>
+                <RelatoriosPage />
               </PrivateRoute>
             }
           />
