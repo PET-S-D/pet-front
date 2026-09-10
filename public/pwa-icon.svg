@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Matrici@mente">
+  <!-- Fundo navy do Design System (full-bleed p/ recorte maskable) -->
+  <rect width="512" height="512" fill="#0d2c6b"/>
+  <!-- Placa cyan da marca, dentro da area segura (central ~80%) -->
+  <rect x="116" y="116" width="280" height="280" rx="64" fill="#00b0f0"/>
+  <!-- "M" da marca -->
+  <path d="M172 356 V180 h34 l50 92 50-92 h34 v176 h-38 V246 l-46 84 h-20 l-46-84 v110 z" fill="#0d2c6b"/>
+</svg>
