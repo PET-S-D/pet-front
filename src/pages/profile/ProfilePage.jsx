@@ -49,8 +49,36 @@ InfoRow.propTypes = {
   children: PropTypes.node.isRequired,
 }
 
+/** Lê a preferência de alto contraste salva (com fallback seguro). */
+function lerContrastePreferencia() {
+  try {
+    return localStorage.getItem('contraste') === 'alto'
+  } catch {
+    return false
+  }
+}
+
 export default function ProfilePage() {
   const { user } = useAuth()
+
+  // Alto contraste (S10-06): estado inicial via lazy init (sem setState em
+  // efeito). O toggle escreve no localStorage e no <html> imediatamente.
+  const [altoContraste, setAltoContraste] = useState(lerContrastePreferencia)
+
+  function alternarContraste(ativo) {
+    setAltoContraste(ativo)
+    try {
+      if (ativo) {
+        localStorage.setItem('contraste', 'alto')
+        document.documentElement.setAttribute('data-contrast', 'alto')
+      } else {
+        localStorage.removeItem('contraste')
+        document.documentElement.removeAttribute('data-contrast')
+      }
+    } catch {
+      // localStorage indisponível — mantém apenas o estado em memória.
+    }
+  }
 
   const initials =
     [user?.first_name?.[0], user?.last_name?.[0]].filter(Boolean).join('').toUpperCase() ||
@@ -169,6 +197,33 @@ export default function ProfilePage() {
             </InfoRow>
             {unidadeNome && <InfoRow label="Unidade">{unidadeNome}</InfoRow>}
           </dl>
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Acessibilidade" />
+        <CardBody>
+          <div className={styles.toggleRow}>
+            <label htmlFor="toggle-contraste" className={styles.toggleTexto}>
+              <span className={styles.toggleTitulo}>Alto contraste</span>
+              <span className={styles.toggleDescricao}>
+                Reforça cores, bordas e foco para facilitar a leitura.
+              </span>
+            </label>
+            <button
+              id="toggle-contraste"
+              type="button"
+              role="switch"
+              aria-checked={altoContraste}
+              className={`${styles.switch} ${altoContraste ? styles.switchOn : ''}`}
+              onClick={() => alternarContraste(!altoContraste)}
+            >
+              <span className={styles.switchKnob} aria-hidden="true" />
+              <span className={styles.switchEstado}>
+                {altoContraste ? 'Ativado' : 'Desativado'}
+              </span>
+            </button>
+          </div>
         </CardBody>
       </Card>
 
