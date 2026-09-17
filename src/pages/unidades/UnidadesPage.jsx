@@ -5,9 +5,11 @@ import {
   listUnidades,
   criarUnidade,
   atualizarUnidade,
+  exportarUnidadesPdf,
 } from '../../services/unidadesService'
 import { Badge, Button, Card, CardBody, Input, Modal } from '../../components/ui'
 import { IconUnidades } from '../../components/icons'
+import MapaUnidades from '../../components/MapaUnidades'
 import styles from './UnidadesPage.module.css'
 
 const TIPO_VARIANT = {
@@ -49,6 +51,23 @@ export default function UnidadesPage() {
   const [busca, setBusca] = useState('')
   const [tipo, setTipo] = useState('')
   const [mostrarInativas, setMostrarInativas] = useState(false)
+  const [mostrarMapa, setMostrarMapa] = useState(false)
+  const [exportandoPdf, setExportandoPdf] = useState(false)
+
+  async function exportarPdf() {
+    setExportandoPdf(true)
+    try {
+      const params = {}
+      if (busca) params.search = busca
+      if (tipo) params.tipo = tipo
+      if (!mostrarInativas) params.ativa = 'true'
+      await exportarUnidadesPdf(params)
+    } catch {
+      setError('Não foi possível gerar o PDF.')
+    } finally {
+      setExportandoPdf(false)
+    }
+  }
 
   const carregar = useCallback(async () => {
     setLoading(true)
@@ -145,6 +164,10 @@ export default function UnidadesPage() {
     () => (loading ? '' : `${total} unidade${total === 1 ? '' : 's'}`),
     [loading, total]
   )
+  const comCoordenadas = useMemo(
+    () => unidades.filter((u) => u.latitude != null && u.longitude != null),
+    [unidades]
+  )
 
   return (
     <div className={styles.page}>
@@ -155,9 +178,12 @@ export default function UnidadesPage() {
             Diretório da rede — endereço e localização no mapa. {resumo}
           </p>
         </div>
-        {podeGerenciar && (
-          <Button onClick={abrirNova}>Nova unidade</Button>
-        )}
+        <div className={styles.headerAcoes}>
+          <Button variant="secondary" loading={exportandoPdf} onClick={exportarPdf}>
+            Exportar PDF
+          </Button>
+          {podeGerenciar && <Button onClick={abrirNova}>Nova unidade</Button>}
+        </div>
       </div>
 
       <Card>
@@ -199,9 +225,36 @@ export default function UnidadesPage() {
                 Mostrar inativas
               </label>
             )}
+            <button
+              type="button"
+              className={styles.mapaToggle}
+              aria-pressed={mostrarMapa}
+              onClick={() => setMostrarMapa((v) => !v)}
+            >
+              <IconUnidades size={16} />
+              {mostrarMapa ? 'Ocultar mapa' : 'Ver no mapa'}
+            </button>
           </div>
         </CardBody>
       </Card>
+
+      {mostrarMapa && (
+        <Card>
+          <CardBody>
+            <MapaUnidades
+              pontos={comCoordenadas.map((u) => ({
+                id: u.id,
+                nome: u.nome,
+                tipo: u.tipo,
+                municipio: u.municipio,
+                latitude: u.latitude,
+                longitude: u.longitude,
+                maps_url: u.maps_url,
+              }))}
+            />
+          </CardBody>
+        </Card>
+      )}
 
       {error && (
         <div className={styles.errorBox} role="alert">

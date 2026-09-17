@@ -8,11 +8,12 @@ import api from './api'
  */
 
 /** Monta o objeto de params removendo campos vazios. */
-function montarParams({ de = '', ate = '', unidade = '' } = {}) {
+function montarParams({ de = '', ate = '', unidade = '', municipio = '' } = {}) {
   const params = {}
   if (de) params.de = de
   if (ate) params.ate = ate
   if (unidade) params.unidade = unidade
+  if (municipio) params.municipio = municipio
   return params
 }
 
@@ -29,6 +30,11 @@ export function getTemporal(filtros = {}) {
 /** Produtividade por profissional especializado. */
 export function getProdutividade(filtros = {}) {
   return api.get('/relatorios/produtividade/', { params: montarParams(filtros) })
+}
+
+/** Distribuição geográfica: casos por município e por unidade (GEO-B5). */
+export function getGeografico(filtros = {}) {
+  return api.get('/relatorios/geografico/', { params: montarParams(filtros) })
 }
 
 /**
