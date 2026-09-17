@@ -426,7 +426,24 @@ export default function CasoDetailPage() {
             </div>
             <div className={styles.infoRow}>
               <dt>Unidade de destino</dt>
-              <dd>{caso.unidade_destino_detail?.nome ?? '—'}</dd>
+              <dd>
+                {caso.unidade_destino_detail?.nome ?? '—'}
+                {caso.unidade_destino_detail?.endereco && (
+                  <span className={styles.unidadeEndereco}>
+                    {caso.unidade_destino_detail.endereco}
+                  </span>
+                )}
+                {caso.unidade_destino_detail?.maps_url && (
+                  <a
+                    className={styles.mapsLink}
+                    href={caso.unidade_destino_detail.maps_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Abrir no Maps →
+                  </a>
+                )}
+              </dd>
             </div>
             <div className={styles.infoRow}>
               <dt>Criado por</dt>
@@ -635,6 +652,16 @@ export default function CasoDetailPage() {
                           className={styles.reuniaoLink}
                         >
                           Acessar link da reunião
+                        </a>
+                      )}
+                      {caso.unidade_destino_detail?.maps_url && (
+                        <a
+                          href={caso.unidade_destino_detail.maps_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.reuniaoLink}
+                        >
+                          Local no Maps ({caso.unidade_destino_detail.nome}) →
                         </a>
                       )}
                       {r.pauta && (

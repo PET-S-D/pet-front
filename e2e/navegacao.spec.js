@@ -30,7 +30,27 @@ const CASO = {
   criador_nome: 'Maria APS',
   created_at: '2026-09-01T12:00:00Z',
   unidade_origem_detail: { id: 1, nome: 'UBS Central' },
-  unidade_destino_detail: { id: 2, nome: 'CAPS II' },
+  unidade_destino_detail: {
+    id: 2,
+    nome: 'CAPS II',
+    endereco: 'Av. Fernandes Lima, 500',
+    maps_url: 'https://maps.app.goo.gl/exemplo',
+  },
+}
+
+const UNIDADE = {
+  id: 2,
+  nome: 'CAPS II',
+  tipo: 'CAPS',
+  municipio: 'Maceió',
+  uf: 'AL',
+  endereco: 'Av. Fernandes Lima, 500',
+  maps_url: 'https://maps.app.goo.gl/exemplo',
+  telefone: '82 3333-0000',
+  horario: 'Seg a Sex, 8h-17h',
+  latitude: null,
+  longitude: null,
+  ativa: true,
 }
 
 /** Resposta paginada no formato do DRF. */
@@ -68,6 +88,9 @@ async function mockAdmin(page) {
     return json(route, {})
   })
 
+  await page.route('**/api/auth/unidades/**', (route) =>
+    json(route, paginado([UNIDADE]))
+  )
   await page.route('**/api/reunioes/**', (route) => json(route, paginado([])))
   await page.route('**/api/notificacoes/**', (route) =>
     json(route, paginado([]))
@@ -119,5 +142,25 @@ test.describe('Navegação (regressão)', () => {
     await login(page)
 
     await expect(page.getByRole('link', { name: 'Usuários' })).toBeVisible()
+  })
+
+  test('abre o Diretório de Unidades e vê o link do Maps (GEO-A)', async ({
+    page,
+  }) => {
+    await mockAdmin(page)
+    await login(page)
+
+    await page.getByRole('link', { name: 'Unidades' }).click()
+
+    await expect(page).toHaveURL(/\/unidades$/)
+    await expect(
+      page.getByRole('heading', { name: 'Unidades de saúde', level: 1 })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'CAPS II', level: 2 })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: /Abrir no Maps/ })
+    ).toHaveAttribute('href', 'https://maps.app.goo.gl/exemplo')
   })
 })
