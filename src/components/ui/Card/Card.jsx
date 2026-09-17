@@ -5,6 +5,7 @@ export default function Card({
   children,
   variant = 'default',
   padded = false,
+  interactive = false,
   className = '',
   ...rest
 }) {
@@ -13,6 +14,7 @@ export default function Card({
     variant === 'elevated' ? styles.elevated : '',
     variant === 'outlined' ? styles.outlined : '',
     padded ? styles.padded : '',
+    interactive ? styles.interactive : '',
     className,
   ]
     .filter(Boolean)
@@ -29,6 +31,7 @@ Card.propTypes = {
   children: PropTypes.node.isRequired,
   variant: PropTypes.oneOf(['default', 'elevated', 'outlined']),
   padded: PropTypes.bool,
+  interactive: PropTypes.bool,
   className: PropTypes.string,
 }
 

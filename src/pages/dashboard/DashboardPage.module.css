@@ -15,9 +15,10 @@
 }
 
 .pageTitle {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
-  color: var(--color-navy);
+  color: var(--color-gray-900);
+  letter-spacing: -0.025em;
   margin: 0 0 var(--space-1);
 }
 
@@ -43,12 +44,12 @@
 .select {
   height: 42px;
   padding: 0 var(--space-3);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   font-family: var(--font-family-base);
   font-size: var(--font-size-sm);
   color: var(--color-gray-700);
-  background: var(--color-white);
+  background: var(--color-surface);
   cursor: pointer;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
