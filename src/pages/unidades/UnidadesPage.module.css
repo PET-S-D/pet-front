@@ -16,9 +16,10 @@
 }
 
 .pageTitle {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
-  color: var(--color-navy);
+  color: var(--color-gray-900);
+  letter-spacing: -0.025em;
   margin: 0 0 var(--space-1);
 }
 
@@ -120,6 +121,16 @@
 
 .unidadeCard {
   height: 100%;
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-base),
+    transform var(--transition-base);
+}
+
+.unidadeCard:hover {
+  border-color: var(--color-gray-300);
+  box-shadow: var(--shadow-premium);
+  transform: translateY(-2px);
 }
 
 .unidadeTopo {
