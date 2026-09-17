@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Modal, Button, Input } from '../../components/ui'
+import { useAuth } from '../../contexts/AuthContext'
 import { createCaso } from '../../services/casosService'
-import { listUnidadesEspecializadas } from '../../services/unidadesService'
+import {
+  listUnidadesEspecializadas,
+  listUnidadesProximas,
+} from '../../services/unidadesService'
 import styles from './CasoFormModal.module.css'
 
 const EMPTY_FORM = { prontuario: '', descricao: '', unidade_destino: '' }
 
 export default function CasoFormModal({ open, onClose, onSuccess }) {
+  const { user } = useAuth()
   const [form, setForm] = useState(EMPTY_FORM)
   const [unidades, setUnidades] = useState([])
+  const [proximas, setProximas] = useState([])
   const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -19,10 +25,18 @@ export default function CasoFormModal({ open, onClose, onSuccess }) {
     setForm(EMPTY_FORM)
     setFieldErrors({})
     setError('')
+    setProximas([])
     listUnidadesEspecializadas()
       .then(setUnidades)
       .catch(() => setError('Não foi possível carregar as unidades de destino.'))
-  }, [open])
+    // Sugestão por proximidade (GEO-B3): usa a unidade do profissional como
+    // origem. Falha em silêncio — é um auxílio, não um bloqueio.
+    if (user?.unidade) {
+      listUnidadesProximas({ origem: user.unidade, limite: 3 })
+        .then(({ data }) => setProximas(data.resultados ?? []))
+        .catch(() => setProximas([]))
+    }
+  }, [open, user?.unidade])
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -135,6 +149,30 @@ export default function CasoFormModal({ open, onClose, onSuccess }) {
             <span className={styles.fieldError} role="alert">
               {fieldErrors.unidade_destino}
             </span>
+          )}
+
+          {proximas.length > 0 && (
+            <div className={styles.sugestoes}>
+              <span className={styles.sugestoesLabel}>
+                Mais próximas de você:
+              </span>
+              <div className={styles.sugestoesLista}>
+                {proximas.map((u) => (
+                  <button
+                    key={u.id}
+                    type="button"
+                    className={styles.sugestaoChip}
+                    onClick={() =>
+                      handleChange({
+                        target: { name: 'unidade_destino', value: String(u.id) },
+                      })
+                    }
+                  >
+                    {u.nome} · {u.distancia_km} km
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
         </div>
 

@@ -19,10 +19,12 @@ import {
   getResumo,
   getTemporal,
   getProdutividade,
+  getGeografico,
   exportarCasos,
 } from '../../services/relatoriosService'
 import { listUnidades } from '../../services/unidadesService'
 import { Button, Card, CardBody, CardHeader } from '../../components/ui'
+import MapaUnidades from '../../components/MapaUnidades'
 import styles from './RelatoriosPage.module.css'
 
 /** Lê a cor de um estado a partir dos tokens de CSS (mantém o tema). */
@@ -62,13 +64,14 @@ export default function RelatoriosPage() {
   const authReady = !!user && (user.perfil === 'GESTOR' || user.perfil === 'ADMIN')
 
   // filters = inputs do form; applied = filtros que disparam o fetch
-  const [filters, setFilters] = useState({ de: '', ate: '', unidade: '' })
-  const [applied, setApplied] = useState({ de: '', ate: '', unidade: '' })
+  const [filters, setFilters] = useState({ de: '', ate: '', unidade: '', municipio: '' })
+  const [applied, setApplied] = useState({ de: '', ate: '', unidade: '', municipio: '' })
 
   const [unidades, setUnidades] = useState([])
   const [resumo, setResumo] = useState(null)
   const [temporal, setTemporal] = useState(null)
   const [produtividade, setProdutividade] = useState(null)
+  const [geografico, setGeografico] = useState(null)
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -87,14 +90,16 @@ export default function RelatoriosPage() {
     setLoading(true)
     setError('')
     try {
-      const [r1, r2, r3] = await Promise.all([
+      const [r1, r2, r3, r4] = await Promise.all([
         getResumo(applied),
         getTemporal(applied),
         getProdutividade(applied),
+        getGeografico(applied),
       ])
       setResumo(r1.data)
       setTemporal(r2.data)
       setProdutividade(r3.data)
+      setGeografico(r4.data)
     } catch {
       setError('Erro ao carregar os relatórios.')
     } finally {
@@ -116,7 +121,7 @@ export default function RelatoriosPage() {
   }
 
   function handleLimpar() {
-    const vazio = { de: '', ate: '', unidade: '' }
+    const vazio = { de: '', ate: '', unidade: '', municipio: '' }
     setFilters(vazio)
     setApplied(vazio)
   }
@@ -230,6 +235,17 @@ export default function RelatoriosPage() {
                   </option>
                 ))}
               </select>
+            </label>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Município</span>
+              <input
+                type="text"
+                name="municipio"
+                value={filters.municipio}
+                onChange={handleFilterChange}
+                placeholder="Ex.: Maceió"
+                className={styles.input}
+              />
             </label>
             <div className={styles.filterActions}>
               <Button type="submit" variant="primary" size="md">
@@ -390,6 +406,46 @@ export default function RelatoriosPage() {
                           <td className={styles.cellMuted}>
                             {formatarHoras(p.tempo_medio_resposta_horas)}
                           </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardBody>
+          </Card>
+
+          {/* GEO-B5 — Distribuição geográfica */}
+          <Card>
+            <CardHeader title="Distribuição geográfica da demanda" />
+            <CardBody>
+              <MapaUnidades
+                pontos={(geografico?.por_unidade ?? []).map((u) => ({
+                  id: u.unidade_id,
+                  nome: u.nome,
+                  tipo: u.tipo,
+                  municipio: u.municipio,
+                  latitude: u.latitude,
+                  longitude: u.longitude,
+                  total: u.total,
+                }))}
+              />
+              {geografico?.por_municipio?.length > 0 && (
+                <div className={styles.tableWrapper}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th>Município</th>
+                        <th>Casos</th>
+                        <th>Encerrados</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {geografico.por_municipio.map((m) => (
+                        <tr key={m.municipio}>
+                          <td className={styles.cellStrong}>{m.municipio}</td>
+                          <td>{m.total}</td>
+                          <td className={styles.cellMuted}>{m.encerrados}</td>
                         </tr>
                       ))}
                     </tbody>
