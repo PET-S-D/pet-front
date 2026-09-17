@@ -8,6 +8,7 @@ import {
   IconPerfil,
   IconRelatorios,
   IconSair,
+  IconUnidades,
   IconUsuarios,
 } from '../components/icons'
 import styles from './Sidebar.module.css'
@@ -75,6 +76,10 @@ export default function Sidebar({ onNavegar }) {
         <NavLink to="/notificacoes" className={linkClass} onClick={onNavegar}>
           <IconNotificacoes size={20} />
           <span>Notificações</span>
+        </NavLink>
+        <NavLink to="/unidades" className={linkClass} onClick={onNavegar}>
+          <IconUnidades size={20} />
+          <span>Unidades</span>
         </NavLink>
         {isGestor && (
           <NavLink to="/relatorios" className={linkClass} onClick={onNavegar}>

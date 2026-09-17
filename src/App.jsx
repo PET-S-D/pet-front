@@ -8,6 +8,7 @@ import CasoDetailPage from './pages/casos/CasoDetailPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import UsersPage from './pages/admin/Users/UsersPage'
 import NotificacoesPage from './pages/notificacoes/NotificacoesPage'
+import UnidadesPage from './pages/unidades/UnidadesPage'
 import RelatoriosPage from './pages/relatorios/RelatoriosPage'
 import GoogleCallbackPage from './pages/google/GoogleCallbackPage'
 
@@ -49,6 +50,14 @@ export default function App() {
             element={
               <PrivateRoute>
                 <NotificacoesPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/unidades"
+            element={
+              <PrivateRoute>
+                <UnidadesPage />
               </PrivateRoute>
             }
           />
