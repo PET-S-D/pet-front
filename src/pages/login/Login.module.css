@@ -9,13 +9,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(
-      120% 120% at 15% 0%,
-      var(--color-navy-mid) 0%,
-      var(--color-navy) 45%,
-      var(--color-navy-dark) 100%
-    );
+  background: linear-gradient(
+    160deg,
+    var(--color-navy) 0%,
+    var(--color-navy-dark) 100%
+  );
   overflow: hidden;
   padding: var(--space-12);
 }

@@ -105,8 +105,8 @@
   content: '';
   position: absolute;
   inset: 0 0 auto 0;
-  height: 3px;
-  background: var(--gradient-brand);
+  height: 2px;
+  background: var(--color-navy);
   opacity: 0;
   transition: opacity var(--transition-base);
 }

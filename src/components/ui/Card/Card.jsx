@@ -50,12 +50,13 @@ CardHeader.propTypes = {
   children: PropTypes.node,
 }
 
-export function CardBody({ children }) {
-  return <div className={styles.body}>{children}</div>
+export function CardBody({ children, className = '' }) {
+  return <div className={`${styles.body} ${className}`.trim()}>{children}</div>
 }
 
 CardBody.propTypes = {
   children: PropTypes.node.isRequired,
+  className: PropTypes.string,
 }
 
 export function CardFooter({ children }) {
