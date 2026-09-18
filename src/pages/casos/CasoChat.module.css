@@ -34,6 +34,24 @@
   margin-bottom: var(--space-4);
 }
 
+/* Modo painel lateral fixo: chat ocupa a altura da coluna. */
+.cardFill {
+  height: 100%;
+}
+
+.bodyFill {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.mensagensFill {
+  max-height: none;
+  flex: 1;
+  min-height: 200px;
+}
+
 .vazio {
   text-align: center;
   color: var(--color-gray-500);

@@ -17,7 +17,7 @@ function hora(iso) {
  * Chat em tempo real dentro do caso (S5-04/05/06). Só é montado para os
  * participantes (a prop `ativo` controla a conexão).
  */
-export default function CasoChat({ casoId, ativo }) {
+export default function CasoChat({ casoId, ativo, fill = false }) {
   const { user } = useAuth()
   const { mensagens, conectado, digitando, enviar, notificarDigitando } =
     useCasoChat(casoId, { enabled: ativo })
@@ -35,7 +35,7 @@ export default function CasoChat({ casoId, ativo }) {
   }
 
   return (
-    <Card>
+    <Card className={fill ? styles.cardFill : undefined}>
       <CardHeader
         title="Chat da equipe"
         action={
@@ -49,8 +49,8 @@ export default function CasoChat({ casoId, ativo }) {
           </span>
         }
       />
-      <CardBody>
-        <div className={styles.mensagens}>
+      <CardBody className={fill ? styles.bodyFill : undefined}>
+        <div className={`${styles.mensagens} ${fill ? styles.mensagensFill : ''}`}>
           {mensagens.length === 0 ? (
             <p className={styles.vazio}>
               Nenhuma mensagem ainda. Comece a conversa.
@@ -109,4 +109,5 @@ export default function CasoChat({ casoId, ativo }) {
 CasoChat.propTypes = {
   casoId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
   ativo: PropTypes.bool.isRequired,
+  fill: PropTypes.bool,
 }

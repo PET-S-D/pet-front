@@ -56,8 +56,6 @@
 }
 .primary:not(:disabled):hover {
   background: var(--color-navy-mid);
-  box-shadow: var(--shadow-premium);
-  transform: translateY(-1px);
 }
 
 .secondary {

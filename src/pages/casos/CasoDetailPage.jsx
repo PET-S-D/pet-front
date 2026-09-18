@@ -24,6 +24,7 @@ import {
 } from '../../components/ui'
 import CasoChat from './CasoChat'
 import AgendarReuniaoModal from './AgendarReuniaoModal'
+import { IconCasos } from '../../components/icons'
 import styles from './CasoDetailPage.module.css'
 
 // Ações contextuais por papel e estado atual — espelha a máquina de estados
@@ -176,6 +177,9 @@ export default function CasoDetailPage() {
   // S8-06 — download do PDF
   const [baixandoPdf, setBaixandoPdf] = useState(false)
   const [erroPdf, setErroPdf] = useState('')
+
+  // Layout em abas (Visão geral / Linha do tempo / Reuniões / Chat no mobile)
+  const [aba, setAba] = useState('geral')
 
   const [reunioes, setReunioes] = useState([])
   const [carregandoReunioes, setCarregandoReunioes] = useState(false)
@@ -416,48 +420,152 @@ export default function CasoDetailPage() {
         </div>
       )}
 
+      <div
+        className={`${styles.workspace} ${
+          participante ? '' : styles.workspaceSolo
+        }`}
+      >
+        <div className={styles.mainCol}>
+          <nav className={styles.tabs} role="tablist" aria-label="Seções do caso">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={aba === 'geral'}
+              className={`${styles.tab} ${aba === 'geral' ? styles.tabAtiva : ''}`}
+              onClick={() => setAba('geral')}
+            >
+              Visão geral
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={aba === 'timeline'}
+              className={`${styles.tab} ${aba === 'timeline' ? styles.tabAtiva : ''}`}
+              onClick={() => setAba('timeline')}
+            >
+              Linha do tempo
+            </button>
+            {participante && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={aba === 'reunioes'}
+                className={`${styles.tab} ${aba === 'reunioes' ? styles.tabAtiva : ''}`}
+                onClick={() => setAba('reunioes')}
+              >
+                Reuniões
+              </button>
+            )}
+            {participante && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={aba === 'chat'}
+                className={`${styles.tab} ${styles.tabChat} ${
+                  aba === 'chat' ? styles.tabAtiva : ''
+                }`}
+                onClick={() => setAba('chat')}
+              >
+                Chat
+              </button>
+            )}
+          </nav>
+
+          {aba === 'geral' && (
+            <div className={styles.tabPane}>
+      {/* Cabeçalho-resumo do caso + fluxo origem -> destino (opção 3). */}
       <Card>
-        <CardHeader title="Dados do caso" />
         <CardBody>
-          <dl className={styles.infoGrid}>
-            <div className={styles.infoRow}>
-              <dt>Unidade de origem</dt>
-              <dd>{caso.unidade_origem_detail?.nome ?? '—'}</dd>
+          <div className={styles.resumo}>
+            <span className={styles.resumoIcon} aria-hidden="true">
+              <IconCasos size={22} />
+            </span>
+            <div className={styles.resumoTexto}>
+              <span className={styles.resumoTitulo}>
+                Caso {caso.prontuario}
+              </span>
+              <span className={styles.resumoSub}>
+                Aberto por {caso.criador_nome || '—'} ·{' '}
+                {formatarDataHora(caso.created_at)}
+              </span>
             </div>
-            <div className={styles.infoRow}>
-              <dt>Unidade de destino</dt>
-              <dd>
+            <Badge caseState={caso.estado} withDot />
+          </div>
+
+          <div className={styles.encaminhamento}>
+            <div className={styles.unidadeBox}>
+              <span className={styles.boxLabel}>Origem</span>
+              <span className={styles.boxValor}>
+                {caso.unidade_origem_detail?.nome ?? '—'}
+              </span>
+            </div>
+
+            <span className={styles.encSeta} aria-hidden="true">
+              →
+            </span>
+
+            <div className={styles.unidadeBox}>
+              <span className={styles.boxLabel}>Destino</span>
+              <span className={styles.boxValor}>
                 {caso.unidade_destino_detail?.nome ?? '—'}
-                {caso.unidade_destino_detail?.endereco && (
-                  <span className={styles.unidadeEndereco}>
-                    {caso.unidade_destino_detail.endereco}
-                  </span>
-                )}
-                {caso.unidade_destino_detail?.maps_url && (
-                  <a
-                    className={styles.mapsLink}
-                    href={caso.unidade_destino_detail.maps_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Abrir no Maps →
-                  </a>
-                )}
-              </dd>
+              </span>
+              {caso.unidade_destino_detail?.maps_url && (
+                <a
+                  className={styles.mapsLink}
+                  href={caso.unidade_destino_detail.maps_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Abrir no Maps →
+                </a>
+              )}
             </div>
-            <div className={styles.infoRow}>
-              <dt>Criado por</dt>
-              <dd>{caso.criador_nome || '—'}</dd>
-            </div>
-            <div className={styles.infoRow}>
-              <dt>Aberto em</dt>
-              <dd>{formatarDataHora(caso.created_at)}</dd>
-            </div>
-            <div className={styles.infoRowFull}>
-              <dt>Descrição</dt>
-              <dd className={styles.descricao}>{caso.descricao}</dd>
-            </div>
+          </div>
+        </CardBody>
+      </Card>
+
+      {/* Informações: linhas rotuladas (opção 1). */}
+      <Card>
+        <CardHeader title="Informações" />
+        <CardBody>
+          <dl className={styles.linhas}>
+            {[
+              { label: 'Prontuário', valor: caso.prontuario },
+              { label: 'Criado por', valor: caso.criador_nome || '—' },
+              { label: 'Aberto em', valor: formatarDataHora(caso.created_at) },
+              caso.unidade_origem_detail?.municipio && {
+                label: 'Município de origem',
+                valor: caso.unidade_origem_detail.municipio,
+              },
+              caso.unidade_destino_detail?.endereco && {
+                label: 'Endereço do destino',
+                valor: caso.unidade_destino_detail.endereco,
+              },
+              caso.unidade_destino_detail?.telefone && {
+                label: 'Telefone do destino',
+                valor: caso.unidade_destino_detail.telefone,
+              },
+              caso.unidade_destino_detail?.horario && {
+                label: 'Horário do destino',
+                valor: caso.unidade_destino_detail.horario,
+              },
+            ]
+              .filter(Boolean)
+              .map((linha) => (
+                <div key={linha.label} className={styles.linha}>
+                  <dt className={styles.linhaLabel}>{linha.label}</dt>
+                  <dd className={styles.linhaValor}>{linha.valor}</dd>
+                </div>
+              ))}
           </dl>
+        </CardBody>
+      </Card>
+
+      {/* Descrição em card próprio. */}
+      <Card>
+        <CardHeader title="Descrição" />
+        <CardBody>
+          <p className={styles.descricao}>{caso.descricao}</p>
         </CardBody>
       </Card>
 
@@ -568,6 +676,44 @@ export default function CasoDetailPage() {
           </CardBody>
         </Card>
       )}
+            </div>
+          )}
+
+          {aba === 'timeline' && (
+            <div className={styles.tabPane}>
+      {participante && (
+        <Card>
+          <CardHeader title="Adicionar à discussão" />
+          <CardBody>
+            <form onSubmit={handleComentar} className={styles.comentarioForm}>
+              <textarea
+                name="comentario"
+                value={novoComentario}
+                onChange={(e) => setNovoComentario(e.target.value)}
+                rows={3}
+                className={styles.comentarioInput}
+                placeholder="Escreva um comentário para a discussão do caso..."
+                aria-label="Novo comentário"
+              />
+              {erroComentario && (
+                <span className={styles.fieldError} role="alert">
+                  {erroComentario}
+                </span>
+              )}
+              <div className={styles.comentarioActions}>
+                <Button
+                  type="submit"
+                  size="sm"
+                  loading={enviando}
+                  disabled={!novoComentario.trim()}
+                >
+                  Comentar
+                </Button>
+              </div>
+            </form>
+          </CardBody>
+        </Card>
+      )}
 
       <Card>
         <CardHeader title="Linha do tempo" />
@@ -609,7 +755,11 @@ export default function CasoDetailPage() {
           )}
         </CardBody>
       </Card>
+            </div>
+          )}
 
+          {aba === 'reunioes' && participante && (
+            <div className={styles.tabPane}>
       {participante && (
         <Card>
           <CardHeader
@@ -691,46 +841,28 @@ export default function CasoDetailPage() {
           </CardBody>
         </Card>
       )}
+            </div>
+          )}
 
-      {participante && (
-        <Card>
-          <CardHeader title="Discussão" />
-          <CardBody>
-            <form onSubmit={handleComentar} className={styles.comentarioForm}>
-              <textarea
-                name="comentario"
-                value={novoComentario}
-                onChange={(e) => setNovoComentario(e.target.value)}
-                rows={3}
-                className={styles.comentarioInput}
-                placeholder="Escreva um comentário para a discussão do caso..."
-                aria-label="Novo comentário"
-              />
-              {erroComentario && (
-                <span className={styles.fieldError} role="alert">
-                  {erroComentario}
-                </span>
-              )}
-              <div className={styles.comentarioActions}>
-                <Button
-                  type="submit"
-                  size="sm"
-                  loading={enviando}
-                  disabled={!novoComentario.trim()}
-                >
-                  Comentar
-                </Button>
-              </div>
-            </form>
-          </CardBody>
-        </Card>
-      )}
+          <Button
+            variant="ghost"
+            className={styles.voltar}
+            onClick={() => navigate('/dashboard')}
+          >
+            ← Voltar ao dashboard
+          </Button>
+        </div>
 
-      {participante && <CasoChat casoId={caso.id} ativo={participante} />}
-
-      <Button variant="ghost" onClick={() => navigate('/dashboard')}>
-        ← Voltar ao dashboard
-      </Button>
+        {participante && (
+          <aside
+            className={`${styles.chatPanel} ${
+              aba === 'chat' ? styles.chatPanelMobile : ''
+            }`}
+          >
+            <CasoChat casoId={caso.id} ativo={participante} fill />
+          </aside>
+        )}
+      </div>
 
       <Modal
         open={!!acaoSelecionada && acaoSelecionada.estado !== 'ENCERRADO'}

@@ -1,10 +1,121 @@
 .page {
-  max-width: 820px;
+  max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--space-8);
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+}
+
+/* -------- Workspace em 2 colunas (abas + chat lateral) -------- */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* Sem chat (não-participante): uma coluna só. */
+.workspaceSolo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mainCol {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Abas */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-gray-100);
+  border-radius: var(--radius-lg);
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.tab {
+  border: none;
+  background: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-600);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.tab:hover {
+  color: var(--color-navy);
+}
+
+.tabAtiva,
+.tabAtiva:hover {
+  background: var(--color-surface);
+  color: var(--color-navy);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-sm);
+}
+
+/* A aba "Chat" só aparece no mobile (no desktop o chat é painel lateral). */
+.tabChat {
+  display: none;
+}
+
+.tabPane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.voltar {
+  align-self: flex-start;
+}
+
+/* Painel de chat lateral fixo */
+.chatPanel {
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--space-6));
+  height: calc(100vh - var(--topbar-height) - var(--space-12));
+  min-height: 420px;
+  display: flex;
+}
+
+.chatPanel > * {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .tabChat {
+    display: inline-flex;
+  }
+
+  /* No mobile o chat vira conteúdo de aba: some por padrão e aparece
+     apenas quando a aba "Chat" está ativa. */
+  .chatPanel {
+    display: none;
+    position: static;
+    height: auto;
+  }
+
+  .chatPanelMobile {
+    display: flex;
+  }
 }
 
 .pageHeader {
@@ -44,50 +155,96 @@
   color: var(--color-danger);
 }
 
-/* Dados */
-.infoGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4) var(--space-6);
-  margin: 0;
+/* -------- Dados do caso — blocos bem separados -------- */
+
+/* Rótulo padrão dos blocos/tiles. */
+.boxLabel {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-gray-500);
 }
 
-.infoRow,
-.infoRowFull {
+/* Cabeçalho-resumo do caso (ícone + prontuário + autor/data + estado). */
+.resumo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-gray-100);
+}
+
+.resumoIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--color-info-bg);
+  color: var(--color-cyan-dark);
+  flex-shrink: 0;
+}
+
+.resumoTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.resumoTitulo {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-navy);
+  line-height: var(--line-height-tight);
+}
+
+.resumoSub {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+}
+
+/* Encaminhamento: duas caixas (origem/destino) com seta no meio. */
+.encaminhamento {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+.unidadeBox {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+  height: 100%;
 }
 
-.infoRowFull {
-  grid-column: 1 / -1;
-}
-
-.infoGrid dt {
-  font-size: var(--font-size-xs);
+.boxValor {
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-gray-500);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: var(--color-navy);
+  line-height: var(--line-height-tight);
 }
 
-.infoGrid dd {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-gray-800);
-}
-
-.descricao {
-  white-space: pre-wrap;
-  line-height: var(--line-height-normal);
-}
-
-/* Localização da unidade destino (GEO-A5) */
-.unidadeEndereco {
-  display: block;
-  margin-top: var(--space-1);
+.boxSub {
   font-size: var(--font-size-xs);
   color: var(--color-gray-500);
+}
+
+.encSeta {
+  align-self: center;
+  font-size: var(--font-size-xl);
+  color: var(--color-gray-400);
+  line-height: 1;
 }
 
 .mapsLink {
@@ -101,6 +258,52 @@
 
 .mapsLink:hover {
   text-decoration: underline;
+}
+
+/* Informações: linhas rotuladas (rótulo à esquerda, valor à direita). */
+.linhas {
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.linha {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-gray-100);
+}
+
+.linha:last-child {
+  border-bottom: none;
+}
+
+.linhaLabel {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-500);
+  flex-shrink: 0;
+}
+
+.linhaValor {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-800);
+  text-align: right;
+  min-width: 0;
+  word-break: break-word;
+}
+
+/* Descrição. */
+.descricao {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: var(--line-height-loose);
+  color: var(--color-gray-800);
+  font-size: var(--font-size-sm);
 }
 
 /* Ações */
@@ -427,11 +630,16 @@
     flex-wrap: wrap;
   }
 
-  .infoGrid {
+  .encerramentoGrid {
     grid-template-columns: 1fr;
   }
 
-  .encerramentoGrid {
+  .encaminhamento {
     grid-template-columns: 1fr;
+  }
+
+  .encSeta {
+    justify-self: center;
+    transform: rotate(90deg);
   }
 }

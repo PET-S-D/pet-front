@@ -129,8 +129,7 @@
 
 .unidadeCard:hover {
   border-color: var(--color-gray-300);
-  box-shadow: var(--shadow-premium);
-  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .unidadeTopo {

@@ -4,7 +4,7 @@
   position: sticky;
   top: 0;
   flex-shrink: 0;
-  background: var(--gradient-brand-soft);
+  background: var(--color-navy-dark);
   border-right: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   flex-direction: column;
