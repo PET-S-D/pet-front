@@ -1,0 +1,108 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    background var(--transition-base),
+    color var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base),
+    transform var(--transition-fast),
+    opacity var(--transition-base);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(0.5px);
+}
+
+/* ----- Sizes ----- */
+.sm {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+.md {
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--font-size-md);
+}
+.lg {
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--font-size-lg);
+}
+
+/* ----- Variants (minimal com toque premium no primário) ----- */
+.primary {
+  background: var(--color-navy);
+  color: var(--color-white);
+}
+.primary:not(:disabled):hover {
+  background: var(--color-navy-mid);
+}
+
+.secondary {
+  background: var(--color-surface);
+  color: var(--color-gray-700);
+  border-color: var(--color-border);
+}
+.secondary:not(:disabled):hover {
+  background: var(--color-gray-50);
+  border-color: var(--color-gray-300);
+  color: var(--color-navy);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--color-gray-600);
+}
+.ghost:not(:disabled):hover {
+  background: var(--color-gray-100);
+  color: var(--color-navy);
+}
+
+.danger {
+  background: var(--color-danger);
+  color: var(--color-white);
+}
+.danger:not(:disabled):hover {
+  filter: brightness(0.93);
+}
+
+/* ----- Bloco / largura total ----- */
+.block {
+  width: 100%;
+}
+
+/* ----- Loading ----- */
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: btnSpin 0.7s linear infinite;
+}
+
+@keyframes btnSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

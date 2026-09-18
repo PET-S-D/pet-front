@@ -1,0 +1,162 @@
+.loginWrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+.loginBrand {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    160deg,
+    var(--color-navy) 0%,
+    var(--color-navy-dark) 100%
+  );
+  overflow: hidden;
+  padding: var(--space-12);
+}
+
+.brandContent {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: var(--color-white);
+}
+
+.brandLogo {
+  width: 168px;
+  height: auto;
+  margin-bottom: var(--space-4);
+  filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.25));
+}
+
+.brandName {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.5px;
+  margin: 0 0 var(--space-3);
+  color: var(--color-white);
+  line-height: var(--line-height-tight);
+}
+
+.brandAt {
+  color: var(--color-cyan);
+}
+
+.brandTagline {
+  font-size: var(--font-size-md);
+  color: rgba(255, 255, 255, 0.65);
+  margin: 0;
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.01em;
+}
+
+.brandCircles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.circle {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.07);
+}
+
+.c1 {
+  width: 320px;
+  height: 320px;
+  top: -80px;
+  right: -80px;
+}
+
+.c2 {
+  width: 240px;
+  height: 240px;
+  bottom: -60px;
+  left: -60px;
+  border-color: rgba(0, 176, 240, 0.1);
+}
+
+.c3 {
+  width: 160px;
+  height: 160px;
+  bottom: 40px;
+  right: 20px;
+  border-color: rgba(0, 176, 240, 0.08);
+}
+
+.loginPanel {
+  flex: 0 0 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  padding: var(--space-8);
+}
+
+.loginCard {
+  width: 100%;
+  max-width: 372px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-gray-100);
+  border-radius: var(--radius-xl);
+  padding: var(--space-10) var(--space-8);
+  box-shadow: var(--shadow-premium);
+}
+
+.loginHeader {
+  margin-bottom: var(--space-8);
+}
+
+.loginHeader h2 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-navy);
+  margin: 0 0 var(--space-1);
+}
+
+.loginHeader p {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-500);
+  margin: 0;
+}
+
+.loginForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.errorBox {
+  background: var(--color-danger-bg);
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .loginWrapper {
+    flex-direction: column;
+  }
+
+  .loginBrand {
+    padding: var(--space-10) var(--space-6);
+    flex: none;
+  }
+
+  .brandName {
+    font-size: var(--font-size-2xl);
+  }
+
+  .loginPanel {
+    flex: none;
+    padding: var(--space-6) var(--space-4) var(--space-10);
+  }
+}

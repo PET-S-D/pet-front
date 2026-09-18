@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Matrici@mente">
+  <!-- Versao maskable: fundo navy ocupa toda a area; conteudo bem no centro -->
+  <rect width="512" height="512" fill="#0d2c6b"/>
+  <rect x="146" y="146" width="220" height="220" rx="52" fill="#00b0f0"/>
+  <path d="M196 350 V200 h30 l40 74 40-74 h30 v150 h-32 V256 l-38 68 h-16 l-38-68 v94 z" fill="#0d2c6b"/>
+</svg>

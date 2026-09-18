@@ -1,0 +1,436 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useAuth } from '../../contexts/AuthContext'
+import {
+  TIPOS_UNIDADE,
+  listUnidades,
+  criarUnidade,
+  atualizarUnidade,
+  exportarUnidadesPdf,
+} from '../../services/unidadesService'
+import { Badge, Button, Card, CardBody, Input, Modal } from '../../components/ui'
+import { IconUnidades } from '../../components/icons'
+import MapaUnidades from '../../components/MapaUnidades'
+import styles from './UnidadesPage.module.css'
+
+const TIPO_VARIANT = {
+  APS: 'info',
+  CAPS: 'success',
+  AMBULATORIO: 'warning',
+}
+
+const FORM_VAZIO = {
+  nome: '',
+  tipo: 'APS',
+  endereco: '',
+  municipio: '',
+  uf: '',
+  cep: '',
+  telefone: '',
+  horario: '',
+  maps_url: '',
+  latitude: '',
+  longitude: '',
+  ativa: true,
+}
+
+/** Monta o endereço legível a partir dos campos disponíveis. */
+function linhaEndereco(u) {
+  const cidade = [u.municipio, u.uf].filter(Boolean).join('/')
+  return [u.endereco, cidade].filter(Boolean).join(' — ') || 'Endereço não informado'
+}
+
+export default function UnidadesPage() {
+  const { user } = useAuth()
+  const podeGerenciar = user?.perfil === 'ADMIN' || user?.perfil === 'GESTOR'
+
+  const [unidades, setUnidades] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  // Filtros (GEO-A3)
+  const [busca, setBusca] = useState('')
+  const [tipo, setTipo] = useState('')
+  const [mostrarInativas, setMostrarInativas] = useState(false)
+  const [mostrarMapa, setMostrarMapa] = useState(false)
+  const [exportandoPdf, setExportandoPdf] = useState(false)
+
+  async function exportarPdf() {
+    setExportandoPdf(true)
+    try {
+      const params = {}
+      if (busca) params.search = busca
+      if (tipo) params.tipo = tipo
+      if (!mostrarInativas) params.ativa = 'true'
+      await exportarUnidadesPdf(params)
+    } catch {
+      setError('Não foi possível gerar o PDF.')
+    } finally {
+      setExportandoPdf(false)
+    }
+  }
+
+  const carregar = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const params = {}
+      if (busca) params.search = busca
+      if (tipo) params.tipo = tipo
+      if (!mostrarInativas) params.ativa = 'true'
+      const { data } = await listUnidades(params)
+      setUnidades(data.results ?? data ?? [])
+    } catch {
+      setError('Não foi possível carregar as unidades.')
+    } finally {
+      setLoading(false)
+    }
+  }, [busca, tipo, mostrarInativas])
+
+  // Debounce simples da busca para não disparar a cada tecla.
+  useEffect(() => {
+    const t = setTimeout(carregar, 300)
+    return () => clearTimeout(t)
+  }, [carregar])
+
+  // ── Modal de criação/edição (GEO-A2) ────────────────────────────────
+  const [modalAberto, setModalAberto] = useState(false)
+  const [editandoId, setEditandoId] = useState(null)
+  const [form, setForm] = useState(FORM_VAZIO)
+  const [salvando, setSalvando] = useState(false)
+  const [formErro, setFormErro] = useState('')
+
+  function abrirNova() {
+    setEditandoId(null)
+    setForm(FORM_VAZIO)
+    setFormErro('')
+    setModalAberto(true)
+  }
+
+  function abrirEdicao(u) {
+    setEditandoId(u.id)
+    setForm({
+      nome: u.nome ?? '',
+      tipo: u.tipo ?? 'APS',
+      endereco: u.endereco ?? '',
+      municipio: u.municipio ?? '',
+      uf: u.uf ?? '',
+      cep: u.cep ?? '',
+      telefone: u.telefone ?? '',
+      horario: u.horario ?? '',
+      maps_url: u.maps_url ?? '',
+      latitude: u.latitude ?? '',
+      longitude: u.longitude ?? '',
+      ativa: u.ativa ?? true,
+    })
+    setFormErro('')
+    setModalAberto(true)
+  }
+
+  const setCampo = (campo) => (e) =>
+    setForm((f) => ({ ...f, [campo]: e.target.value }))
+
+  async function salvar(e) {
+    e.preventDefault()
+    setSalvando(true)
+    setFormErro('')
+    // lat/lng vazios viram null (opcionais).
+    const payload = {
+      ...form,
+      latitude: form.latitude === '' ? null : form.latitude,
+      longitude: form.longitude === '' ? null : form.longitude,
+    }
+    try {
+      if (editandoId) {
+        await atualizarUnidade(editandoId, payload)
+      } else {
+        await criarUnidade(payload)
+      }
+      setModalAberto(false)
+      await carregar()
+    } catch (err) {
+      const dados = err?.response?.data
+      setFormErro(
+        dados?.maps_url?.[0] ||
+          dados?.detail ||
+          'Não foi possível salvar. Verifique os campos.'
+      )
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  const total = unidades.length
+  const resumo = useMemo(
+    () => (loading ? '' : `${total} unidade${total === 1 ? '' : 's'}`),
+    [loading, total]
+  )
+  const comCoordenadas = useMemo(
+    () => unidades.filter((u) => u.latitude != null && u.longitude != null),
+    [unidades]
+  )
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.pageHeader}>
+        <div>
+          <h1 className={styles.pageTitle}>Unidades de saúde</h1>
+          <p className={styles.pageSubtitle}>
+            Diretório da rede — endereço e localização no mapa. {resumo}
+          </p>
+        </div>
+        <div className={styles.headerAcoes}>
+          <Button variant="secondary" loading={exportandoPdf} onClick={exportarPdf}>
+            Exportar PDF
+          </Button>
+          {podeGerenciar && <Button onClick={abrirNova}>Nova unidade</Button>}
+        </div>
+      </div>
+
+      <Card>
+        <CardBody>
+          <div className={styles.filtros}>
+            <div className={styles.filtroBusca}>
+              <Input
+                label="Buscar"
+                placeholder="Nome, município ou endereço"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+              />
+            </div>
+            <div className={styles.filtroCampo}>
+              <label htmlFor="filtro-tipo" className={styles.filtroLabel}>
+                Tipo
+              </label>
+              <select
+                id="filtro-tipo"
+                className={styles.select}
+                value={tipo}
+                onChange={(e) => setTipo(e.target.value)}
+              >
+                <option value="">Todos</option>
+                {Object.entries(TIPOS_UNIDADE).map(([valor, rotulo]) => (
+                  <option key={valor} value={valor}>
+                    {rotulo}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {podeGerenciar && (
+              <label className={styles.checkInativas}>
+                <input
+                  type="checkbox"
+                  checked={mostrarInativas}
+                  onChange={(e) => setMostrarInativas(e.target.checked)}
+                />
+                Mostrar inativas
+              </label>
+            )}
+            <button
+              type="button"
+              className={styles.mapaToggle}
+              aria-pressed={mostrarMapa}
+              onClick={() => setMostrarMapa((v) => !v)}
+            >
+              <IconUnidades size={16} />
+              {mostrarMapa ? 'Ocultar mapa' : 'Ver no mapa'}
+            </button>
+          </div>
+        </CardBody>
+      </Card>
+
+      {mostrarMapa && (
+        <Card>
+          <CardBody>
+            <MapaUnidades
+              pontos={comCoordenadas.map((u) => ({
+                id: u.id,
+                nome: u.nome,
+                tipo: u.tipo,
+                municipio: u.municipio,
+                latitude: u.latitude,
+                longitude: u.longitude,
+                maps_url: u.maps_url,
+              }))}
+            />
+          </CardBody>
+        </Card>
+      )}
+
+      {error && (
+        <div className={styles.errorBox} role="alert">
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div className={styles.stateMsg}>Carregando unidades...</div>
+      ) : total === 0 ? (
+        <div className={styles.stateMsg}>
+          Nenhuma unidade encontrada para os filtros atuais.
+        </div>
+      ) : (
+        <ul className={styles.grid}>
+          {unidades.map((u) => (
+            <li key={u.id}>
+              <Card className={styles.unidadeCard}>
+                <CardBody>
+                  <div className={styles.unidadeTopo}>
+                    <h2 className={styles.unidadeNome}>{u.nome}</h2>
+                    <div className={styles.badges}>
+                      <Badge variant={TIPO_VARIANT[u.tipo] || 'neutral'}>
+                        {TIPOS_UNIDADE[u.tipo] || u.tipo}
+                      </Badge>
+                      {!u.ativa && <Badge variant="danger">Inativa</Badge>}
+                    </div>
+                  </div>
+
+                  <p className={styles.unidadeEndereco}>
+                    <IconUnidades size={16} />
+                    {linhaEndereco(u)}
+                  </p>
+
+                  <dl className={styles.metaLista}>
+                    {u.telefone && (
+                      <div>
+                        <dt>Telefone</dt>
+                        <dd>{u.telefone}</dd>
+                      </div>
+                    )}
+                    {u.horario && (
+                      <div>
+                        <dt>Horário</dt>
+                        <dd>{u.horario}</dd>
+                      </div>
+                    )}
+                  </dl>
+
+                  <div className={styles.unidadeAcoes}>
+                    {u.maps_url ? (
+                      <a
+                        className={styles.mapsLink}
+                        href={u.maps_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Abrir no Maps →
+                      </a>
+                    ) : (
+                      <span className={styles.semMaps}>Sem link do mapa</span>
+                    )}
+                    {podeGerenciar && (
+                      <button
+                        type="button"
+                        className={styles.editarBtn}
+                        onClick={() => abrirEdicao(u)}
+                      >
+                        Editar
+                      </button>
+                    )}
+                  </div>
+                </CardBody>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Modal
+        open={modalAberto}
+        onClose={() => setModalAberto(false)}
+        title={editandoId ? 'Editar unidade' : 'Nova unidade'}
+      >
+        <form className={styles.form} onSubmit={salvar}>
+          {formErro && (
+            <div className={styles.errorBox} role="alert">
+              {formErro}
+            </div>
+          )}
+
+          <Input
+            label="Nome"
+            required
+            value={form.nome}
+            onChange={setCampo('nome')}
+          />
+
+          <div className={styles.formLinha}>
+            <div className={styles.filtroCampo}>
+              <label htmlFor="form-tipo" className={styles.filtroLabel}>
+                Tipo *
+              </label>
+              <select
+                id="form-tipo"
+                className={styles.select}
+                value={form.tipo}
+                onChange={setCampo('tipo')}
+                required
+              >
+                {Object.entries(TIPOS_UNIDADE).map(([valor, rotulo]) => (
+                  <option key={valor} value={valor}>
+                    {rotulo}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <label className={styles.checkInativas}>
+              <input
+                type="checkbox"
+                checked={form.ativa}
+                onChange={(e) => setForm((f) => ({ ...f, ativa: e.target.checked }))}
+              />
+              Ativa
+            </label>
+          </div>
+
+          <Input label="Endereço" value={form.endereco} onChange={setCampo('endereco')} />
+
+          <div className={styles.formLinha}>
+            <Input label="Município" value={form.municipio} onChange={setCampo('municipio')} />
+            <Input label="UF" maxLength={2} value={form.uf} onChange={setCampo('uf')} />
+            <Input label="CEP" value={form.cep} onChange={setCampo('cep')} />
+          </div>
+
+          <Input
+            label="Link do Maps"
+            type="url"
+            placeholder="https://maps.app.goo.gl/..."
+            helper="Google Maps, OpenStreetMap ou Waze."
+            value={form.maps_url}
+            onChange={setCampo('maps_url')}
+          />
+
+          <div className={styles.formLinha}>
+            <Input label="Telefone" value={form.telefone} onChange={setCampo('telefone')} />
+            <Input label="Horário" value={form.horario} onChange={setCampo('horario')} />
+          </div>
+
+          <div className={styles.formLinha}>
+            <Input
+              label="Latitude (opcional)"
+              value={form.latitude}
+              onChange={setCampo('latitude')}
+            />
+            <Input
+              label="Longitude (opcional)"
+              value={form.longitude}
+              onChange={setCampo('longitude')}
+            />
+          </div>
+
+          <div className={styles.formAcoes}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setModalAberto(false)}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" loading={salvando}>
+              {editandoId ? 'Salvar' : 'Criar unidade'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  )
+}

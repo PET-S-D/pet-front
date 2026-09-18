@@ -1,0 +1,256 @@
+/* =============================================================
+   Matrici@mente — Design Tokens v1
+   Fonte unica de verdade para cores, tipografia, espacamentos.
+   Todos os componentes do app DEVEM consumir estas variaveis.
+   ============================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* -------- CORES — Marca -------- */
+  --color-navy: #0d2c6b;
+  --color-navy-mid: #1a4da0;
+  --color-navy-dark: #081f4d;
+  --color-cyan: #00b0f0;
+  --color-cyan-dark: #008dc0;
+  --color-cyan-light: #66d2f7;
+
+  /* -------- CORES — Neutros (paleta slate, levemente mais fria/limpa) -------- */
+  --color-white: #ffffff;
+  --color-gray-50: #fafbfc;
+  --color-gray-100: #f1f4f8;
+  --color-gray-200: #e6ebf1;
+  --color-gray-300: #d3dae3;
+  --color-gray-400: #9aa6b6;
+  --color-gray-500: #647082;
+  --color-gray-600: #475264;
+  --color-gray-700: #333c4d;
+  --color-gray-800: #1d2534;
+  --color-gray-900: #0e1420;
+
+  /* Superfícies semânticas (base para o visual minimal). */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f8fb;
+
+  /* -------- CORES — Estados (semantica) -------- */
+  --color-success: #16a34a;
+  --color-success-bg: #dcfce7;
+  --color-warning: #d97706;
+  --color-warning-bg: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fef2f2;
+  --color-info: var(--color-cyan);
+  --color-info-bg: #e0f4fb;
+
+  /* -------- CORES — Estados de Caso (dominio Matriciamento) -------- */
+  --color-case-aberto: #2563eb;
+  --color-case-em-discussao: #d97706;
+  --color-case-aguardando-reuniao: #7c3aed;
+  --color-case-aguardando-complemento: #ca8a04;
+  --color-case-encerrado: #16a34a;
+  --color-case-recusado: #dc2626;
+
+  /* -------- TIPOGRAFIA -------- */
+  --font-family-base:
+    'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family-mono: ui-monospace, 'Cascadia Mono', Menlo, Monaco, Consolas, monospace;
+
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --font-size-xs: 0.75rem; /* 12px */
+  --font-size-sm: 0.875rem; /* 14px */
+  --font-size-md: 1rem; /* 16px */
+  --font-size-lg: 1.125rem; /* 18px */
+  --font-size-xl: 1.5rem; /* 24px */
+  --font-size-2xl: 2rem; /* 32px */
+  --font-size-3xl: 2.75rem; /* 44px */
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --line-height-loose: 1.75;
+
+  /* -------- ESPACAMENTOS (escala 4px) -------- */
+  --space-0: 0;
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-10: 2.5rem; /* 40px */
+  --space-12: 3rem; /* 48px */
+  --space-16: 4rem; /* 64px */
+
+  /* -------- RAIOS (contidos — visual mais sóbrio/institucional) -------- */
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-pill: 999px;
+
+  /* -------- SOMBRAS (minimais; profundidade só quando premium) -------- */
+  --shadow-sm: 0 1px 2px rgba(14, 20, 32, 0.04);
+  --shadow-md: 0 1px 2px rgba(14, 20, 32, 0.05), 0 2px 6px rgba(14, 20, 32, 0.04);
+  --shadow-lg: 0 6px 20px rgba(14, 20, 32, 0.07), 0 2px 6px rgba(14, 20, 32, 0.04);
+  --shadow-xl: 0 16px 40px rgba(14, 20, 32, 0.12);
+  /* Elevação premium com leve tom da marca (usar com parcimônia). */
+  --shadow-premium: 0 10px 30px -8px rgba(13, 44, 107, 0.18);
+  --shadow-focus: 0 0 0 3px rgba(0, 176, 240, 0.16);
+
+  /* -------- GRADIENTES (acentos premium pontuais) -------- */
+  --gradient-brand: linear-gradient(135deg, var(--color-navy), var(--color-cyan));
+  --gradient-brand-soft: linear-gradient(
+    135deg,
+    var(--color-navy-dark),
+    var(--color-navy-mid)
+  );
+  --hairline: rgba(14, 20, 32, 0.08);
+
+  /* -------- BORDAS SEMANTICAS -------- */
+  --color-border: var(--color-gray-200);
+  --color-border-strong: var(--color-gray-300);
+
+  /* -------- LAYOUT -------- */
+  --sidebar-width: 248px;
+  --topbar-height: 60px;
+  --content-max: 1160px;
+
+  /* -------- TRANSICOES -------- */
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.2s ease;
+  --transition-slow: 0.35s ease;
+
+  /* -------- Z-INDEX -------- */
+  --z-base: 1;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 900;
+  --z-modal: 1000;
+  --z-toast: 1100;
+}
+
+/* =============================================================
+   Tema de ALTO CONTRASTE (S10-06)
+   Ativado via data-contrast="alto" no <html> (toggle no Perfil,
+   persistido em localStorage). Reforca o contraste de textos,
+   bordas e foco para atender WCAG 2.1 AA, sem tocar no tema padrao.
+   Redefine apenas tokens — nenhum componente precisa mudar.
+   ============================================================= */
+:root[data-contrast='alto'] {
+  /* Neutros: texto quase preto; "muted" sobe p/ gray-700+ (contraste AA) */
+  --color-gray-400: #475569;
+  --color-gray-500: #334155;
+  --color-gray-600: #1e293b;
+  --color-gray-700: #0f172a;
+  --color-gray-800: #060b16;
+  --color-gray-900: #000000;
+
+  /* Bordas mais fortes e visiveis */
+  --color-border: var(--color-gray-600);
+  --color-border-strong: var(--color-gray-800);
+
+  /* Estados com tom mais escuro p/ garantir contraste do texto */
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+  --color-cyan-dark: #005b80;
+
+  /* Foco mais evidente */
+  --shadow-focus: 0 0 0 4px rgba(13, 44, 107, 0.6);
+}
+
+/* Foco de navegacao por teclado mais espesso no alto contraste. */
+:root[data-contrast='alto'] :focus-visible {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
+/* Reset minimo + tipografia base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-normal);
+  color: var(--color-gray-800);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
+}
+
+/* Rede de seguranca (S10-01): impede scroll horizontal do body no mobile.
+   `clip` nao cria contexto de rolagem, entao nao quebra position: sticky. */
+body {
+  overflow-x: clip;
+}
+
+/* Midia nunca estoura a largura do container (evita overflow em telas pequenas). */
+img,
+video,
+canvas {
+  max-width: 100%;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* -------- Acessibilidade -------- */
+
+/* Foco visivel e consistente para navegacao por teclado (WCAG 2.4.7).
+   Usa :focus-visible para nao poluir o clique de mouse. */
+:focus-visible {
+  outline: 2px solid var(--color-cyan-dark);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Remove o outline nativo apenas quando ha :focus-visible cuidando do foco. */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Respeita a preferencia de menos movimento (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Atalho "pular para o conteudo" — visivel so quando focado. */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -60px;
+  z-index: var(--z-toast);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-navy);
+  color: var(--color-white);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  transition: top var(--transition-fast);
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}

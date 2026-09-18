@@ -1,0 +1,66 @@
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition:
+    box-shadow var(--transition-base),
+    border-color var(--transition-base),
+    transform var(--transition-base);
+}
+
+.elevated {
+  box-shadow: var(--shadow-lg);
+  border-color: transparent;
+}
+
+.outlined {
+  box-shadow: none;
+}
+
+/* Card clicável/interativo: leve elevação premium no hover. */
+.interactive {
+  cursor: pointer;
+}
+.interactive:hover {
+  border-color: var(--color-gray-300);
+  box-shadow: var(--shadow-md);
+}
+
+.padded {
+  padding: var(--space-6);
+}
+
+.header {
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--color-gray-100);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-gray-800);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.body {
+  padding: var(--space-6);
+  flex: 1;
+}
+
+.footer {
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-gray-100);
+  background: var(--color-surface-muted);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
