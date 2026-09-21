@@ -395,6 +395,14 @@ export default function CasoDetailPage() {
 
   return (
     <div className={styles.page}>
+      <button
+        type="button"
+        className={styles.voltarLink}
+        onClick={() => navigate('/dashboard')}
+      >
+        <span aria-hidden="true">←</span> Voltar aos casos
+      </button>
+
       <div className={styles.pageHeader}>
         <div>
           <h1 className={styles.pageTitle}>Caso #{caso.id}</h1>
@@ -844,13 +852,6 @@ export default function CasoDetailPage() {
             </div>
           )}
 
-          <Button
-            variant="ghost"
-            className={styles.voltar}
-            onClick={() => navigate('/dashboard')}
-          >
-            ← Voltar ao dashboard
-          </Button>
         </div>
 
         {participante && (
