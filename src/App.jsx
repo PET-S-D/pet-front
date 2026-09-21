@@ -5,6 +5,7 @@ import AppLayout from './layout/AppLayout'
 import Login from './pages/login/Login'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import CasoDetailPage from './pages/casos/CasoDetailPage'
+import NovoCasoPage from './pages/casos/NovoCasoPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import UsersPage from './pages/admin/Users/UsersPage'
 import NotificacoesPage from './pages/notificacoes/NotificacoesPage'
@@ -34,6 +35,14 @@ export default function App() {
             element={
               <PrivateRoute>
                 <DashboardPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/casos/novo"
+            element={
+              <PrivateRoute>
+                <NovoCasoPage />
               </PrivateRoute>
             }
           />

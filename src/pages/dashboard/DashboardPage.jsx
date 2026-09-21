@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { listCasos, ESTADOS } from '../../services/casosService'
 import { Badge, Button, Card, CardBody, CardHeader, Input } from '../../components/ui'
-import CasoFormModal from './CasoFormModal'
 import styles from './DashboardPage.module.css'
 
 function formatarData(iso) {
@@ -24,8 +23,6 @@ export default function DashboardPage() {
   const [pagination, setPagination] = useState({ page: 1, count: 0, totalPages: 1 })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [feedback, setFeedback] = useState('')
 
   const isAPS = user?.perfil === 'APS'
 
@@ -74,12 +71,6 @@ export default function DashboardPage() {
     setApplied({ estado: filters.estado }) // dispara fetch via useCallback
   }
 
-  function handleCasoCriado() {
-    setModalOpen(false)
-    setFeedback('Caso criado com sucesso.')
-    fetchCasos(1)
-  }
-
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
@@ -89,14 +80,11 @@ export default function DashboardPage() {
             Olá, {user?.first_name || user?.username} · {pagination.count} caso(s)
           </p>
         </div>
-        {isAPS && <Button onClick={() => setModalOpen(true)}>+ Novo caso</Button>}
+        {isAPS && (
+          <Button onClick={() => navigate('/casos/novo')}>+ Novo caso</Button>
+        )}
       </div>
 
-      {feedback && (
-        <div className={styles.feedbackBox} role="status">
-          {feedback}
-        </div>
-      )}
 
       <Card>
         <CardBody>
@@ -211,11 +199,6 @@ export default function DashboardPage() {
         </CardBody>
       </Card>
 
-      <CasoFormModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onSuccess={handleCasoCriado}
-      />
     </div>
   )
 }
