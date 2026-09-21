@@ -25,6 +25,7 @@
     "recharts": "^3.10.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@chromatic-com/storybook": "^5.1.2",
     "@eslint/js": "^9.39.4",
     "@playwright/test": "^1.60.0",
