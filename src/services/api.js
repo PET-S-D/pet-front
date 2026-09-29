@@ -29,7 +29,7 @@ api.interceptors.response.use(
     // não faz sentido tentar renovar o token nesses casos. Deixa o erro
     // fluir para quem chamou (ex.: a tela de login exibir "credenciais
     // inválidas") em vez de redirecionar/recarregar a página.
-    const isAuthEndpoint = /\/auth\/(login|token\/refresh)\/?$/.test(
+    const isAuthEndpoint = /\/auth\/(login|refresh)\/?$/.test(
       original?.url || ''
     )
 
@@ -60,7 +60,7 @@ api.interceptors.response.use(
 
     try {
       const { data } = await axios.post(
-        `${api.defaults.baseURL}/auth/token/refresh/`,
+        `${api.defaults.baseURL}/auth/refresh/`,
         { refresh: refreshToken }
       )
       localStorage.setItem('access_token', data.access)
