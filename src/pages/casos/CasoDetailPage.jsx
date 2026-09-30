@@ -816,16 +816,17 @@ export default function CasoDetailPage() {
                           Acessar link da reunião
                         </a>
                       )}
-                      {caso.unidade_destino_detail?.maps_url && (
-                        <a
-                          href={caso.unidade_destino_detail.maps_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.reuniaoLink}
-                        >
-                          Local no Maps ({caso.unidade_destino_detail.nome}) →
-                        </a>
-                      )}
+                      {r.modalidade === 'PRESENCIAL' &&
+                        caso.unidade_destino_detail?.maps_url && (
+                          <a
+                            href={caso.unidade_destino_detail.maps_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.reuniaoLink}
+                          >
+                            Local no Maps ({caso.unidade_destino_detail.nome}) →
+                          </a>
+                        )}
                       {r.pauta && (
                         <span className={styles.reuniaoPauta}>{r.pauta}</span>
                       )}
