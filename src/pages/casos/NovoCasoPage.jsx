@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
+import { useToast } from '../../contexts/ToastContext'
 import { createCaso } from '../../services/casosService'
 import {
   listUnidadesEspecializadas,
@@ -14,6 +15,7 @@ const EMPTY_FORM = { prontuario: '', descricao: '', unidade_destino: '' }
 export default function NovoCasoPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const toast = useToast()
 
   const [form, setForm] = useState(EMPTY_FORM)
   const [unidades, setUnidades] = useState([])
@@ -69,15 +71,17 @@ export default function NovoCasoPage() {
         descricao: form.descricao.trim(),
         unidade_destino: form.unidade_destino,
       })
+      toast.success('Caso criado com sucesso.')
       navigate(`/casos/${data.id}`)
     } catch (err) {
       const data = err.response?.data
+      let msg = 'Erro ao criar o caso.'
       if (data && typeof data === 'object') {
         const first = Object.values(data)[0]
-        setError(Array.isArray(first) ? first[0] : String(first))
-      } else {
-        setError('Erro ao criar o caso.')
+        msg = Array.isArray(first) ? first[0] : String(first)
       }
+      setError(msg)
+      toast.error(msg)
       setConfirmAberto(false)
     } finally {
       setLoading(false)

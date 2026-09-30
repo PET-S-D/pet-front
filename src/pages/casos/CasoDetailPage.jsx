@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
+import { useToast } from '../../contexts/ToastContext'
 import {
   addComentario,
   baixarCasoPdf,
@@ -120,6 +121,7 @@ export default function CasoDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const toast = useToast()
 
   const [caso, setCaso] = useState(null)
   const [comentarios, setComentarios] = useState([])
@@ -247,8 +249,10 @@ export default function CasoDetailPage() {
     try {
       await cancelarReuniao(reuniaoId)
       await recarregarReunioes()
+      toast.success('Reunião cancelada.')
     } catch {
       setErroReunioes('Não foi possível cancelar a reunião.')
+      toast.error('Não foi possível cancelar a reunião.')
     } finally {
       setCancelando(null)
     }
@@ -272,12 +276,14 @@ export default function CasoDetailPage() {
       const { data } = await transicionarCaso(id, 'ENCERRADO', '', texto)
       setCaso(data)
       setAcaoSelecionada(null)
+      toast.success('Caso encerrado com sucesso.')
     } catch (err) {
       const backendMsg =
         err.response?.data?.parecer?.[0] ||
         err.response?.data?.detail ||
         'Não foi possível encerrar o caso.'
       setErroEncerramento(backendMsg)
+      toast.error(backendMsg)
     } finally {
       setEncerrando(false)
     }
@@ -298,12 +304,14 @@ export default function CasoDetailPage() {
         comentario: comentarioFeedback.trim(),
       })
       setFeedback(data)
+      toast.success('Avaliação enviada. Obrigado!')
     } catch (err) {
       const backendMsg =
         err.response?.data?.detail ||
         err.response?.data?.nota?.[0] ||
         'Não foi possível enviar a avaliação.'
       setErroFeedback(backendMsg)
+      toast.error(backendMsg)
     } finally {
       setEnviandoFeedback(false)
     }
@@ -325,6 +333,7 @@ export default function CasoDetailPage() {
       URL.revokeObjectURL(url)
     } catch {
       setErroPdf('Não foi possível baixar o PDF.')
+      toast.error('Não foi possível baixar o PDF.')
     } finally {
       setBaixandoPdf(false)
     }
@@ -342,13 +351,16 @@ export default function CasoDetailPage() {
     try {
       const { data } = await transicionarCaso(id, acaoSelecionada.estado, motivo)
       setCaso(data)
+      const rotulo = acaoSelecionada.label
       setAcaoSelecionada(null)
+      toast.success(`${rotulo}: caso atualizado.`)
     } catch (err) {
       const backendMsg =
         err.response?.data?.motivo?.[0] ||
         err.response?.data?.detail ||
         'Não foi possível concluir a ação.'
       setErroTransicao(backendMsg)
+      toast.error(backendMsg)
     } finally {
       setTransicionando(false)
     }
@@ -369,8 +381,10 @@ export default function CasoDetailPage() {
       await addComentario(id, texto)
       setNovoComentario('')
       await recarregarComentarios()
+      toast.success('Comentário adicionado.')
     } catch {
       setErroComentario('Não foi possível enviar o comentário.')
+      toast.error('Não foi possível enviar o comentário.')
     } finally {
       setEnviando(false)
     }
