@@ -135,3 +135,77 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Seletor visual de unidade (ponto de encontro) */
+.unidadeLista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 168px;
+  overflow-y: auto;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.unidadeItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.unidadeItem:hover {
+  background: var(--color-gray-50);
+}
+
+.unidadeItemAtivo,
+.unidadeItemAtivo:hover {
+  background: var(--color-info-bg);
+  border-color: var(--color-cyan);
+}
+
+.unidadeInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.unidadeNome {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-navy);
+}
+
+.unidadeMeta {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+}
+
+.unidadeCheck {
+  color: var(--color-cyan-dark);
+  font-weight: var(--font-weight-bold);
+  flex-shrink: 0;
+}
+
+.unidadeVazio {
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-500);
+  text-align: center;
+}
+
+.unidadeEscolhida {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-600);
+}

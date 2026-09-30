@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Modal, Button } from '../../components/ui'
 import { criarReuniao } from '../../services/reunioesService'
-import { listUnidades } from '../../services/unidadesService'
+import { listUnidades, TIPOS_UNIDADE } from '../../services/unidadesService'
 import styles from './AgendarReuniaoModal.module.css'
 
 const DURACOES = [30, 45, 60, 90]
@@ -13,7 +13,8 @@ const EMPTY_FORM = {
   duracao_minutos: 30,
   link: '',
   // Endereço detalhado (presencial) — combinado em uma string no envio.
-  unidade_ponto: '', // unidade existente escolhida como ponto de encontro
+  unidade_ponto: '', // id da unidade escolhida como ponto de encontro
+  unidade_nome: '', // nome da unidade (entra no endereço)
   logradouro: '',
   complemento: '',
   bairro: '',
@@ -28,6 +29,8 @@ function montarEndereco(f) {
     .join(' - ')
   let texto = [linha1, f.bairro.trim()].filter(Boolean).join(' · ')
   if (f.referencia.trim()) texto += ` (ref.: ${f.referencia.trim()})`
+  // Prefixa o nome da unidade quando escolhida como ponto de encontro.
+  if (f.unidade_nome) texto = texto ? `${f.unidade_nome} — ${texto}` : f.unidade_nome
   return texto
 }
 
@@ -46,6 +49,7 @@ function mensagemErroBackend(data, fallback) {
 export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }) {
   const [form, setForm] = useState(EMPTY_FORM)
   const [unidades, setUnidades] = useState([])
+  const [buscaUnidade, setBuscaUnidade] = useState('')
   const [fieldError, setFieldError] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -53,6 +57,7 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
   useEffect(() => {
     if (!open) return
     setForm(EMPTY_FORM)
+    setBuscaUnidade('')
     setFieldError('')
     setError('')
     listUnidades({ ativa: 'true' })
@@ -60,15 +65,21 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
       .catch(() => setUnidades([]))
   }, [open])
 
-  /** Preenche o endereço a partir de uma unidade escolhida como ponto. */
-  function usarUnidade(id) {
-    const u = unidades.find((x) => String(x.id) === id)
-    setForm((prev) => ({
-      ...prev,
-      unidade_ponto: id,
-      logradouro: u?.endereco || prev.logradouro,
-      bairro: u?.municipio || prev.bairro,
-    }))
+  /** Escolhe/desmarca uma unidade como ponto de encontro. */
+  function selecionarUnidade(u) {
+    setForm((prev) => {
+      // Clicar na já selecionada desmarca (volta ao preenchimento manual).
+      if (String(prev.unidade_ponto) === String(u.id)) {
+        return { ...prev, unidade_ponto: '', unidade_nome: '' }
+      }
+      return {
+        ...prev,
+        unidade_ponto: String(u.id),
+        unidade_nome: u.nome,
+        logradouro: u.endereco || prev.logradouro,
+        bairro: u.municipio || prev.bairro,
+      }
+    })
     setError('')
   }
 
@@ -239,24 +250,67 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
           <fieldset className={styles.enderecoBox}>
             <legend className={styles.enderecoLegenda}>Local do encontro</legend>
             <div className={styles.fieldGroup}>
-              <label htmlFor="reuniao-unidade" className={styles.fieldLabel}>
+              <span className={styles.fieldLabel}>
                 Usar unidade do sistema (opcional)
-              </label>
-              <select
-                id="reuniao-unidade"
-                name="unidade_ponto"
-                value={form.unidade_ponto}
-                onChange={(e) => usarUnidade(e.target.value)}
-                className={styles.select}
-              >
-                <option value="">Preencher manualmente</option>
-                {unidades.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.nome}
-                    {u.municipio ? ` — ${u.municipio}` : ''}
-                  </option>
-                ))}
-              </select>
+              </span>
+              <input
+                type="text"
+                value={buscaUnidade}
+                onChange={(e) => setBuscaUnidade(e.target.value)}
+                className={styles.input}
+                placeholder="Buscar unidade por nome ou município..."
+                aria-label="Buscar unidade"
+              />
+              <div className={styles.unidadeLista} role="listbox">
+                {unidades
+                  .filter((u) => {
+                    const q = buscaUnidade.trim().toLowerCase()
+                    if (!q) return true
+                    return (
+                      u.nome.toLowerCase().includes(q) ||
+                      (u.municipio || '').toLowerCase().includes(q)
+                    )
+                  })
+                  .map((u) => {
+                    const ativo = String(form.unidade_ponto) === String(u.id)
+                    return (
+                      <button
+                        key={u.id}
+                        type="button"
+                        role="option"
+                        aria-selected={ativo}
+                        className={`${styles.unidadeItem} ${
+                          ativo ? styles.unidadeItemAtivo : ''
+                        }`}
+                        onClick={() => selecionarUnidade(u)}
+                      >
+                        <span className={styles.unidadeInfo}>
+                          <span className={styles.unidadeNome}>{u.nome}</span>
+                          <span className={styles.unidadeMeta}>
+                            {TIPOS_UNIDADE[u.tipo] || u.tipo}
+                            {u.municipio ? ` · ${u.municipio}` : ''}
+                          </span>
+                        </span>
+                        {ativo && (
+                          <span className={styles.unidadeCheck} aria-hidden="true">
+                            ✓
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                {unidades.length === 0 && (
+                  <span className={styles.unidadeVazio}>
+                    Nenhuma unidade cadastrada.
+                  </span>
+                )}
+              </div>
+              {form.unidade_nome && (
+                <span className={styles.unidadeEscolhida}>
+                  Ponto de encontro: <strong>{form.unidade_nome}</strong> — o
+                  endereço abaixo foi preenchido e pode ser ajustado.
+                </span>
+              )}
             </div>
             <div className={styles.fieldGroup}>
               <label htmlFor="reuniao-logradouro" className={styles.fieldLabel}>
