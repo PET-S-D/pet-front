@@ -11,8 +11,24 @@ const EMPTY_FORM = {
   data_hora: '',
   duracao_minutos: 30,
   link: '',
-  endereco: '',
+  // Endereço detalhado (presencial) — combinado em uma string no envio.
+  logradouro: '',
+  complemento: '',
+  bairro: '',
+  cidade: '',
+  referencia: '',
   pauta: '',
+}
+
+/** Monta o endereço final a partir dos campos detalhados. */
+function montarEndereco(f) {
+  const linha1 = [f.logradouro.trim(), f.complemento.trim()]
+    .filter(Boolean)
+    .join(' - ')
+  const linha2 = [f.bairro.trim(), f.cidade.trim()].filter(Boolean).join(', ')
+  let texto = [linha1, linha2].filter(Boolean).join(' · ')
+  if (f.referencia.trim()) texto += ` (ref.: ${f.referencia.trim()})`
+  return texto
 }
 
 /** Extrai a mensagem de erro do backend (string ou {non_field_errors:[...]}). */
@@ -65,12 +81,13 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
     }
 
     const online = form.modalidade === 'ONLINE'
+    const endereco = online ? '' : montarEndereco(form)
     if (online && !form.link.trim()) {
       setError('Informe o link da reunião online.')
       return
     }
-    if (!online && !form.endereco.trim()) {
-      setError('Informe o endereço da reunião presencial.')
+    if (!online && !form.logradouro.trim()) {
+      setError('Informe ao menos o logradouro e número da reunião presencial.')
       return
     }
 
@@ -82,7 +99,7 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
         data_hora: quando.toISOString(),
         duracao_minutos: Number(form.duracao_minutos),
         link: online ? form.link.trim() : '',
-        endereco: online ? '' : form.endereco.trim(),
+        endereco,
         pauta: form.pauta.trim() || undefined,
       })
       onSuccess()
@@ -103,7 +120,7 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
       open={open}
       onClose={onClose}
       title="Agendar reunião"
-      size="md"
+      size="lg"
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={loading}>
@@ -147,42 +164,44 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
           </div>
         </div>
 
-        <div className={styles.fieldGroup}>
-          <label htmlFor="reuniao-data" className={styles.fieldLabel}>
-            Data e hora <span className={styles.required}>*</span>
-          </label>
-          <input
-            id="reuniao-data"
-            type="datetime-local"
-            name="data_hora"
-            value={form.data_hora}
-            onChange={handleChange}
-            className={styles.input}
-          />
-          {fieldError && (
-            <span className={styles.fieldError} role="alert">
-              {fieldError}
-            </span>
-          )}
-        </div>
+        <div className={styles.grid2}>
+          <div className={styles.fieldGroup}>
+            <label htmlFor="reuniao-data" className={styles.fieldLabel}>
+              Data e hora <span className={styles.required}>*</span>
+            </label>
+            <input
+              id="reuniao-data"
+              type="datetime-local"
+              name="data_hora"
+              value={form.data_hora}
+              onChange={handleChange}
+              className={styles.input}
+            />
+            {fieldError && (
+              <span className={styles.fieldError} role="alert">
+                {fieldError}
+              </span>
+            )}
+          </div>
 
-        <div className={styles.fieldGroup}>
-          <label htmlFor="reuniao-duracao" className={styles.fieldLabel}>
-            Duração (min)
-          </label>
-          <select
-            id="reuniao-duracao"
-            name="duracao_minutos"
-            value={form.duracao_minutos}
-            onChange={handleChange}
-            className={styles.select}
-          >
-            {DURACOES.map((d) => (
-              <option key={d} value={d}>
-                {d} minutos
-              </option>
-            ))}
-          </select>
+          <div className={styles.fieldGroup}>
+            <label htmlFor="reuniao-duracao" className={styles.fieldLabel}>
+              Duração (min)
+            </label>
+            <select
+              id="reuniao-duracao"
+              name="duracao_minutos"
+              value={form.duracao_minutos}
+              onChange={handleChange}
+              className={styles.select}
+            >
+              {DURACOES.map((d) => (
+                <option key={d} value={d}>
+                  {d} minutos
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {form.modalidade === 'ONLINE' ? (
@@ -201,20 +220,83 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
             />
           </div>
         ) : (
-          <div className={styles.fieldGroup}>
-            <label htmlFor="reuniao-endereco" className={styles.fieldLabel}>
-              Endereço <span className={styles.required}>*</span>
-            </label>
-            <input
-              id="reuniao-endereco"
-              type="text"
-              name="endereco"
-              value={form.endereco}
-              onChange={handleChange}
-              className={styles.input}
-              placeholder="Logradouro, número - bairro"
-            />
-          </div>
+          <fieldset className={styles.enderecoBox}>
+            <legend className={styles.enderecoLegenda}>Local do encontro</legend>
+            <div className={styles.fieldGroup}>
+              <label htmlFor="reuniao-logradouro" className={styles.fieldLabel}>
+                Logradouro e número <span className={styles.required}>*</span>
+              </label>
+              <input
+                id="reuniao-logradouro"
+                type="text"
+                name="logradouro"
+                value={form.logradouro}
+                onChange={handleChange}
+                className={styles.input}
+                placeholder="Ex.: Av. Fernandes Lima, 500"
+              />
+            </div>
+            <div className={styles.grid2}>
+              <div className={styles.fieldGroup}>
+                <label htmlFor="reuniao-complemento" className={styles.fieldLabel}>
+                  Complemento / sala
+                </label>
+                <input
+                  id="reuniao-complemento"
+                  type="text"
+                  name="complemento"
+                  value={form.complemento}
+                  onChange={handleChange}
+                  className={styles.input}
+                  placeholder="Ex.: Bloco B, sala 3"
+                />
+              </div>
+              <div className={styles.fieldGroup}>
+                <label htmlFor="reuniao-bairro" className={styles.fieldLabel}>
+                  Bairro
+                </label>
+                <input
+                  id="reuniao-bairro"
+                  type="text"
+                  name="bairro"
+                  value={form.bairro}
+                  onChange={handleChange}
+                  className={styles.input}
+                  placeholder="Ex.: Farol"
+                />
+              </div>
+            </div>
+            <div className={styles.grid2}>
+              <div className={styles.fieldGroup}>
+                <label htmlFor="reuniao-cidade" className={styles.fieldLabel}>
+                  Cidade / UF
+                </label>
+                <input
+                  id="reuniao-cidade"
+                  type="text"
+                  name="cidade"
+                  value={form.cidade}
+                  onChange={handleChange}
+                  className={styles.input}
+                  placeholder="Ex.: Maceió/AL"
+                />
+              </div>
+              <div className={styles.fieldGroup}>
+                <label htmlFor="reuniao-referencia" className={styles.fieldLabel}>
+                  Ponto de referência
+                </label>
+                <input
+                  id="reuniao-referencia"
+                  type="text"
+                  name="referencia"
+                  value={form.referencia}
+                  onChange={handleChange}
+                  className={styles.input}
+                  placeholder="Ex.: em frente à praça"
+                />
+              </div>
+            </div>
+          </fieldset>
         )}
 
         <div className={styles.fieldGroup}>
