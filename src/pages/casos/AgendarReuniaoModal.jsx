@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Modal, Button } from '../../components/ui'
+import { useToast } from '../../contexts/ToastContext'
 import { criarReuniao } from '../../services/reunioesService'
 import { listUnidades, TIPOS_UNIDADE } from '../../services/unidadesService'
 import styles from './AgendarReuniaoModal.module.css'
@@ -53,8 +54,8 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
   const [buscaUnidade, setBuscaUnidade] = useState('')
   const [fieldError, setFieldError] = useState('')
   const [campoErro, setCampoErro] = useState('') // 'link' | 'logradouro' | ''
-  const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const toast = useToast()
 
   useEffect(() => {
     if (!open) return
@@ -62,7 +63,6 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
     setBuscaUnidade('')
     setFieldError('')
     setCampoErro('')
-    setError('')
     listUnidades({ ativa: 'true' })
       .then(({ data }) => setUnidades(data.results ?? data ?? []))
       .catch(() => setUnidades([]))
@@ -84,7 +84,6 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
         bairro: u.municipio || prev.bairro,
       }
     })
-    setError('')
     setCampoErro('')
   }
 
@@ -92,15 +91,11 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
     if (name === 'data_hora') setFieldError('')
-    if (name === campoErro) {
-      setCampoErro('')
-      setError('')
-    }
+    if (name === campoErro) setCampoErro('')
   }
 
   async function handleSubmit(e) {
     e.preventDefault()
-    setError('')
 
     if (!form.data_hora) {
       setFieldError('Informe a data e a hora da reunião.')
@@ -120,12 +115,12 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
     const endereco = online ? '' : montarEndereco(form)
     if (online && !form.link.trim()) {
       setCampoErro('link')
-      setError('Informe o link da reunião online para continuar.')
+      toast.error('Informe o link da reunião online para continuar.')
       return
     }
     if (!online && !form.logradouro.trim()) {
       setCampoErro('logradouro')
-      setError('Informe o endereço (logradouro e número) da reunião presencial.')
+      toast.error('Informe o endereço (logradouro e número) da reunião presencial.')
       return
     }
 
@@ -141,13 +136,11 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
         local_maps_url: online ? '' : form.local_maps_url || '',
         pauta: form.pauta.trim() || undefined,
       })
+      toast.success('Reunião agendada com sucesso.')
       onSuccess()
     } catch (err) {
-      setError(
-        mensagemErroBackend(
-          err.response?.data,
-          'Não foi possível agendar a reunião.'
-        )
+      toast.error(
+        mensagemErroBackend(err.response?.data, 'Não foi possível agendar a reunião.')
       )
     } finally {
       setLoading(false)
@@ -177,15 +170,6 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
         className={styles.form}
         noValidate
       >
-        {error && (
-          <div className={styles.errorBox} role="alert">
-            <span className={styles.errorIcon} aria-hidden="true">
-              ⚠
-            </span>
-            <span>{error}</span>
-          </div>
-        )}
-
         <div className={styles.fieldGroup}>
           <span className={styles.fieldLabel}>Modalidade</span>
           <div className={styles.toggle} role="radiogroup" aria-label="Modalidade">
@@ -203,7 +187,7 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
                 }`}
                 onClick={() => {
                   setForm((prev) => ({ ...prev, modalidade: opt.valor }))
-                  setError('')
+                  setCampoErro('')
                 }}
               >
                 {opt.rotulo}
