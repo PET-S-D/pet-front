@@ -799,9 +799,13 @@ export default function CasoDetailPage() {
                         {formatarDataHora(r.data_hora)}
                       </span>
                       <span className={styles.reuniaoMeta}>
+                        {r.modalidade === 'PRESENCIAL' ? 'Presencial' : 'Online'} ·{' '}
                         {r.duracao_minutos} min
                         {r.criado_por_nome ? ` · agendada por ${r.criado_por_nome}` : ''}
                       </span>
+                      {r.modalidade === 'PRESENCIAL' && r.endereco && (
+                        <span className={styles.reuniaoMeta}>📍 {r.endereco}</span>
+                      )}
                       {r.link && (
                         <a
                           href={r.link}

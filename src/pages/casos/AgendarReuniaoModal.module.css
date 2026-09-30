@@ -71,3 +71,33 @@
   font-size: var(--font-size-sm);
   color: var(--color-danger);
 }
+
+/* Toggle de modalidade (online/presencial) */
+.toggle {
+  display: inline-flex;
+  padding: var(--space-1);
+  gap: var(--space-1);
+  background: var(--color-gray-100);
+  border-radius: var(--radius-md);
+}
+
+.toggleBtn {
+  border: none;
+  background: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-600);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.toggleAtivo,
+.toggleAtivo:hover {
+  background: var(--color-surface);
+  color: var(--color-navy);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-sm);
+}
