@@ -806,6 +806,16 @@ export default function CasoDetailPage() {
                       {r.modalidade === 'PRESENCIAL' && r.endereco && (
                         <span className={styles.reuniaoMeta}>📍 {r.endereco}</span>
                       )}
+                      {r.modalidade === 'PRESENCIAL' && r.local_maps_url && (
+                        <a
+                          href={r.local_maps_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.reuniaoLink}
+                        >
+                          Abrir no Maps →
+                        </a>
+                      )}
                       {r.link && (
                         <a
                           href={r.link}
