@@ -7,9 +7,11 @@ import styles from './AgendarReuniaoModal.module.css'
 const DURACOES = [30, 45, 60, 90]
 
 const EMPTY_FORM = {
+  modalidade: 'ONLINE',
   data_hora: '',
   duracao_minutos: 30,
   link: '',
+  endereco: '',
   pauta: '',
 }
 
@@ -62,13 +64,25 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
       return
     }
 
+    const online = form.modalidade === 'ONLINE'
+    if (online && !form.link.trim()) {
+      setError('Informe o link da reunião online.')
+      return
+    }
+    if (!online && !form.endereco.trim()) {
+      setError('Informe o endereço da reunião presencial.')
+      return
+    }
+
     setLoading(true)
     try {
       await criarReuniao({
         caso: casoId,
+        modalidade: form.modalidade,
         data_hora: quando.toISOString(),
         duracao_minutos: Number(form.duracao_minutos),
-        link: form.link.trim() || undefined,
+        link: online ? form.link.trim() : '',
+        endereco: online ? '' : form.endereco.trim(),
         pauta: form.pauta.trim() || undefined,
       })
       onSuccess()
@@ -108,6 +122,32 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
         noValidate
       >
         <div className={styles.fieldGroup}>
+          <span className={styles.fieldLabel}>Modalidade</span>
+          <div className={styles.toggle} role="radiogroup" aria-label="Modalidade">
+            {[
+              { valor: 'ONLINE', rotulo: 'Online' },
+              { valor: 'PRESENCIAL', rotulo: 'Presencial' },
+            ].map((opt) => (
+              <button
+                key={opt.valor}
+                type="button"
+                role="radio"
+                aria-checked={form.modalidade === opt.valor}
+                className={`${styles.toggleBtn} ${
+                  form.modalidade === opt.valor ? styles.toggleAtivo : ''
+                }`}
+                onClick={() => {
+                  setForm((prev) => ({ ...prev, modalidade: opt.valor }))
+                  setError('')
+                }}
+              >
+                {opt.rotulo}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.fieldGroup}>
           <label htmlFor="reuniao-data" className={styles.fieldLabel}>
             Data e hora <span className={styles.required}>*</span>
           </label>
@@ -145,20 +185,37 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
           </select>
         </div>
 
-        <div className={styles.fieldGroup}>
-          <label htmlFor="reuniao-link" className={styles.fieldLabel}>
-            Link da reunião (opcional)
-          </label>
-          <input
-            id="reuniao-link"
-            type="url"
-            name="link"
-            value={form.link}
-            onChange={handleChange}
-            className={styles.input}
-            placeholder="https://..."
-          />
-        </div>
+        {form.modalidade === 'ONLINE' ? (
+          <div className={styles.fieldGroup}>
+            <label htmlFor="reuniao-link" className={styles.fieldLabel}>
+              Link da reunião <span className={styles.required}>*</span>
+            </label>
+            <input
+              id="reuniao-link"
+              type="url"
+              name="link"
+              value={form.link}
+              onChange={handleChange}
+              className={styles.input}
+              placeholder="https://meet..."
+            />
+          </div>
+        ) : (
+          <div className={styles.fieldGroup}>
+            <label htmlFor="reuniao-endereco" className={styles.fieldLabel}>
+              Endereço <span className={styles.required}>*</span>
+            </label>
+            <input
+              id="reuniao-endereco"
+              type="text"
+              name="endereco"
+              value={form.endereco}
+              onChange={handleChange}
+              className={styles.input}
+              placeholder="Logradouro, número - bairro"
+            />
+          </div>
+        )}
 
         <div className={styles.fieldGroup}>
           <label htmlFor="reuniao-pauta" className={styles.fieldLabel}>
