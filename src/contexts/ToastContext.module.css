@@ -1,0 +1,110 @@
+.container {
+  position: fixed;
+  top: var(--space-5);
+  right: var(--space-5);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: min(380px, calc(100vw - var(--space-8)));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-gray-400);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  animation: toastIn 0.2s ease;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.icone {
+  font-size: var(--font-size-lg);
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.titulo {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mensagem {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-800);
+  line-height: var(--line-height-normal);
+}
+
+.fechar {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: var(--color-gray-400);
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 var(--space-1);
+}
+
+.fechar:hover {
+  color: var(--color-gray-700);
+}
+
+/* Variantes por tipo */
+.error {
+  border-left-color: var(--color-danger);
+}
+.error .icone,
+.error .titulo {
+  color: var(--color-danger);
+}
+
+.success {
+  border-left-color: var(--color-success);
+}
+.success .icone,
+.success .titulo {
+  color: var(--color-success);
+}
+
+.info {
+  border-left-color: var(--color-cyan-dark);
+}
+.info .icone,
+.info .titulo {
+  color: var(--color-cyan-dark);
+}
+
+@media (max-width: 640px) {
+  .container {
+    left: var(--space-4);
+    right: var(--space-4);
+    max-width: none;
+  }
+}
