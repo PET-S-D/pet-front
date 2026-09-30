@@ -15,6 +15,7 @@ const EMPTY_FORM = {
   // Endereço detalhado (presencial) — combinado em uma string no envio.
   unidade_ponto: '', // id da unidade escolhida como ponto de encontro
   unidade_nome: '', // nome da unidade (entra no endereço)
+  local_maps_url: '', // link do Maps da unidade escolhida
   logradouro: '',
   complemento: '',
   bairro: '',
@@ -51,6 +52,7 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
   const [unidades, setUnidades] = useState([])
   const [buscaUnidade, setBuscaUnidade] = useState('')
   const [fieldError, setFieldError] = useState('')
+  const [campoErro, setCampoErro] = useState('') // 'link' | 'logradouro' | ''
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -59,6 +61,7 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
     setForm(EMPTY_FORM)
     setBuscaUnidade('')
     setFieldError('')
+    setCampoErro('')
     setError('')
     listUnidades({ ativa: 'true' })
       .then(({ data }) => setUnidades(data.results ?? data ?? []))
@@ -70,23 +73,29 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
     setForm((prev) => {
       // Clicar na já selecionada desmarca (volta ao preenchimento manual).
       if (String(prev.unidade_ponto) === String(u.id)) {
-        return { ...prev, unidade_ponto: '', unidade_nome: '' }
+        return { ...prev, unidade_ponto: '', unidade_nome: '', local_maps_url: '' }
       }
       return {
         ...prev,
         unidade_ponto: String(u.id),
         unidade_nome: u.nome,
+        local_maps_url: u.maps_url || '',
         logradouro: u.endereco || prev.logradouro,
         bairro: u.municipio || prev.bairro,
       }
     })
     setError('')
+    setCampoErro('')
   }
 
   function handleChange(e) {
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
     if (name === 'data_hora') setFieldError('')
+    if (name === campoErro) {
+      setCampoErro('')
+      setError('')
+    }
   }
 
   async function handleSubmit(e) {
@@ -110,11 +119,13 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
     const online = form.modalidade === 'ONLINE'
     const endereco = online ? '' : montarEndereco(form)
     if (online && !form.link.trim()) {
-      setError('Informe o link da reunião online.')
+      setCampoErro('link')
+      setError('Informe o link da reunião online para continuar.')
       return
     }
     if (!online && !form.logradouro.trim()) {
-      setError('Informe ao menos o logradouro e número da reunião presencial.')
+      setCampoErro('logradouro')
+      setError('Informe o endereço (logradouro e número) da reunião presencial.')
       return
     }
 
@@ -127,6 +138,7 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
         duracao_minutos: Number(form.duracao_minutos),
         link: online ? form.link.trim() : '',
         endereco,
+        local_maps_url: online ? '' : form.local_maps_url || '',
         pauta: form.pauta.trim() || undefined,
       })
       onSuccess()
@@ -165,6 +177,15 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
         className={styles.form}
         noValidate
       >
+        {error && (
+          <div className={styles.errorBox} role="alert">
+            <span className={styles.errorIcon} aria-hidden="true">
+              ⚠
+            </span>
+            <span>{error}</span>
+          </div>
+        )}
+
         <div className={styles.fieldGroup}>
           <span className={styles.fieldLabel}>Modalidade</span>
           <div className={styles.toggle} role="radiogroup" aria-label="Modalidade">
@@ -242,9 +263,16 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
               name="link"
               value={form.link}
               onChange={handleChange}
-              className={styles.input}
+              className={`${styles.input} ${
+                campoErro === 'link' ? styles.inputErro : ''
+              }`}
               placeholder="https://meet..."
             />
+            {campoErro === 'link' && (
+              <span className={styles.fieldError} role="alert">
+                Obrigatório para reunião online.
+              </span>
+            )}
           </div>
         ) : (
           <fieldset className={styles.enderecoBox}>
@@ -322,9 +350,16 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
                 name="logradouro"
                 value={form.logradouro}
                 onChange={handleChange}
-                className={styles.input}
+                className={`${styles.input} ${
+                  campoErro === 'logradouro' ? styles.inputErro : ''
+                }`}
                 placeholder="Ex.: Av. Fernandes Lima, 500"
               />
+              {campoErro === 'logradouro' && (
+                <span className={styles.fieldError} role="alert">
+                  Obrigatório para reunião presencial.
+                </span>
+              )}
             </div>
             <div className={styles.grid2}>
               <div className={styles.fieldGroup}>
@@ -388,11 +423,6 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
           />
         </div>
 
-        {error && (
-          <div className={styles.errorBox} role="alert">
-            {error}
-          </div>
-        )}
       </form>
     </Modal>
   )

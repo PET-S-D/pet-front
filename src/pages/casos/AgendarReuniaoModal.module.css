@@ -60,16 +60,36 @@
 
 .fieldError {
   font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-danger);
 }
 
+/* Erro geral em destaque no topo do modal. */
 .errorBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   background: var(--color-danger-bg);
   border: 1px solid var(--color-danger);
+  border-left: 4px solid var(--color-danger);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   color: var(--color-danger);
+}
+
+.errorIcon {
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Campo com erro: borda vermelha evidente. */
+.inputErro,
+.inputErro:focus-visible {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
 }
 
 /* Toggle de modalidade (online/presencial) */
