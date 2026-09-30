@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Modal, Button } from '../../components/ui'
 import { criarReuniao } from '../../services/reunioesService'
+import { listUnidades } from '../../services/unidadesService'
 import styles from './AgendarReuniaoModal.module.css'
 
 const DURACOES = [30, 45, 60, 90]
@@ -12,10 +13,10 @@ const EMPTY_FORM = {
   duracao_minutos: 30,
   link: '',
   // Endereço detalhado (presencial) — combinado em uma string no envio.
+  unidade_ponto: '', // unidade existente escolhida como ponto de encontro
   logradouro: '',
   complemento: '',
   bairro: '',
-  cidade: '',
   referencia: '',
   pauta: '',
 }
@@ -25,8 +26,7 @@ function montarEndereco(f) {
   const linha1 = [f.logradouro.trim(), f.complemento.trim()]
     .filter(Boolean)
     .join(' - ')
-  const linha2 = [f.bairro.trim(), f.cidade.trim()].filter(Boolean).join(', ')
-  let texto = [linha1, linha2].filter(Boolean).join(' · ')
+  let texto = [linha1, f.bairro.trim()].filter(Boolean).join(' · ')
   if (f.referencia.trim()) texto += ` (ref.: ${f.referencia.trim()})`
   return texto
 }
@@ -45,6 +45,7 @@ function mensagemErroBackend(data, fallback) {
 
 export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }) {
   const [form, setForm] = useState(EMPTY_FORM)
+  const [unidades, setUnidades] = useState([])
   const [fieldError, setFieldError] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -54,7 +55,22 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
     setForm(EMPTY_FORM)
     setFieldError('')
     setError('')
+    listUnidades({ ativa: 'true' })
+      .then(({ data }) => setUnidades(data.results ?? data ?? []))
+      .catch(() => setUnidades([]))
   }, [open])
+
+  /** Preenche o endereço a partir de uma unidade escolhida como ponto. */
+  function usarUnidade(id) {
+    const u = unidades.find((x) => String(x.id) === id)
+    setForm((prev) => ({
+      ...prev,
+      unidade_ponto: id,
+      logradouro: u?.endereco || prev.logradouro,
+      bairro: u?.municipio || prev.bairro,
+    }))
+    setError('')
+  }
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -223,6 +239,26 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
           <fieldset className={styles.enderecoBox}>
             <legend className={styles.enderecoLegenda}>Local do encontro</legend>
             <div className={styles.fieldGroup}>
+              <label htmlFor="reuniao-unidade" className={styles.fieldLabel}>
+                Usar unidade do sistema (opcional)
+              </label>
+              <select
+                id="reuniao-unidade"
+                name="unidade_ponto"
+                value={form.unidade_ponto}
+                onChange={(e) => usarUnidade(e.target.value)}
+                className={styles.select}
+              >
+                <option value="">Preencher manualmente</option>
+                {unidades.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.nome}
+                    {u.municipio ? ` — ${u.municipio}` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className={styles.fieldGroup}>
               <label htmlFor="reuniao-logradouro" className={styles.fieldLabel}>
                 Logradouro e número <span className={styles.required}>*</span>
               </label>
@@ -253,7 +289,7 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
               </div>
               <div className={styles.fieldGroup}>
                 <label htmlFor="reuniao-bairro" className={styles.fieldLabel}>
-                  Bairro
+                  Bairro / Município
                 </label>
                 <input
                   id="reuniao-bairro"
@@ -266,35 +302,19 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
                 />
               </div>
             </div>
-            <div className={styles.grid2}>
-              <div className={styles.fieldGroup}>
-                <label htmlFor="reuniao-cidade" className={styles.fieldLabel}>
-                  Cidade / UF
-                </label>
-                <input
-                  id="reuniao-cidade"
-                  type="text"
-                  name="cidade"
-                  value={form.cidade}
-                  onChange={handleChange}
-                  className={styles.input}
-                  placeholder="Ex.: Maceió/AL"
-                />
-              </div>
-              <div className={styles.fieldGroup}>
-                <label htmlFor="reuniao-referencia" className={styles.fieldLabel}>
-                  Ponto de referência
-                </label>
-                <input
-                  id="reuniao-referencia"
-                  type="text"
-                  name="referencia"
-                  value={form.referencia}
-                  onChange={handleChange}
-                  className={styles.input}
-                  placeholder="Ex.: em frente à praça"
-                />
-              </div>
+            <div className={styles.fieldGroup}>
+              <label htmlFor="reuniao-referencia" className={styles.fieldLabel}>
+                Ponto de referência
+              </label>
+              <input
+                id="reuniao-referencia"
+                type="text"
+                name="referencia"
+                value={form.referencia}
+                onChange={handleChange}
+                className={styles.input}
+                placeholder="Ex.: em frente à praça"
+              />
             </div>
           </fieldset>
         )}
