@@ -16,6 +16,7 @@ import {
   CardHeader,
   EmptyState,
 } from '../../components/ui'
+import DisponibilidadeEditor from '../../components/DisponibilidadeEditor'
 import styles from './ProfilePage.module.css'
 
 const PERFIL_LABELS = {
@@ -231,6 +232,13 @@ export default function ProfilePage() {
               </span>
             </button>
           </div>
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Minha disponibilidade" />
+        <CardBody>
+          <DisponibilidadeEditor />
         </CardBody>
       </Card>
 
