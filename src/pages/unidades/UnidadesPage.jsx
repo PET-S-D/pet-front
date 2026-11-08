@@ -7,7 +7,15 @@ import {
   atualizarUnidade,
   exportarUnidadesPdf,
 } from '../../services/unidadesService'
-import { Badge, Button, Card, CardBody, Input, Modal } from '../../components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  EmptyState,
+  Input,
+  Modal,
+} from '../../components/ui'
 import { IconUnidades } from '../../components/icons'
 import MapaUnidades from '../../components/MapaUnidades'
 import styles from './UnidadesPage.module.css'
@@ -265,9 +273,19 @@ export default function UnidadesPage() {
       {loading ? (
         <div className={styles.stateMsg}>Carregando unidades...</div>
       ) : total === 0 ? (
-        <div className={styles.stateMsg}>
-          Nenhuma unidade encontrada para os filtros atuais.
-        </div>
+        <EmptyState
+          icon="📍"
+          title="Nenhuma unidade encontrada"
+          description={
+            busca || tipo
+              ? 'Ajuste a busca ou os filtros para encontrar unidades.'
+              : 'Cadastre as unidades da rede para usá-las nos encaminhamentos e no mapa.'
+          }
+        >
+          {podeGerenciar && !busca && !tipo && (
+            <Button onClick={abrirNova}>Nova unidade</Button>
+          )}
+        </EmptyState>
       ) : (
         <ul className={styles.grid}>
           {unidades.map((u) => (

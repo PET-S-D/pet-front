@@ -8,7 +8,14 @@ import {
   getGoogleAuthUrl,
   disconnectGoogle,
 } from '../../services/googleService'
-import { Badge, Button, Card, CardBody, CardHeader } from '../../components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  EmptyState,
+} from '../../components/ui'
 import styles from './ProfilePage.module.css'
 
 const PERFIL_LABELS = {
@@ -266,9 +273,12 @@ export default function ProfilePage() {
           {loading ? (
             <div className={styles.stateMsg}>Carregando reuniões...</div>
           ) : reunioes.length === 0 ? (
-            <div className={styles.stateMsg}>
-              Nenhuma reunião encontrada para o período.
-            </div>
+            <EmptyState
+              compact
+              icon="📅"
+              title="Nenhuma reunião no período"
+              description="Ajuste o filtro de datas ou agende reuniões a partir dos seus casos."
+            />
           ) : (
             <ul className={styles.reunioesLista}>
               {reunioes.map((r) => (

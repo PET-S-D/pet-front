@@ -6,7 +6,7 @@ import {
   marcarTodasLidas,
   textoNotificacao,
 } from '../../services/notificacoesService'
-import { Button, Card, CardBody, CardHeader } from '../../components/ui'
+import { Button, Card, CardBody, CardHeader, EmptyState } from '../../components/ui'
 import styles from './NotificacoesPage.module.css'
 
 function formatarData(iso) {
@@ -137,9 +137,13 @@ export default function NotificacoesPage() {
           )}
 
           {loading ? (
-            <div className={styles.loadingRow}>Carregando...</div>
+            <div className={styles.loadingRow}>Carregando notificações...</div>
           ) : itens.length === 0 ? (
-            <div className={styles.emptyRow}>Nenhuma notificação encontrada.</div>
+            <EmptyState
+              icon="🔔"
+              title="Tudo em dia"
+              description="Você não tem notificações no momento. Avisamos aqui quando algo acontecer nos seus casos."
+            />
           ) : (
             <ul className={styles.lista}>
               {itens.map((n) => (

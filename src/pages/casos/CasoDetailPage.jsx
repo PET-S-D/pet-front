@@ -21,6 +21,7 @@ import {
   Card,
   CardBody,
   CardHeader,
+  EmptyState,
   Modal,
 } from '../../components/ui'
 import CasoChat from './CasoChat'
@@ -773,7 +774,12 @@ export default function CasoDetailPage() {
               ))}
             </ol>
           ) : (
-            <div className={styles.stateMsg}>Sem eventos registrados.</div>
+            <EmptyState
+              compact
+              icon="🕓"
+              title="Sem eventos ainda"
+              description="As mudanças de estado e os comentários do caso aparecem aqui em ordem cronológica."
+            />
           )}
         </CardBody>
       </Card>
@@ -801,9 +807,12 @@ export default function CasoDetailPage() {
             {carregandoReunioes ? (
               <div className={styles.stateMsg}>Carregando reuniões...</div>
             ) : reunioes.length === 0 ? (
-              <div className={styles.stateMsg}>
-                Nenhuma reunião agendada para este caso.
-              </div>
+              <EmptyState
+                compact
+                icon="📅"
+                title="Nenhuma reunião agendada"
+                description="Agende uma reunião (online ou presencial) para discutir o caso com a equipe."
+              />
             ) : (
               <ul className={styles.reunioesLista}>
                 {reunioes.map((r) => (

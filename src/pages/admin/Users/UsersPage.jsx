@@ -2,7 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../contexts/AuthContext'
 import { listUsers, toggleActive, PERFIS, getPerfisLabel } from '../../../services/usersService'
-import { Badge, Button, Card, CardBody, CardHeader, Input } from '../../../components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  EmptyState,
+  Input,
+} from '../../../components/ui'
 import UserFormModal from './UserFormModal'
 import styles from './UsersPage.module.css'
 
@@ -162,9 +170,13 @@ export default function UsersPage() {
           )}
 
           {listLoading ? (
-            <div className={styles.loadingRow}>Carregando...</div>
+            <div className={styles.loadingRow}>Carregando usuários...</div>
           ) : users.length === 0 ? (
-            <div className={styles.emptyRow}>Nenhum usuário encontrado.</div>
+            <EmptyState
+              icon="👥"
+              title="Nenhum usuário encontrado"
+              description="Ajuste a busca e os filtros ou cadastre um novo profissional."
+            />
           ) : (
             <div className={styles.tableWrapper}>
               <table className={styles.table}>
