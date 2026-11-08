@@ -60,14 +60,172 @@
 
 .fieldError {
   font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-danger);
 }
 
+/* Erro geral em destaque no topo do modal. */
 .errorBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   background: var(--color-danger-bg);
   border: 1px solid var(--color-danger);
+  border-left: 4px solid var(--color-danger);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   color: var(--color-danger);
+}
+
+.errorIcon {
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Campo com erro: borda vermelha evidente. */
+.inputErro,
+.inputErro:focus-visible {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+/* Toggle de modalidade (online/presencial) */
+.toggle {
+  display: inline-flex;
+  padding: var(--space-1);
+  gap: var(--space-1);
+  background: var(--color-gray-100);
+  border-radius: var(--radius-md);
+}
+
+.toggleBtn {
+  border: none;
+  background: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-600);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.toggleAtivo,
+.toggleAtivo:hover {
+  background: var(--color-surface);
+  color: var(--color-navy);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Grade de 2 colunas (desktop) para o modal maior. */
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+/* Bloco do endereço detalhado (presencial). */
+.enderecoBox {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  background: var(--color-surface-muted);
+}
+
+.enderecoLegenda {
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-gray-500);
+}
+
+@media (max-width: 560px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Seletor visual de unidade (ponto de encontro) */
+.unidadeLista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 168px;
+  overflow-y: auto;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.unidadeItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.unidadeItem:hover {
+  background: var(--color-gray-50);
+}
+
+.unidadeItemAtivo,
+.unidadeItemAtivo:hover {
+  background: var(--color-info-bg);
+  border-color: var(--color-cyan);
+}
+
+.unidadeInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.unidadeNome {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-navy);
+}
+
+.unidadeMeta {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+}
+
+.unidadeCheck {
+  color: var(--color-cyan-dark);
+  font-weight: var(--font-weight-bold);
+  flex-shrink: 0;
+}
+
+.unidadeVazio {
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-500);
+  text-align: center;
+}
+
+.unidadeEscolhida {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-600);
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
+import { useToast } from '../../contexts/ToastContext'
 import {
   addComentario,
   baixarCasoPdf,
@@ -20,6 +21,7 @@ import {
   Card,
   CardBody,
   CardHeader,
+  EmptyState,
   Modal,
 } from '../../components/ui'
 import CasoChat from './CasoChat'
@@ -120,6 +122,7 @@ export default function CasoDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const toast = useToast()
 
   const [caso, setCaso] = useState(null)
   const [comentarios, setComentarios] = useState([])
@@ -247,8 +250,10 @@ export default function CasoDetailPage() {
     try {
       await cancelarReuniao(reuniaoId)
       await recarregarReunioes()
+      toast.success('Reunião cancelada.')
     } catch {
       setErroReunioes('Não foi possível cancelar a reunião.')
+      toast.error('Não foi possível cancelar a reunião.')
     } finally {
       setCancelando(null)
     }
@@ -272,12 +277,14 @@ export default function CasoDetailPage() {
       const { data } = await transicionarCaso(id, 'ENCERRADO', '', texto)
       setCaso(data)
       setAcaoSelecionada(null)
+      toast.success('Caso encerrado com sucesso.')
     } catch (err) {
       const backendMsg =
         err.response?.data?.parecer?.[0] ||
         err.response?.data?.detail ||
         'Não foi possível encerrar o caso.'
       setErroEncerramento(backendMsg)
+      toast.error(backendMsg)
     } finally {
       setEncerrando(false)
     }
@@ -298,12 +305,14 @@ export default function CasoDetailPage() {
         comentario: comentarioFeedback.trim(),
       })
       setFeedback(data)
+      toast.success('Avaliação enviada. Obrigado!')
     } catch (err) {
       const backendMsg =
         err.response?.data?.detail ||
         err.response?.data?.nota?.[0] ||
         'Não foi possível enviar a avaliação.'
       setErroFeedback(backendMsg)
+      toast.error(backendMsg)
     } finally {
       setEnviandoFeedback(false)
     }
@@ -325,6 +334,7 @@ export default function CasoDetailPage() {
       URL.revokeObjectURL(url)
     } catch {
       setErroPdf('Não foi possível baixar o PDF.')
+      toast.error('Não foi possível baixar o PDF.')
     } finally {
       setBaixandoPdf(false)
     }
@@ -342,13 +352,16 @@ export default function CasoDetailPage() {
     try {
       const { data } = await transicionarCaso(id, acaoSelecionada.estado, motivo)
       setCaso(data)
+      const rotulo = acaoSelecionada.label
       setAcaoSelecionada(null)
+      toast.success(`${rotulo}: caso atualizado.`)
     } catch (err) {
       const backendMsg =
         err.response?.data?.motivo?.[0] ||
         err.response?.data?.detail ||
         'Não foi possível concluir a ação.'
       setErroTransicao(backendMsg)
+      toast.error(backendMsg)
     } finally {
       setTransicionando(false)
     }
@@ -369,8 +382,10 @@ export default function CasoDetailPage() {
       await addComentario(id, texto)
       setNovoComentario('')
       await recarregarComentarios()
+      toast.success('Comentário adicionado.')
     } catch {
       setErroComentario('Não foi possível enviar o comentário.')
+      toast.error('Não foi possível enviar o comentário.')
     } finally {
       setEnviando(false)
     }
@@ -759,7 +774,12 @@ export default function CasoDetailPage() {
               ))}
             </ol>
           ) : (
-            <div className={styles.stateMsg}>Sem eventos registrados.</div>
+            <EmptyState
+              compact
+              icon="🕓"
+              title="Sem eventos ainda"
+              description="As mudanças de estado e os comentários do caso aparecem aqui em ordem cronológica."
+            />
           )}
         </CardBody>
       </Card>
@@ -787,9 +807,12 @@ export default function CasoDetailPage() {
             {carregandoReunioes ? (
               <div className={styles.stateMsg}>Carregando reuniões...</div>
             ) : reunioes.length === 0 ? (
-              <div className={styles.stateMsg}>
-                Nenhuma reunião agendada para este caso.
-              </div>
+              <EmptyState
+                compact
+                icon="📅"
+                title="Nenhuma reunião agendada"
+                description="Agende uma reunião (online ou presencial) para discutir o caso com a equipe."
+              />
             ) : (
               <ul className={styles.reunioesLista}>
                 {reunioes.map((r) => (
@@ -799,9 +822,23 @@ export default function CasoDetailPage() {
                         {formatarDataHora(r.data_hora)}
                       </span>
                       <span className={styles.reuniaoMeta}>
+                        {r.modalidade === 'PRESENCIAL' ? 'Presencial' : 'Online'} ·{' '}
                         {r.duracao_minutos} min
                         {r.criado_por_nome ? ` · agendada por ${r.criado_por_nome}` : ''}
                       </span>
+                      {r.modalidade === 'PRESENCIAL' && r.endereco && (
+                        <span className={styles.reuniaoMeta}>📍 {r.endereco}</span>
+                      )}
+                      {r.modalidade === 'PRESENCIAL' && r.local_maps_url && (
+                        <a
+                          href={r.local_maps_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.reuniaoLink}
+                        >
+                          Abrir no Maps →
+                        </a>
+                      )}
                       {r.link && (
                         <a
                           href={r.link}
@@ -810,16 +847,6 @@ export default function CasoDetailPage() {
                           className={styles.reuniaoLink}
                         >
                           Acessar link da reunião
-                        </a>
-                      )}
-                      {caso.unidade_destino_detail?.maps_url && (
-                        <a
-                          href={caso.unidade_destino_detail.maps_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.reuniaoLink}
-                        >
-                          Local no Maps ({caso.unidade_destino_detail.nome}) →
                         </a>
                       )}
                       {r.pauta && (

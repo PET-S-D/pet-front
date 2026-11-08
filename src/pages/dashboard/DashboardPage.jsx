@@ -2,7 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { listCasos, ESTADOS } from '../../services/casosService'
-import { Badge, Button, Card, CardBody, CardHeader, Input } from '../../components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  EmptyState,
+  Input,
+} from '../../components/ui'
 import styles from './DashboardPage.module.css'
 
 function formatarData(iso) {
@@ -127,9 +135,21 @@ export default function DashboardPage() {
           )}
 
           {loading ? (
-            <div className={styles.loadingRow}>Carregando...</div>
+            <div className={styles.loadingRow}>Carregando casos...</div>
           ) : casosVisiveis.length === 0 ? (
-            <div className={styles.emptyRow}>Nenhum caso encontrado.</div>
+            <EmptyState
+              icon="🗂️"
+              title={isAPS ? 'Você ainda não abriu casos' : 'Nenhum caso por aqui'}
+              description={
+                isAPS
+                  ? 'Abra um caso de matriciamento para discutir com o serviço especializado.'
+                  : 'Quando houver casos para o seu perfil, eles aparecem aqui.'
+              }
+            >
+              {isAPS && (
+                <Button onClick={() => navigate('/casos/novo')}>+ Novo caso</Button>
+              )}
+            </EmptyState>
           ) : (
             <div className={styles.tableWrapper}>
               <table className={styles.table}>

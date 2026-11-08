@@ -41,6 +41,35 @@ async function mock(page) {
   await page.route('**/api/casos/**', (route) => json(route, paginado([])))
   await page.route('**/api/notificacoes/**', (route) => json(route, paginado([])))
   await page.route('**/api/auth/unidades/**', (route) => json(route, paginado([])))
+  await page.route('**/api/relatorios/resumo/**', (route) =>
+    json(route, {
+      total: 0,
+      abertos: 0,
+      encerrados: 0,
+      recusados: 0,
+      por_estado: [],
+      por_unidade_destino: [],
+      tempo_medio_encerramento_horas: null,
+    })
+  )
+  await page.route('**/api/relatorios/temporal/**', (route) =>
+    json(route, { meses: [] })
+  )
+  await page.route('**/api/relatorios/produtividade/**', (route) =>
+    json(route, { profissionais: [] })
+  )
+  await page.route('**/api/relatorios/geografico/**', (route) =>
+    json(route, { por_municipio: [], por_unidade: [] })
+  )
+}
+
+/** Faz login como admin e aguarda o dashboard. */
+async function login(page) {
+  await page.goto('/login')
+  await page.getByLabel('E-mail').fill('admin@test.com')
+  await page.getByLabel('Senha').fill('admin123')
+  await page.getByRole('button', { name: 'Entrar' }).click()
+  await expect(page).toHaveURL(/\/dashboard$/)
 }
 
 /** Regras WCAG A/AA; só barra violações serious/critical. */
@@ -64,11 +93,29 @@ test.describe('Acessibilidade (axe-core)', () => {
 
   test('dashboard sem violações serious/critical', async ({ page }) => {
     await mock(page)
-    await page.goto('/login')
-    await page.getByLabel('E-mail').fill('admin@test.com')
-    await page.getByLabel('Senha').fill('admin123')
-    await page.getByRole('button', { name: 'Entrar' }).click()
-    await expect(page).toHaveURL(/\/dashboard$/)
+    await login(page)
+    const graves = await analisar(page)
+    expect(graves, JSON.stringify(graves, null, 2)).toEqual([])
+  })
+
+  test('diretório de unidades sem violações serious/critical', async ({ page }) => {
+    await mock(page)
+    await login(page)
+    await page.goto('/unidades')
+    await expect(
+      page.getByRole('heading', { name: 'Unidades de saúde', level: 1 })
+    ).toBeVisible()
+    const graves = await analisar(page)
+    expect(graves, JSON.stringify(graves, null, 2)).toEqual([])
+  })
+
+  test('relatórios sem violações serious/critical', async ({ page }) => {
+    await mock(page)
+    await login(page)
+    await page.goto('/relatorios')
+    await expect(
+      page.getByRole('heading', { name: 'Relatórios', level: 1 })
+    ).toBeVisible()
     const graves = await analisar(page)
     expect(graves, JSON.stringify(graves, null, 2)).toEqual([])
   })

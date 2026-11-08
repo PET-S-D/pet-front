@@ -291,7 +291,7 @@ export default function RelatoriosPage() {
             <CardHeader title="Casos por estado" />
             <CardBody>
               {dadosEstado.length === 0 ? (
-                <div className={styles.emptyRow}>Sem dados para o período.</div>
+                <div className={styles.emptyRow}>Sem dados no período selecionado.</div>
               ) : (
                 <div className={styles.chartWrapper}>
                   <ResponsiveContainer width="100%" height={300}>
@@ -333,7 +333,7 @@ export default function RelatoriosPage() {
             <CardHeader title="Evolução mensal" />
             <CardBody>
               {dadosTemporais.length === 0 ? (
-                <div className={styles.emptyRow}>Sem dados para o período.</div>
+                <div className={styles.emptyRow}>Sem dados no período selecionado.</div>
               ) : (
                 <div className={styles.chartWrapper}>
                   <ResponsiveContainer width="100%" height={300}>
@@ -384,7 +384,7 @@ export default function RelatoriosPage() {
             <CardBody>
               {profissionais.length === 0 ? (
                 <div className={styles.emptyRow}>
-                  Nenhum profissional com casos no período.
+                  Nenhum profissional com casos no período selecionado.
                 </div>
               ) : (
                 <div className={styles.tableWrapper}>
