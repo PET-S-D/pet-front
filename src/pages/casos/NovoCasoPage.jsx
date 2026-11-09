@@ -4,13 +4,19 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import { createCaso } from '../../services/casosService'
 import {
+  listEspecialidades,
   listUnidadesEspecializadas,
   listUnidadesProximas,
 } from '../../services/unidadesService'
 import { Button, Card, CardBody, CardHeader, Input, Modal } from '../../components/ui'
 import styles from './NovoCasoPage.module.css'
 
-const EMPTY_FORM = { prontuario: '', descricao: '', unidade_destino: '' }
+const EMPTY_FORM = {
+  prontuario: '',
+  descricao: '',
+  unidade_destino: '',
+  especialidade: '',
+}
 
 export default function NovoCasoPage() {
   const { user } = useAuth()
@@ -20,27 +26,40 @@ export default function NovoCasoPage() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [unidades, setUnidades] = useState([])
   const [proximas, setProximas] = useState([])
+  const [especialidades, setEspecialidades] = useState([])
   const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [confirmAberto, setConfirmAberto] = useState(false)
 
+  // Carrega as especialidades uma vez (para o filtro de recomendação).
   useEffect(() => {
-    listUnidadesEspecializadas()
+    listEspecialidades()
+      .then(({ data }) => setEspecialidades(data.results ?? data ?? []))
+      .catch(() => setEspecialidades([]))
+  }, [])
+
+  // Recarrega destinos e proximidade filtrando pela especialidade escolhida.
+  useEffect(() => {
+    const esp = form.especialidade || undefined
+    listUnidadesEspecializadas(esp)
       .then(setUnidades)
       .catch(() => setError('Não foi possível carregar as unidades de destino.'))
-    // Sugestão por proximidade (GEO-B3): usa a unidade do profissional como
-    // origem. Falha em silêncio — é um auxílio, não um bloqueio.
     if (user?.unidade) {
-      listUnidadesProximas({ origem: user.unidade, limite: 3 })
+      listUnidadesProximas({ origem: user.unidade, limite: 3, especialidade: esp })
         .then(({ data }) => setProximas(data.resultados ?? []))
         .catch(() => setProximas([]))
     }
-  }, [user?.unidade])
+  }, [user?.unidade, form.especialidade])
 
   function handleChange(e) {
     const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
+    setForm((prev) => {
+      const next = { ...prev, [name]: value }
+      // Trocar a especialidade reavalia os destinos: limpa a seleção anterior.
+      if (name === 'especialidade') next.unidade_destino = ''
+      return next
+    })
     setFieldErrors((prev) => ({ ...prev, [name]: '' }))
   }
 
@@ -70,6 +89,7 @@ export default function NovoCasoPage() {
         prontuario: form.prontuario.trim(),
         descricao: form.descricao.trim(),
         unidade_destino: form.unidade_destino,
+        especialidade: form.especialidade || null,
       })
       toast.success('Caso criado com sucesso.')
       navigate(`/casos/${data.id}`)
@@ -143,6 +163,31 @@ export default function NovoCasoPage() {
           <Card className={styles.colCard}>
             <CardHeader title="Encaminhamento" />
             <CardBody>
+              {especialidades.length > 0 && (
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="caso-especialidade" className={styles.fieldLabel}>
+                    Especialidade necessária
+                  </label>
+                  <select
+                    id="caso-especialidade"
+                    name="especialidade"
+                    value={form.especialidade}
+                    onChange={handleChange}
+                    className={styles.select}
+                  >
+                    <option value="">Qualquer especialidade</option>
+                    {especialidades.map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.nome}
+                      </option>
+                    ))}
+                  </select>
+                  <span className={styles.helper}>
+                    Filtra as unidades que atendem essa área.
+                  </span>
+                </div>
+              )}
+
               <div className={styles.fieldGroup}>
                 <label htmlFor="caso-destino" className={styles.fieldLabel}>
                   Unidade de destino <span className={styles.required}>*</span>

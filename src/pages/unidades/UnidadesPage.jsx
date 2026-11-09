@@ -3,6 +3,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import {
   TIPOS_UNIDADE,
   listUnidades,
+  listEspecialidades,
   criarUnidade,
   atualizarUnidade,
   exportarUnidadesPdf,
@@ -39,6 +40,7 @@ const FORM_VAZIO = {
   latitude: '',
   longitude: '',
   ativa: true,
+  especialidades_ids: [],
 }
 
 /** Monta o endereço legível a partir dos campos disponíveis. */
@@ -106,6 +108,13 @@ export default function UnidadesPage() {
   const [form, setForm] = useState(FORM_VAZIO)
   const [salvando, setSalvando] = useState(false)
   const [formErro, setFormErro] = useState('')
+  const [especialidades, setEspecialidades] = useState([])
+
+  useEffect(() => {
+    listEspecialidades()
+      .then(({ data }) => setEspecialidades(data.results ?? data ?? []))
+      .catch(() => setEspecialidades([]))
+  }, [])
 
   function abrirNova() {
     setEditandoId(null)
@@ -129,9 +138,22 @@ export default function UnidadesPage() {
       latitude: u.latitude ?? '',
       longitude: u.longitude ?? '',
       ativa: u.ativa ?? true,
+      especialidades_ids: (u.especialidades ?? []).map((e) => e.id),
     })
     setFormErro('')
     setModalAberto(true)
+  }
+
+  function alternarEspecialidade(id) {
+    setForm((f) => {
+      const tem = f.especialidades_ids.includes(id)
+      return {
+        ...f,
+        especialidades_ids: tem
+          ? f.especialidades_ids.filter((x) => x !== id)
+          : [...f.especialidades_ids, id],
+      }
+    })
   }
 
   const setCampo = (campo) => (e) =>
@@ -322,6 +344,16 @@ export default function UnidadesPage() {
                     )}
                   </dl>
 
+                  {u.especialidades?.length > 0 && (
+                    <div className={styles.especialidades}>
+                      {u.especialidades.map((e) => (
+                        <Badge key={e.id} variant="info">
+                          {e.nome}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+
                   <div className={styles.unidadeAcoes}>
                     {u.maps_url ? (
                       <a
@@ -434,6 +466,24 @@ export default function UnidadesPage() {
               onChange={setCampo('longitude')}
             />
           </div>
+
+          {especialidades.length > 0 && (
+            <div className={styles.fieldGroup}>
+              <span className={styles.fieldLabel}>Especialidades atendidas</span>
+              <div className={styles.espChecks}>
+                {especialidades.map((e) => (
+                  <label key={e.id} className={styles.espCheck}>
+                    <input
+                      type="checkbox"
+                      checked={form.especialidades_ids.includes(e.id)}
+                      onChange={() => alternarEspecialidade(e.id)}
+                    />
+                    {e.nome}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className={styles.formAcoes}>
             <Button
