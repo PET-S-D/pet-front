@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
-import { listCasos, ESTADOS } from '../../services/casosService'
+import {
+  listCasos,
+  getPainel,
+  ESTADOS,
+  PRIORIDADE,
+  SLA,
+} from '../../services/casosService'
 import {
   Badge,
   Button,
@@ -31,8 +37,16 @@ export default function DashboardPage() {
   const [pagination, setPagination] = useState({ page: 1, count: 0, totalPages: 1 })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [pendentes, setPendentes] = useState([])
 
   const isAPS = user?.perfil === 'APS'
+
+  // Pendentes hoje (bloco de priorização): casos que aguardam minha ação.
+  useEffect(() => {
+    getPainel()
+      .then(({ data }) => setPendentes(Array.isArray(data) ? data : []))
+      .catch(() => setPendentes([]))
+  }, [])
 
   const fetchCasos = useCallback(
     async (page = 1) => {
@@ -93,6 +107,40 @@ export default function DashboardPage() {
         )}
       </div>
 
+      {pendentes.length > 0 && (
+        <Card>
+          <CardHeader title={`Pendentes hoje (${pendentes.length})`} />
+          <CardBody>
+            <ul className={styles.pendentes}>
+              {pendentes.map((c) => {
+                const prio = PRIORIDADE[c.prioridade] || PRIORIDADE.baixa
+                const sla = SLA[c.sla]
+                return (
+                  <li key={c.id} className={styles.pendenteItem}>
+                    <div className={styles.pendenteInfo}>
+                      <span className={styles.pendentePront}>{c.prontuario}</span>
+                      <span className={styles.pendenteMeta}>
+                        {c.estado_display} · parado há {c.dias_parado}d
+                      </span>
+                    </div>
+                    <div className={styles.pendenteTags}>
+                      <Badge variant={prio.variant}>{prio.rotulo}</Badge>
+                      {sla && <Badge variant={sla.variant}>{sla.rotulo}</Badge>}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => navigate(`/casos/${c.id}`)}
+                      >
+                        Abrir
+                      </Button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </CardBody>
+        </Card>
+      )}
 
       <Card>
         <CardBody>
@@ -159,6 +207,7 @@ export default function DashboardPage() {
                     <th>Origem → Destino</th>
                     <th>Criador</th>
                     <th>Estado</th>
+                    <th>Prioridade</th>
                     <th>Aberto em</th>
                     <th aria-label="Ações" />
                   </tr>
@@ -175,6 +224,22 @@ export default function DashboardPage() {
                       <td className={styles.cellMuted}>{c.criador_nome || '—'}</td>
                       <td>
                         <Badge caseState={c.estado} withDot />
+                      </td>
+                      <td>
+                        <div className={styles.prioCell}>
+                          <Badge
+                            variant={
+                              (PRIORIDADE[c.prioridade] || PRIORIDADE.baixa).variant
+                            }
+                          >
+                            {(PRIORIDADE[c.prioridade] || PRIORIDADE.baixa).rotulo}
+                          </Badge>
+                          {SLA[c.sla] && (
+                            <Badge variant={SLA[c.sla].variant}>
+                              {SLA[c.sla].rotulo}
+                            </Badge>
+                          )}
+                        </div>
                       </td>
                       <td className={styles.cellMuted}>{formatarData(c.created_at)}</td>
                       <td className={styles.cellAction}>

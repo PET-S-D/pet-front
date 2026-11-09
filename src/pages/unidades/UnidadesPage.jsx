@@ -112,7 +112,7 @@ export default function UnidadesPage() {
 
   useEffect(() => {
     listEspecialidades()
-      .then(({ data }) => setEspecialidades(data.results ?? data ?? []))
+      .then(({ data }) => setEspecialidades(data.results ?? (Array.isArray(data) ? data : [])))
       .catch(() => setEspecialidades([]))
   }, [])
 

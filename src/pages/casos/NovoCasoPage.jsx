@@ -35,7 +35,7 @@ export default function NovoCasoPage() {
   // Carrega as especialidades uma vez (para o filtro de recomendação).
   useEffect(() => {
     listEspecialidades()
-      .then(({ data }) => setEspecialidades(data.results ?? data ?? []))
+      .then(({ data }) => setEspecialidades(data.results ?? (Array.isArray(data) ? data : [])))
       .catch(() => setEspecialidades([]))
   }, [])
 

@@ -88,6 +88,9 @@ async function mockAdmin(page) {
     return json(route, {})
   })
 
+  await page.route('**/api/auth/especialidades/**', (route) =>
+    json(route, paginado([]))
+  )
   await page.route('**/api/auth/unidades/**', (route) =>
     json(route, paginado([UNIDADE]))
   )
