@@ -25,3 +25,15 @@ export function criarReuniao(data) {
 export function cancelarReuniao(id) {
   return api.delete(`/reunioes/${id}/`)
 }
+
+/** Sugestões de horário ideal p/ o caso (fase 2): slots livres comuns. */
+export function getSugestoesHorario(caso, duracao) {
+  return api.get('/reunioes/sugestoes/', { params: { caso, duracao } })
+}
+
+/** Checa um horário: retorna quem ficaria fora da disponibilidade (negociação). */
+export function checarHorario(caso, data_hora, duracao) {
+  return api.get('/reunioes/checar-horario/', {
+    params: { caso, data_hora, duracao },
+  })
+}
