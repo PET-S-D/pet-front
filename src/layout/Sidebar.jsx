@@ -4,6 +4,7 @@ import PropTypes from 'prop-types'
 import { useAuth } from '../contexts/AuthContext'
 import {
   IconCasos,
+  IconHorarios,
   IconNotificacoes,
   IconPerfil,
   IconRelatorios,
@@ -72,6 +73,10 @@ export default function Sidebar({ onNavegar }) {
         <NavLink to="/dashboard" className={linkClass} onClick={onNavegar}>
           <IconCasos size={20} />
           <span>Casos</span>
+        </NavLink>
+        <NavLink to="/horarios" className={linkClass} onClick={onNavegar}>
+          <IconHorarios size={20} />
+          <span>Horários</span>
         </NavLink>
         <NavLink to="/notificacoes" className={linkClass} onClick={onNavegar}>
           <IconNotificacoes size={20} />
