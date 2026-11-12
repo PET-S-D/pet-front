@@ -224,6 +224,28 @@ export default function UnidadesPage() {
     [unidades]
   )
 
+  // Agrupa por território para render em seções. Unidades sem território caem
+  // no grupo "Outras unidades", sempre por último. Se nenhuma tem território,
+  // `temTerritorio` é false e a lista é renderizada sem cabeçalhos.
+  const { grupos, temTerritorio } = useMemo(() => {
+    const mapa = new Map()
+    const SEM = '​Outras unidades' // ordena por último (prefixo invisível)
+    for (const u of unidades) {
+      const nome = u.territorio_detail?.nome || SEM
+      if (!mapa.has(nome)) mapa.set(nome, [])
+      mapa.get(nome).push(u)
+    }
+    const nomes = [...mapa.keys()].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+    return {
+      grupos: nomes.map((nome) => ({
+        nome: nome === SEM ? 'Outras unidades' : nome,
+        chave: nome,
+        unidades: mapa.get(nome),
+      })),
+      temTerritorio: unidades.some((u) => u.territorio_detail),
+    }
+  }, [unidades])
+
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
@@ -334,91 +356,127 @@ export default function UnidadesPage() {
           )}
         </EmptyState>
       ) : (
-        <ul className={styles.grid}>
-          {unidades.map((u) => (
-            <li key={u.id}>
-              <Card className={styles.unidadeCard}>
-                <CardBody>
-                  <div className={styles.unidadeTopo}>
-                    <h2 className={styles.unidadeNome}>{u.nome}</h2>
-                    <div className={styles.badges}>
-                      <Badge variant={TIPO_VARIANT[u.tipo] || 'neutral'}>
-                        {TIPOS_UNIDADE[u.tipo] || u.tipo}
-                      </Badge>
-                      {!u.ativa && <Badge variant="danger">Inativa</Badge>}
-                    </div>
-                  </div>
+        <div className={styles.grupos}>
+          {grupos.map((g) => (
+            <section key={g.chave} className={styles.grupo}>
+              {temTerritorio && (
+                <div className={styles.grupoHeader}>
+                  <h2 className={styles.grupoTitulo}>{g.nome}</h2>
+                  <span className={styles.grupoCount}>
+                    {g.unidades.length} unidade{g.unidades.length === 1 ? '' : 's'}
+                  </span>
+                </div>
+              )}
 
-                  <p className={styles.unidadeEndereco}>
-                    <IconUnidades size={16} />
-                    {linhaEndereco(u)}
-                  </p>
+              <ul className={styles.grid}>
+                {g.unidades.map((u) => (
+                  <li key={u.id}>
+                    <Card className={styles.unidadeCard}>
+                      {u.mapa_cobertura && (
+                        <button
+                          type="button"
+                          className={styles.coberturaThumb}
+                          onClick={() => setCoberturaDe(u)}
+                          aria-label={`Ver área de cobertura de ${u.nome}`}
+                        >
+                          <img
+                            src={u.mapa_cobertura}
+                            alt=""
+                            loading="lazy"
+                            className={styles.coberturaThumbImg}
+                          />
+                          <span className={styles.coberturaThumbLabel}>
+                            🗺️ Ver área de cobertura
+                          </span>
+                        </button>
+                      )}
+                      <CardBody>
+                        <div className={styles.unidadeTopo}>
+                          <h3 className={styles.unidadeNome}>{u.nome}</h3>
+                          <div className={styles.badges}>
+                            <Badge variant={TIPO_VARIANT[u.tipo] || 'neutral'}>
+                              {TIPOS_UNIDADE[u.tipo] || u.tipo}
+                            </Badge>
+                            {!u.ativa && <Badge variant="danger">Inativa</Badge>}
+                          </div>
+                        </div>
 
-                  <dl className={styles.metaLista}>
-                    {u.telefone && (
-                      <div>
-                        <dt>Telefone</dt>
-                        <dd>{u.telefone}</dd>
-                      </div>
-                    )}
-                    {u.horario && (
-                      <div>
-                        <dt>Horário</dt>
-                        <dd>{u.horario}</dd>
-                      </div>
-                    )}
-                  </dl>
+                        <p className={styles.unidadeEndereco}>
+                          <IconUnidades size={16} />
+                          {linhaEndereco(u)}
+                        </p>
 
-                  {u.especialidades?.length > 0 && (
-                    <div className={styles.especialidades}>
-                      {u.especialidades.map((e) => (
-                        <Badge key={e.id} variant="info">
-                          {e.nome}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
+                        {(u.telefone || u.horario) && (
+                          <dl className={styles.metaLista}>
+                            {u.telefone && (
+                              <div>
+                                <dt>Telefone</dt>
+                                <dd>{u.telefone}</dd>
+                              </div>
+                            )}
+                            {u.horario && (
+                              <div>
+                                <dt>Horário</dt>
+                                <dd>{u.horario}</dd>
+                              </div>
+                            )}
+                          </dl>
+                        )}
 
-                  {(u.mapa_cobertura ||
-                    u.area_abrangencia ||
-                    u.territorio_detail) && (
-                    <button
-                      type="button"
-                      className={styles.coberturaBtn}
-                      onClick={() => setCoberturaDe(u)}
-                    >
-                      🗺️ Ver área de cobertura
-                    </button>
-                  )}
+                        {u.especialidades?.length > 0 && (
+                          <div className={styles.especialidades}>
+                            {u.especialidades.map((e) => (
+                              <Badge key={e.id} variant="info">
+                                {e.nome}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
 
-                  <div className={styles.unidadeAcoes}>
-                    {u.maps_url ? (
-                      <a
-                        className={styles.mapsLink}
-                        href={u.maps_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Abrir no Maps →
-                      </a>
-                    ) : (
-                      <span className={styles.semMaps}>Sem link do mapa</span>
-                    )}
-                    {podeGerenciar && (
-                      <button
-                        type="button"
-                        className={styles.editarBtn}
-                        onClick={() => abrirEdicao(u)}
-                      >
-                        Editar
-                      </button>
-                    )}
-                  </div>
-                </CardBody>
-              </Card>
-            </li>
+                        {!u.mapa_cobertura &&
+                          (u.area_abrangencia || u.territorio_detail) && (
+                            <button
+                              type="button"
+                              className={styles.coberturaBtn}
+                              onClick={() => setCoberturaDe(u)}
+                            >
+                              🗺️ Ver área de cobertura
+                            </button>
+                          )}
+
+                        {(u.maps_url || podeGerenciar) && (
+                          <div className={styles.unidadeAcoes}>
+                            {u.maps_url ? (
+                              <a
+                                className={styles.mapsLink}
+                                href={u.maps_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Abrir no Maps →
+                              </a>
+                            ) : (
+                              <span />
+                            )}
+                            {podeGerenciar && (
+                              <button
+                                type="button"
+                                className={styles.editarBtn}
+                                onClick={() => abrirEdicao(u)}
+                              >
+                                Editar
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </CardBody>
+                    </Card>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
 
       <Modal

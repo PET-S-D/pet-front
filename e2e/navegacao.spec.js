@@ -163,7 +163,7 @@ test.describe('Navegação (regressão)', () => {
       page.getByRole('heading', { name: 'Unidades de saúde', level: 1 })
     ).toBeVisible()
     await expect(
-      page.getByRole('heading', { name: 'CAPS II', level: 2 })
+      page.getByRole('heading', { name: 'CAPS II', level: 3 })
     ).toBeVisible()
     await expect(
       page.getByRole('link', { name: /Abrir no Maps/ })
