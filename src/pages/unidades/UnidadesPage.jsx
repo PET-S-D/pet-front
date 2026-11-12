@@ -4,6 +4,8 @@ import {
   TIPOS_UNIDADE,
   listUnidades,
   listEspecialidades,
+  listTerritorios,
+  enviarMapaCobertura,
   criarUnidade,
   atualizarUnidade,
   exportarUnidadesPdf,
@@ -41,6 +43,8 @@ const FORM_VAZIO = {
   longitude: '',
   ativa: true,
   especialidades_ids: [],
+  territorio: '',
+  area_abrangencia: '',
 }
 
 /** Monta o endereço legível a partir dos campos disponíveis. */
@@ -109,11 +113,16 @@ export default function UnidadesPage() {
   const [salvando, setSalvando] = useState(false)
   const [formErro, setFormErro] = useState('')
   const [especialidades, setEspecialidades] = useState([])
+  const [territorios, setTerritorios] = useState([])
+  const [coberturaDe, setCoberturaDe] = useState(null) // unidade no modal de cobertura
 
   useEffect(() => {
     listEspecialidades()
       .then(({ data }) => setEspecialidades(data.results ?? (Array.isArray(data) ? data : [])))
       .catch(() => setEspecialidades([]))
+    listTerritorios()
+      .then(({ data }) => setTerritorios(data.results ?? (Array.isArray(data) ? data : [])))
+      .catch(() => setTerritorios([]))
   }, [])
 
   function abrirNova() {
@@ -139,6 +148,8 @@ export default function UnidadesPage() {
       longitude: u.longitude ?? '',
       ativa: u.ativa ?? true,
       especialidades_ids: (u.especialidades ?? []).map((e) => e.id),
+      territorio: u.territorio ?? '',
+      area_abrangencia: u.area_abrangencia ?? '',
     })
     setFormErro('')
     setModalAberto(true)
@@ -159,6 +170,19 @@ export default function UnidadesPage() {
   const setCampo = (campo) => (e) =>
     setForm((f) => ({ ...f, [campo]: e.target.value }))
 
+  async function enviarMapa(e) {
+    const arquivo = e.target.files?.[0]
+    if (!arquivo || !editandoId) return
+    try {
+      await enviarMapaCobertura(editandoId, arquivo)
+      await carregar()
+      setFormErro('')
+      // feedback simples; a imagem passa a aparecer na área de cobertura.
+    } catch {
+      setFormErro('Não foi possível enviar o mapa.')
+    }
+  }
+
   async function salvar(e) {
     e.preventDefault()
     setSalvando(true)
@@ -168,6 +192,7 @@ export default function UnidadesPage() {
       ...form,
       latitude: form.latitude === '' ? null : form.latitude,
       longitude: form.longitude === '' ? null : form.longitude,
+      territorio: form.territorio === '' ? null : form.territorio,
     }
     try {
       if (editandoId) {
@@ -354,6 +379,18 @@ export default function UnidadesPage() {
                     </div>
                   )}
 
+                  {(u.mapa_cobertura ||
+                    u.area_abrangencia ||
+                    u.territorio_detail) && (
+                    <button
+                      type="button"
+                      className={styles.coberturaBtn}
+                      onClick={() => setCoberturaDe(u)}
+                    >
+                      🗺️ Ver área de cobertura
+                    </button>
+                  )}
+
                   <div className={styles.unidadeAcoes}>
                     {u.maps_url ? (
                       <a
@@ -485,6 +522,46 @@ export default function UnidadesPage() {
             </div>
           )}
 
+          <div className={styles.fieldGroup}>
+            <label htmlFor="uni-territorio" className={styles.fieldLabel}>
+              Território
+            </label>
+            <select
+              id="uni-territorio"
+              value={form.territorio}
+              onChange={setCampo('territorio')}
+              className={styles.select}
+            >
+              <option value="">Sem território</option>
+              {territorios.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.nome}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className={styles.fieldGroup}>
+            <label htmlFor="uni-area" className={styles.fieldLabel}>
+              Área de abrangência
+            </label>
+            <textarea
+              id="uni-area"
+              value={form.area_abrangencia}
+              onChange={setCampo('area_abrangencia')}
+              rows={2}
+              className={styles.textareaSimple}
+              placeholder="Bairros e ruas cobertos pela unidade"
+            />
+          </div>
+
+          {editandoId && (
+            <div className={styles.fieldGroup}>
+              <span className={styles.fieldLabel}>Mapa de cobertura (PNG/JPG)</span>
+              <input type="file" accept="image/*" onChange={enviarMapa} />
+            </div>
+          )}
+
           <div className={styles.formAcoes}>
             <Button
               type="button"
@@ -498,6 +575,37 @@ export default function UnidadesPage() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={!!coberturaDe}
+        onClose={() => setCoberturaDe(null)}
+        title={`Área de cobertura — ${coberturaDe?.nome ?? ''}`}
+        size="lg"
+      >
+        {coberturaDe?.mapa_cobertura && (
+          <img
+            src={coberturaDe.mapa_cobertura}
+            alt={`Mapa de cobertura de ${coberturaDe.nome}`}
+            className={styles.coberturaMapa}
+          />
+        )}
+        {coberturaDe?.area_abrangencia && (
+          <div className={styles.coberturaBloco}>
+            <span className={styles.coberturaLabel}>Área de abrangência</span>
+            <p className={styles.coberturaTexto}>{coberturaDe.area_abrangencia}</p>
+          </div>
+        )}
+        {coberturaDe?.territorio_detail?.servicos_referencia && (
+          <div className={styles.coberturaBloco}>
+            <span className={styles.coberturaLabel}>
+              Serviços de referência — {coberturaDe.territorio_detail.nome}
+            </span>
+            <p className={styles.coberturaTexto}>
+              {coberturaDe.territorio_detail.servicos_referencia}
+            </p>
+          </div>
+        )}
       </Modal>
     </div>
   )

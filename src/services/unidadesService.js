@@ -28,6 +28,20 @@ export function listEspecialidades() {
   return api.get('/auth/especialidades/')
 }
 
+/** Territórios de referência. */
+export function listTerritorios() {
+  return api.get('/auth/territorios/')
+}
+
+/** Faz upload do mapa de cobertura (imagem) de uma unidade. */
+export function enviarMapaCobertura(id, arquivo) {
+  const fd = new FormData()
+  fd.append('mapa', arquivo)
+  return api.post(`/auth/unidades/${id}/mapa-cobertura/`, fd, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
+
 export function criarEspecialidade(nome) {
   return api.post('/auth/especialidades/', { nome })
 }

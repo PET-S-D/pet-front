@@ -310,3 +310,62 @@
   color: var(--color-gray-700);
   cursor: pointer;
 }
+
+/* Área de cobertura */
+.coberturaBtn {
+  align-self: flex-start;
+  margin-top: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-navy);
+  cursor: pointer;
+}
+
+.coberturaBtn:hover {
+  background: var(--color-gray-50);
+}
+
+.coberturaMapa {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+}
+
+.coberturaBloco {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.coberturaLabel {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-gray-500);
+}
+
+.coberturaTexto {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-800);
+  white-space: pre-wrap;
+  line-height: var(--line-height-loose);
+}
+
+.textareaSimple {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-700);
+  background: var(--color-surface);
+  resize: vertical;
+}
