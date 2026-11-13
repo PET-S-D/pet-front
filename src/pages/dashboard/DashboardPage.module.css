@@ -219,7 +219,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
+    flex-wrap: wrap;
+    gap: 2px var(--space-3);
     padding: var(--space-2) 0;
     border-bottom: 1px solid var(--color-gray-100);
     text-align: right;
@@ -241,17 +242,64 @@
     flex-shrink: 0;
   }
 
+  /* Prontuário vira o título do cartão (sem rótulo, à esquerda) */
+  .table td.cellStrong {
+    justify-content: flex-start;
+    text-align: left;
+    font-size: var(--font-size-md);
+    padding-top: var(--space-1);
+  }
+
+  .table td.cellStrong::before {
+    content: '';
+  }
+
   .cellAction {
     justify-content: flex-end;
+    padding-bottom: var(--space-1);
   }
 
   .cellAction::before {
     content: '';
   }
 
-  /* Itens de reunião e pendentes quebram linha quando apertado */
-  .reuniaoItem,
+  /* Reunião: empilha limpo (data/hora + badge · prontuário · acao à direita) */
+  .reuniaoItem {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    position: relative;
+    padding-right: 84px; /* espaço p/ o botão Abrir */
+  }
+
+  .reuniaoHora {
+    min-width: 0;
+    align-self: flex-start;
+    text-align: left;
+    font-size: var(--font-size-md);
+  }
+
+  .reuniaoInfo {
+    flex: initial;
+    align-self: flex-start;
+    text-align: left;
+  }
+
+  /* Botão "Abrir" ancorado no canto direito do cartão */
+  .reuniaoItem > button {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+  }
+
+  /* Pendente: empilha info e tags (ALTA/VENCIDO/Abrir) */
   .pendenteItem {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+
+  .pendenteTags {
     flex-wrap: wrap;
   }
 }
