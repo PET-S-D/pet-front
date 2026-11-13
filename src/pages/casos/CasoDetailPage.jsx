@@ -8,6 +8,7 @@ import {
   enviarFeedback,
   getCaso,
   getFeedback,
+  getResumo,
   listAnexos,
   enviarAnexo,
   removerAnexo,
@@ -206,6 +207,8 @@ export default function CasoDetailPage() {
   const [enviandoAnexo, setEnviandoAnexo] = useState(false)
   const [removendoAnexo, setRemovendoAnexo] = useState(null)
 
+  const [resumo, setResumo] = useState(null)
+
   const acoes = useMemo(() => acoesDisponiveis(user, caso), [user, caso])
   const eventos = useMemo(
     () => montarEventos(caso, comentarios),
@@ -271,6 +274,22 @@ export default function CasoDetailPage() {
     if (!caso) return
     recarregarAnexos()
   }, [caso, recarregarAnexos])
+
+  // Resumo automático: recarrega quando o caso ou os anexos mudam.
+  useEffect(() => {
+    if (!caso) return
+    let ativo = true
+    getResumo(id)
+      .then(({ data }) => {
+        if (ativo) setResumo(data)
+      })
+      .catch(() => {
+        if (ativo) setResumo(null)
+      })
+    return () => {
+      ativo = false
+    }
+  }, [id, caso, anexos.length])
 
   async function handleEnviarAnexo(e) {
     const arquivo = e.target.files?.[0]
@@ -572,6 +591,25 @@ export default function CasoDetailPage() {
 
           {aba === 'geral' && (
             <div className={styles.tabPane}>
+      {resumo?.texto && (
+        <Card>
+          <CardHeader title="Resumo automático" />
+          <CardBody>
+            <p className={styles.resumoAutoTexto}>{resumo.texto}</p>
+            {resumo.destaques?.length > 0 && (
+              <div className={styles.resumoAutoChips}>
+                {resumo.destaques.map((d) => (
+                  <span key={d.label} className={styles.resumoAutoChip}>
+                    <span className={styles.resumoAutoChipLabel}>{d.label}</span>
+                    <span className={styles.resumoAutoChipValor}>{d.valor}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </CardBody>
+        </Card>
+      )}
+
       {/* Cabeçalho-resumo do caso + fluxo origem -> destino (opção 3). */}
       <Card>
         <CardBody>

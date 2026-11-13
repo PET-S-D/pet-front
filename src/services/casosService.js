@@ -59,6 +59,11 @@ export function transicionarCaso(id, estado, motivo = '', parecer = '') {
   return api.post(`/casos/${id}/transicao/`, { estado, motivo, parecer })
 }
 
+/** Resumo automático (determinístico) do caso. */
+export function getResumo(id) {
+  return api.get(`/casos/${id}/resumo/`)
+}
+
 /** Lista os anexos de um caso. */
 export function listAnexos(id) {
   return api.get(`/casos/${id}/anexos/`)
