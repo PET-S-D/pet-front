@@ -2,6 +2,9 @@ import axios from 'axios'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',
+  // Timeout generoso: cobre o cold start do backend no tier gratuito (Render
+  // dorme após inatividade) sem deixar a UI carregando pra sempre se travar.
+  timeout: 60000,
 })
 
 api.interceptors.request.use((config) => {
