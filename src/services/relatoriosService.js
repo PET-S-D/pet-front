@@ -37,6 +37,11 @@ export function getGeografico(filtros = {}) {
   return api.get('/relatorios/geografico/', { params: montarParams(filtros) })
 }
 
+/** Carga por unidade (heatmap): casos ativos por unidade e estado. */
+export function getCargaUnidades(filtros = {}) {
+  return api.get('/relatorios/carga-unidades/', { params: montarParams(filtros) })
+}
+
 /**
  * Baixa o relatório de casos como arquivo (csv ou xlsx). Faz o GET com
  * `responseType: 'blob'` e dispara o download no navegador criando uma
