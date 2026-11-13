@@ -69,6 +69,9 @@ async function mock(page) {
   await page.route('**/api/relatorios/geografico/**', (route) =>
     json(route, { por_municipio: [], por_unidade: [] })
   )
+  await page.route('**/api/relatorios/carga-unidades/**', (route) =>
+    json(route, { estados: [], unidades: [], max_total: 0 })
+  )
 }
 
 /** Faz login como admin e aguarda o dashboard. */

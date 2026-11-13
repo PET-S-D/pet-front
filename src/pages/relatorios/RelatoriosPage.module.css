@@ -227,3 +227,52 @@
     width: 100%;
   }
 }
+
+/* Heatmap de carga por unidade */
+.heatmapWrap {
+  overflow-x: auto;
+}
+
+.heatmap {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.heatmap th,
+.heatmap td {
+  border: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+}
+
+.heatmapColEstado,
+.heatmapColTotal {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-gray-500);
+  white-space: nowrap;
+}
+
+.heatmapUnidade {
+  text-align: left;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-navy);
+  white-space: nowrap;
+  position: sticky;
+  left: 0;
+  background: var(--color-white);
+}
+
+.heatmapCell {
+  font-weight: var(--font-weight-semibold);
+  min-width: 48px;
+}
+
+.heatmapTotal {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-navy);
+  background: var(--color-gray-50);
+}

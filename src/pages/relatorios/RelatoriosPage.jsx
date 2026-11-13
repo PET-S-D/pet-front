@@ -20,6 +20,7 @@ import {
   getTemporal,
   getProdutividade,
   getGeografico,
+  getCargaUnidades,
   exportarCasos,
 } from '../../services/relatoriosService'
 import { listUnidades } from '../../services/unidadesService'
@@ -72,6 +73,7 @@ export default function RelatoriosPage() {
   const [temporal, setTemporal] = useState(null)
   const [produtividade, setProdutividade] = useState(null)
   const [geografico, setGeografico] = useState(null)
+  const [carga, setCarga] = useState(null)
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -90,16 +92,18 @@ export default function RelatoriosPage() {
     setLoading(true)
     setError('')
     try {
-      const [r1, r2, r3, r4] = await Promise.all([
+      const [r1, r2, r3, r4, r5] = await Promise.all([
         getResumo(applied),
         getTemporal(applied),
         getProdutividade(applied),
         getGeografico(applied),
+        getCargaUnidades(applied),
       ])
       setResumo(r1.data)
       setTemporal(r2.data)
       setProdutividade(r3.data)
       setGeografico(r4.data)
+      setCarga(r5.data)
     } catch {
       setError('Erro ao carregar os relatórios.')
     } finally {
@@ -446,6 +450,63 @@ export default function RelatoriosPage() {
                           <td className={styles.cellStrong}>{m.municipio}</td>
                           <td>{m.total}</td>
                           <td className={styles.cellMuted}>{m.encerrados}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardBody>
+          </Card>
+
+          {/* Heatmap — carga por unidade (casos ativos) */}
+          <Card>
+            <CardHeader title="Carga por unidade (casos ativos)" />
+            <CardBody>
+              {!carga?.unidades?.length ? (
+                <div className={styles.emptyRow}>
+                  Sem casos ativos no período selecionado.
+                </div>
+              ) : (
+                <div className={styles.heatmapWrap}>
+                  <table className={styles.heatmap}>
+                    <thead>
+                      <tr>
+                        <th className={styles.heatmapUnidade}>Unidade</th>
+                        {carga.estados.map((e) => (
+                          <th key={e.value} className={styles.heatmapColEstado}>
+                            {e.label}
+                          </th>
+                        ))}
+                        <th className={styles.heatmapColTotal}>Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {carga.unidades.map((u) => (
+                        <tr key={u.id}>
+                          <th scope="row" className={styles.heatmapUnidade}>
+                            {u.nome}
+                          </th>
+                          {carga.estados.map((e) => {
+                            const n = u.por_estado[e.value] || 0
+                            const alpha =
+                              n === 0 || !carga.max_total
+                                ? 0
+                                : 0.12 + 0.68 * (n / carga.max_total)
+                            return (
+                              <td
+                                key={e.value}
+                                className={styles.heatmapCell}
+                                style={{
+                                  backgroundColor: `rgba(13, 44, 107, ${alpha})`,
+                                  color: alpha > 0.5 ? '#fff' : 'inherit',
+                                }}
+                              >
+                                {n || ''}
+                              </td>
+                            )
+                          })}
+                          <td className={styles.heatmapTotal}>{u.total}</td>
                         </tr>
                       ))}
                     </tbody>

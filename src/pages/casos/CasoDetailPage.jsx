@@ -8,6 +8,10 @@ import {
   enviarFeedback,
   getCaso,
   getFeedback,
+  getResumo,
+  listAnexos,
+  enviarAnexo,
+  removerAnexo,
   listComentarios,
   transicionarCaso,
 } from '../../services/casosService'
@@ -88,6 +92,14 @@ function ehParticipante(user, caso) {
 function formatarDataHora(iso) {
   if (!iso) return '—'
   return new Date(iso).toLocaleString('pt-BR')
+}
+
+/** Tamanho de arquivo legível (B / KB / MB). */
+function formatarTamanho(bytes) {
+  if (!bytes) return '—'
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
 /**
@@ -190,6 +202,13 @@ export default function CasoDetailPage() {
   const [agendarAberto, setAgendarAberto] = useState(false)
   const [cancelando, setCancelando] = useState(null)
 
+  const [anexos, setAnexos] = useState([])
+  const [carregandoAnexos, setCarregandoAnexos] = useState(false)
+  const [enviandoAnexo, setEnviandoAnexo] = useState(false)
+  const [removendoAnexo, setRemovendoAnexo] = useState(null)
+
+  const [resumo, setResumo] = useState(null)
+
   const acoes = useMemo(() => acoesDisponiveis(user, caso), [user, caso])
   const eventos = useMemo(
     () => montarEventos(caso, comentarios),
@@ -234,10 +253,77 @@ export default function CasoDetailPage() {
     setCaso(data)
   }, [id])
 
+  const recarregarAnexos = useCallback(async () => {
+    setCarregandoAnexos(true)
+    try {
+      const { data } = await listAnexos(id)
+      setAnexos(Array.isArray(data) ? data : (data.results ?? []))
+    } catch {
+      setAnexos([])
+    } finally {
+      setCarregandoAnexos(false)
+    }
+  }, [id])
+
   useEffect(() => {
     if (!participante) return
     recarregarReunioes()
   }, [participante, recarregarReunioes])
+
+  useEffect(() => {
+    if (!caso) return
+    recarregarAnexos()
+  }, [caso, recarregarAnexos])
+
+  // Resumo automático: recarrega quando o caso ou os anexos mudam.
+  useEffect(() => {
+    if (!caso) return
+    let ativo = true
+    getResumo(id)
+      .then(({ data }) => {
+        if (ativo) setResumo(data)
+      })
+      .catch(() => {
+        if (ativo) setResumo(null)
+      })
+    return () => {
+      ativo = false
+    }
+  }, [id, caso, anexos.length])
+
+  async function handleEnviarAnexo(e) {
+    const arquivo = e.target.files?.[0]
+    e.target.value = '' // permite reenviar o mesmo arquivo
+    if (!arquivo) return
+    if (arquivo.size > 20 * 1024 * 1024) {
+      toast.error('Arquivo muito grande (máximo de 20 MB).')
+      return
+    }
+    setEnviandoAnexo(true)
+    try {
+      await enviarAnexo(id, arquivo)
+      await recarregarAnexos()
+      toast.success('Anexo enviado.')
+    } catch {
+      toast.error('Não foi possível enviar o anexo.')
+    } finally {
+      setEnviandoAnexo(false)
+    }
+  }
+
+  async function handleRemoverAnexo(anexoId) {
+    if (!window.confirm('Remover este anexo?')) return
+    setRemovendoAnexo(anexoId)
+    try {
+      await removerAnexo(id, anexoId)
+      await recarregarAnexos()
+      toast.success('Anexo removido.')
+    } catch {
+      toast.error('Não foi possível remover o anexo.')
+    } finally {
+      setRemovendoAnexo(null)
+    }
+  }
 
   async function handleReuniaoAgendada() {
     setAgendarAberto(false)
@@ -468,6 +554,15 @@ export default function CasoDetailPage() {
             >
               Linha do tempo
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={aba === 'anexos'}
+              className={`${styles.tab} ${aba === 'anexos' ? styles.tabAtiva : ''}`}
+              onClick={() => setAba('anexos')}
+            >
+              Anexos{anexos.length > 0 ? ` (${anexos.length})` : ''}
+            </button>
             {participante && (
               <button
                 type="button"
@@ -496,6 +591,25 @@ export default function CasoDetailPage() {
 
           {aba === 'geral' && (
             <div className={styles.tabPane}>
+      {resumo?.texto && (
+        <Card>
+          <CardHeader title="Resumo automático" />
+          <CardBody>
+            <p className={styles.resumoAutoTexto}>{resumo.texto}</p>
+            {resumo.destaques?.length > 0 && (
+              <div className={styles.resumoAutoChips}>
+                {resumo.destaques.map((d) => (
+                  <span key={d.label} className={styles.resumoAutoChip}>
+                    <span className={styles.resumoAutoChipLabel}>{d.label}</span>
+                    <span className={styles.resumoAutoChipValor}>{d.valor}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </CardBody>
+        </Card>
+      )}
+
       {/* Cabeçalho-resumo do caso + fluxo origem -> destino (opção 3). */}
       <Card>
         <CardBody>
@@ -783,6 +897,82 @@ export default function CasoDetailPage() {
           )}
         </CardBody>
       </Card>
+            </div>
+          )}
+
+          {aba === 'anexos' && (
+            <div className={styles.tabPane}>
+              <Card>
+                <CardHeader
+                  title="Anexos"
+                  action={
+                    participante ? (
+                      <label className={styles.anexoUpload}>
+                        <input
+                          type="file"
+                          onChange={handleEnviarAnexo}
+                          disabled={enviandoAnexo}
+                          hidden
+                        />
+                        {enviandoAnexo ? 'Enviando…' : '+ Anexar arquivo'}
+                      </label>
+                    ) : null
+                  }
+                />
+                <CardBody>
+                  {carregandoAnexos ? (
+                    <div className={styles.stateMsg}>Carregando anexos…</div>
+                  ) : anexos.length === 0 ? (
+                    <EmptyState
+                      compact
+                      icon="📎"
+                      title="Nenhum anexo"
+                      description={
+                        participante
+                          ? 'Anexe exames, laudos ou imagens relevantes para a discussão do caso (até 20 MB).'
+                          : 'Os arquivos anexados ao caso aparecem aqui.'
+                      }
+                    />
+                  ) : (
+                    <ul className={styles.anexoLista}>
+                      {anexos.map((a) => {
+                        const podeRemover =
+                          a.enviado_por === user?.id ||
+                          user?.perfil === 'GESTOR' ||
+                          user?.perfil === 'ADMIN'
+                        return (
+                          <li key={a.id} className={styles.anexoItem}>
+                            <a
+                              className={styles.anexoLink}
+                              href={a.arquivo}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <span className={styles.anexoNome}>📎 {a.nome}</span>
+                              <span className={styles.anexoMeta}>
+                                {formatarTamanho(a.tamanho)}
+                                {a.enviado_por_nome ? ` · ${a.enviado_por_nome}` : ''}
+                                {' · '}
+                                {formatarDataHora(a.created_at)}
+                              </span>
+                            </a>
+                            {podeRemover && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                loading={removendoAnexo === a.id}
+                                onClick={() => handleRemoverAnexo(a.id)}
+                              >
+                                Remover
+                              </Button>
+                            )}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
+                </CardBody>
+              </Card>
             </div>
           )}
 

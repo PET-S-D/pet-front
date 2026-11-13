@@ -59,6 +59,30 @@ export function transicionarCaso(id, estado, motivo = '', parecer = '') {
   return api.post(`/casos/${id}/transicao/`, { estado, motivo, parecer })
 }
 
+/** Resumo automático (determinístico) do caso. */
+export function getResumo(id) {
+  return api.get(`/casos/${id}/resumo/`)
+}
+
+/** Lista os anexos de um caso. */
+export function listAnexos(id) {
+  return api.get(`/casos/${id}/anexos/`)
+}
+
+/** Envia um arquivo como anexo do caso (multipart). */
+export function enviarAnexo(id, arquivo) {
+  const fd = new FormData()
+  fd.append('arquivo', arquivo)
+  return api.post(`/casos/${id}/anexos/`, fd, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
+
+/** Remove um anexo do caso. */
+export function removerAnexo(id, anexoId) {
+  return api.delete(`/casos/${id}/anexos/${anexoId}/`)
+}
+
 /** Retorna o feedback (avaliação) do caso, ou `{}` se ainda não houver. */
 export function getFeedback(id) {
   return api.get(`/casos/${id}/feedback/`)
