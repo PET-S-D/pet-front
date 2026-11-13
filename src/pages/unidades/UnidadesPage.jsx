@@ -246,6 +246,17 @@ export default function UnidadesPage() {
     }
   }, [unidades])
 
+  // Contadores (resumo) da lista mostrada: por tipo + nº de territórios.
+  const contagem = useMemo(() => {
+    const porTipo = {}
+    const terrs = new Set()
+    for (const u of unidades) {
+      porTipo[u.tipo] = (porTipo[u.tipo] || 0) + 1
+      if (u.territorio_detail) terrs.add(u.territorio_detail.id)
+    }
+    return { porTipo, territorios: terrs.size }
+  }, [unidades])
+
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
@@ -269,7 +280,7 @@ export default function UnidadesPage() {
             <div className={styles.filtroBusca}>
               <Input
                 label="Buscar"
-                placeholder="Nome, município ou endereço"
+                placeholder="Nome, município, endereço ou território"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
               />
@@ -314,6 +325,34 @@ export default function UnidadesPage() {
           </div>
         </CardBody>
       </Card>
+
+      {!loading && total > 0 && (
+        <div className={styles.resumoBar}>
+          {Object.keys(TIPOS_UNIDADE)
+            .filter((valor) => contagem.porTipo[valor])
+            .map((valor) => {
+              const ativo = tipo === valor
+              return (
+                <button
+                  key={valor}
+                  type="button"
+                  className={`${styles.resumoChip} ${ativo ? styles.resumoChipAtivo : ''}`}
+                  aria-pressed={ativo}
+                  onClick={() => setTipo(ativo ? '' : valor)}
+                >
+                  <span className={styles.resumoNum}>{contagem.porTipo[valor]}</span>
+                  {TIPOS_UNIDADE[valor]}
+                </button>
+              )
+            })}
+          {contagem.territorios > 0 && (
+            <span className={styles.resumoInfo}>
+              {contagem.territorios} território
+              {contagem.territorios === 1 ? '' : 's'}
+            </span>
+          )}
+        </div>
+      )}
 
       {mostrarMapa && (
         <Card>
