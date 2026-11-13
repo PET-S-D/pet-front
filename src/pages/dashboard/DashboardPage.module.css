@@ -175,6 +175,7 @@
 
   .pageHeader {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .filters {
@@ -183,6 +184,75 @@
 
   .filters > * {
     width: 100%;
+  }
+
+  /* Tabela de casos vira lista de cartões (sem scroll horizontal) */
+  .tableWrapper {
+    overflow-x: visible;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-3);
+    background: var(--color-white);
+  }
+
+  .table tbody tr:hover {
+    background: var(--color-white);
+  }
+
+  .table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-gray-100);
+    text-align: right;
+  }
+
+  .table tr td:last-child {
+    border-bottom: none;
+  }
+
+  /* Rótulo da coluna à esquerda de cada valor */
+  .table td::before {
+    content: attr(data-label);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-gray-500);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .cellAction {
+    justify-content: flex-end;
+  }
+
+  .cellAction::before {
+    content: '';
+  }
+
+  /* Itens de reunião e pendentes quebram linha quando apertado */
+  .reuniaoItem,
+  .pendenteItem {
+    flex-wrap: wrap;
   }
 }
 

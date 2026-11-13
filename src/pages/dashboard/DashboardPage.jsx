@@ -340,17 +340,21 @@ export default function DashboardPage() {
                 <tbody>
                   {casosVisiveis.map((c) => (
                     <tr key={c.id}>
-                      <td className={styles.cellStrong}>{c.prontuario}</td>
-                      <td className={styles.cellMuted}>
+                      <td className={styles.cellStrong} data-label="Prontuário">
+                        {c.prontuario}
+                      </td>
+                      <td className={styles.cellMuted} data-label="Origem → Destino">
                         {c.unidade_origem_detail?.nome ?? '—'}
                         {' → '}
                         {c.unidade_destino_detail?.nome ?? '—'}
                       </td>
-                      <td className={styles.cellMuted}>{c.criador_nome || '—'}</td>
-                      <td>
+                      <td className={styles.cellMuted} data-label="Criador">
+                        {c.criador_nome || '—'}
+                      </td>
+                      <td data-label="Estado">
                         <Badge caseState={c.estado} withDot />
                       </td>
-                      <td>
+                      <td data-label="Prioridade">
                         <div className={styles.prioCell}>
                           <Badge
                             variant={
@@ -366,7 +370,9 @@ export default function DashboardPage() {
                           )}
                         </div>
                       </td>
-                      <td className={styles.cellMuted}>{formatarData(c.created_at)}</td>
+                      <td className={styles.cellMuted} data-label="Aberto em">
+                        {formatarData(c.created_at)}
+                      </td>
                       <td className={styles.cellAction}>
                         <Button
                           variant="ghost"
