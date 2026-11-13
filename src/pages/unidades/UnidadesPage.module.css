@@ -287,3 +287,209 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Especialidades no card e no formulário */
+.especialidades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.espChecks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.espCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-700);
+  cursor: pointer;
+}
+
+/* Área de cobertura */
+.coberturaBtn {
+  align-self: flex-start;
+  margin-top: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-navy);
+  cursor: pointer;
+}
+
+.coberturaBtn:hover {
+  background: var(--color-gray-50);
+}
+
+.coberturaMapa {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+}
+
+.coberturaBloco {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.coberturaLabel {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-gray-500);
+}
+
+.coberturaTexto {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-800);
+  white-space: pre-wrap;
+  line-height: var(--line-height-loose);
+}
+
+.textareaSimple {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-700);
+  background: var(--color-surface);
+  resize: vertical;
+}
+
+/* Agrupamento por território */
+.grupos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.grupoHeader {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.grupoTitulo {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-navy);
+  margin: 0;
+}
+
+.grupoCount {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-gray-500);
+}
+
+/* Miniatura do mapa de cobertura no card */
+.coberturaThumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-gray-100);
+  cursor: pointer;
+  position: relative;
+}
+
+.coberturaThumbImg {
+  display: block;
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  transition: transform var(--transition-base);
+}
+
+.coberturaThumb:hover .coberturaThumbImg {
+  transform: scale(1.03);
+}
+
+.coberturaThumbLabel {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.78);
+  color: var(--color-white);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.coberturaThumb:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Resumo / contadores por tipo */
+.resumoBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.resumoChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full, 999px);
+  background: var(--color-white);
+  color: var(--color-gray-700);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.resumoChip:hover {
+  border-color: var(--color-cyan);
+}
+
+.resumoChipAtivo {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: var(--color-white);
+}
+
+.resumoNum {
+  font-weight: var(--font-weight-bold);
+}
+
+.resumoChipAtivo .resumoNum {
+  color: var(--color-white);
+}
+
+.resumoInfo {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-500);
+  margin-left: var(--space-1);
+}

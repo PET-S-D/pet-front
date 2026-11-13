@@ -88,6 +88,12 @@ async function mockAdmin(page) {
     return json(route, {})
   })
 
+  await page.route('**/api/auth/especialidades/**', (route) =>
+    json(route, paginado([]))
+  )
+  await page.route('**/api/auth/territorios/**', (route) =>
+    json(route, paginado([]))
+  )
   await page.route('**/api/auth/unidades/**', (route) =>
     json(route, paginado([UNIDADE]))
   )
@@ -157,7 +163,7 @@ test.describe('Navegação (regressão)', () => {
       page.getByRole('heading', { name: 'Unidades de saúde', level: 1 })
     ).toBeVisible()
     await expect(
-      page.getByRole('heading', { name: 'CAPS II', level: 2 })
+      page.getByRole('heading', { name: 'CAPS II', level: 3 })
     ).toBeVisible()
     await expect(
       page.getByRole('link', { name: /Abrir no Maps/ })

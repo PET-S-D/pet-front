@@ -229,3 +229,62 @@
   font-size: var(--font-size-xs);
   color: var(--color-gray-600);
 }
+
+/* Sugestões de horário (fase 2) */
+.sugestoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sugestoesLabel {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-gray-500);
+}
+
+.sugestoesLista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.slotChip {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-cyan);
+  border-radius: var(--radius-pill);
+  background: var(--color-info-bg);
+  color: var(--color-navy);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  text-transform: capitalize;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.slotChip:hover {
+  background: var(--color-cyan-light);
+}
+
+.slotChipAtivo {
+  background: var(--color-navy);
+  color: var(--color-white);
+  border-color: var(--color-navy);
+}
+
+/* Aviso de negociação (horário fora da disponibilidade de alguém) */
+.avisoNeg {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-warning);
+  border-left: 4px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  font-size: var(--font-size-sm);
+  color: var(--color-warning);
+  line-height: var(--line-height-normal);
+}

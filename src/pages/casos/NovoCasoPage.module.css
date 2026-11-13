@@ -271,3 +271,12 @@
     min-height: 180px;
   }
 }
+
+.fieldGroup + .fieldGroup {
+  margin-top: var(--space-4);
+}
+
+.helper {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+}

@@ -39,8 +39,16 @@ async function mock(page) {
   )
   await page.route('**/api/auth/me/', (route) => json(route, ADMIN_ME))
   await page.route('**/api/casos/**', (route) => json(route, paginado([])))
+  await page.route('**/api/reunioes/**', (route) => json(route, paginado([])))
   await page.route('**/api/notificacoes/**', (route) => json(route, paginado([])))
   await page.route('**/api/auth/unidades/**', (route) => json(route, paginado([])))
+  await page.route('**/api/auth/especialidades/**', (route) =>
+    json(route, paginado([]))
+  )
+  await page.route('**/api/auth/territorios/**', (route) =>
+    json(route, paginado([]))
+  )
+  await page.route('**/api/casos/painel/**', (route) => json(route, []))
   await page.route('**/api/relatorios/resumo/**', (route) =>
     json(route, {
       total: 0,

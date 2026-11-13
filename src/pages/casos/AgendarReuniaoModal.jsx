@@ -2,11 +2,35 @@ import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Modal, Button } from '../../components/ui'
 import { useToast } from '../../contexts/ToastContext'
-import { criarReuniao } from '../../services/reunioesService'
+import {
+  criarReuniao,
+  getSugestoesHorario,
+  checarHorario,
+} from '../../services/reunioesService'
 import { listUnidades, TIPOS_UNIDADE } from '../../services/unidadesService'
 import styles from './AgendarReuniaoModal.module.css'
 
 const DURACOES = [30, 45, 60, 90]
+
+/** ISO -> valor de <input type="datetime-local"> no fuso local. */
+function paraInputLocal(iso) {
+  const d = new Date(iso)
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(
+    d.getHours()
+  )}:${p(d.getMinutes())}`
+}
+
+/** ISO -> rótulo curto "seg, 10/11 09:00". */
+function rotuloSlot(iso) {
+  return new Date(iso).toLocaleString('pt-BR', {
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
 
 const EMPTY_FORM = {
   modalidade: 'ONLINE',
@@ -55,6 +79,8 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
   const [fieldError, setFieldError] = useState('')
   const [campoErro, setCampoErro] = useState('') // 'link' | 'logradouro' | ''
   const [loading, setLoading] = useState(false)
+  const [sugestoes, setSugestoes] = useState([])
+  const [avisoNeg, setAvisoNeg] = useState([]) // nomes fora da disponibilidade
   const toast = useToast()
 
   useEffect(() => {
@@ -63,10 +89,35 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
     setBuscaUnidade('')
     setFieldError('')
     setCampoErro('')
+    setAvisoNeg([])
     listUnidades({ ativa: 'true' })
       .then(({ data }) => setUnidades(data.results ?? data ?? []))
       .catch(() => setUnidades([]))
   }, [open])
+
+  // Sugestões de horário ideal (fase 2): recalcula ao abrir e ao mudar duração.
+  useEffect(() => {
+    if (!open) return
+    getSugestoesHorario(casoId, form.duracao_minutos)
+      .then(({ data }) => setSugestoes(data.sugestoes ?? []))
+      .catch(() => setSugestoes([]))
+  }, [open, casoId, form.duracao_minutos])
+
+  // Aviso de negociação: checa o horário escolhido com debounce.
+  useEffect(() => {
+    if (!open || !form.data_hora) {
+      setAvisoNeg([])
+      return undefined
+    }
+    const quando = new Date(form.data_hora)
+    if (Number.isNaN(quando.getTime())) return undefined
+    const t = setTimeout(() => {
+      checarHorario(casoId, quando.toISOString(), form.duracao_minutos)
+        .then(({ data }) => setAvisoNeg(data.fora_disponibilidade ?? []))
+        .catch(() => setAvisoNeg([]))
+    }, 400)
+    return () => clearTimeout(t)
+  }, [open, casoId, form.data_hora, form.duracao_minutos])
 
   /** Escolhe/desmarca uma unidade como ponto de encontro. */
   function selecionarUnidade(u) {
@@ -235,6 +286,43 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
             </select>
           </div>
         </div>
+
+        {sugestoes.length > 0 && (
+          <div className={styles.sugestoes}>
+            <span className={styles.sugestoesLabel}>
+              Horários sugeridos (equipe toda livre)
+            </span>
+            <div className={styles.sugestoesLista}>
+              {sugestoes.map((iso) => (
+                <button
+                  key={iso}
+                  type="button"
+                  className={`${styles.slotChip} ${
+                    form.data_hora === paraInputLocal(iso)
+                      ? styles.slotChipAtivo
+                      : ''
+                  }`}
+                  onClick={() => {
+                    setForm((prev) => ({ ...prev, data_hora: paraInputLocal(iso) }))
+                    setFieldError('')
+                  }}
+                >
+                  {rotuloSlot(iso)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {avisoNeg.length > 0 && (
+          <div className={styles.avisoNeg} role="status">
+            <span aria-hidden="true">🤝</span>
+            <span>
+              Fora da disponibilidade de <strong>{avisoNeg.join(', ')}</strong> —
+              combine o horário com a equipe antes de confirmar.
+            </span>
+          </div>
+        )}
 
         {form.modalidade === 'ONLINE' ? (
           <div className={styles.fieldGroup}>

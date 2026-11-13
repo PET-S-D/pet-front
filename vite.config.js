@@ -12,6 +12,13 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
+  server: {
+    watch: {
+      // Relatorios/artefatos de teste nao sao fonte — observa-los dispara
+      // reloads de HMR em cascata (e chegou a travar o browser). Ignorados.
+      ignored: ['**/playwright-report/**', '**/test-results/**'],
+    },
+  },
   plugins: [
     react(),
     // PWA (S10-02): app instalavel + service worker que faz precache dos

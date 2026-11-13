@@ -3,6 +3,9 @@ import { useAuth } from '../../contexts/AuthContext'
 import {
   TIPOS_UNIDADE,
   listUnidades,
+  listEspecialidades,
+  listTerritorios,
+  enviarMapaCobertura,
   criarUnidade,
   atualizarUnidade,
   exportarUnidadesPdf,
@@ -39,6 +42,9 @@ const FORM_VAZIO = {
   latitude: '',
   longitude: '',
   ativa: true,
+  especialidades_ids: [],
+  territorio: '',
+  area_abrangencia: '',
 }
 
 /** Monta o endereço legível a partir dos campos disponíveis. */
@@ -106,6 +112,18 @@ export default function UnidadesPage() {
   const [form, setForm] = useState(FORM_VAZIO)
   const [salvando, setSalvando] = useState(false)
   const [formErro, setFormErro] = useState('')
+  const [especialidades, setEspecialidades] = useState([])
+  const [territorios, setTerritorios] = useState([])
+  const [coberturaDe, setCoberturaDe] = useState(null) // unidade no modal de cobertura
+
+  useEffect(() => {
+    listEspecialidades()
+      .then(({ data }) => setEspecialidades(data.results ?? (Array.isArray(data) ? data : [])))
+      .catch(() => setEspecialidades([]))
+    listTerritorios()
+      .then(({ data }) => setTerritorios(data.results ?? (Array.isArray(data) ? data : [])))
+      .catch(() => setTerritorios([]))
+  }, [])
 
   function abrirNova() {
     setEditandoId(null)
@@ -129,13 +147,41 @@ export default function UnidadesPage() {
       latitude: u.latitude ?? '',
       longitude: u.longitude ?? '',
       ativa: u.ativa ?? true,
+      especialidades_ids: (u.especialidades ?? []).map((e) => e.id),
+      territorio: u.territorio ?? '',
+      area_abrangencia: u.area_abrangencia ?? '',
     })
     setFormErro('')
     setModalAberto(true)
   }
 
+  function alternarEspecialidade(id) {
+    setForm((f) => {
+      const tem = f.especialidades_ids.includes(id)
+      return {
+        ...f,
+        especialidades_ids: tem
+          ? f.especialidades_ids.filter((x) => x !== id)
+          : [...f.especialidades_ids, id],
+      }
+    })
+  }
+
   const setCampo = (campo) => (e) =>
     setForm((f) => ({ ...f, [campo]: e.target.value }))
+
+  async function enviarMapa(e) {
+    const arquivo = e.target.files?.[0]
+    if (!arquivo || !editandoId) return
+    try {
+      await enviarMapaCobertura(editandoId, arquivo)
+      await carregar()
+      setFormErro('')
+      // feedback simples; a imagem passa a aparecer na área de cobertura.
+    } catch {
+      setFormErro('Não foi possível enviar o mapa.')
+    }
+  }
 
   async function salvar(e) {
     e.preventDefault()
@@ -146,6 +192,7 @@ export default function UnidadesPage() {
       ...form,
       latitude: form.latitude === '' ? null : form.latitude,
       longitude: form.longitude === '' ? null : form.longitude,
+      territorio: form.territorio === '' ? null : form.territorio,
     }
     try {
       if (editandoId) {
@@ -177,6 +224,39 @@ export default function UnidadesPage() {
     [unidades]
   )
 
+  // Agrupa por território para render em seções. Unidades sem território caem
+  // no grupo "Outras unidades", sempre por último. Se nenhuma tem território,
+  // `temTerritorio` é false e a lista é renderizada sem cabeçalhos.
+  const { grupos, temTerritorio } = useMemo(() => {
+    const mapa = new Map()
+    const SEM = '​Outras unidades' // ordena por último (prefixo invisível)
+    for (const u of unidades) {
+      const nome = u.territorio_detail?.nome || SEM
+      if (!mapa.has(nome)) mapa.set(nome, [])
+      mapa.get(nome).push(u)
+    }
+    const nomes = [...mapa.keys()].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+    return {
+      grupos: nomes.map((nome) => ({
+        nome: nome === SEM ? 'Outras unidades' : nome,
+        chave: nome,
+        unidades: mapa.get(nome),
+      })),
+      temTerritorio: unidades.some((u) => u.territorio_detail),
+    }
+  }, [unidades])
+
+  // Contadores (resumo) da lista mostrada: por tipo + nº de territórios.
+  const contagem = useMemo(() => {
+    const porTipo = {}
+    const terrs = new Set()
+    for (const u of unidades) {
+      porTipo[u.tipo] = (porTipo[u.tipo] || 0) + 1
+      if (u.territorio_detail) terrs.add(u.territorio_detail.id)
+    }
+    return { porTipo, territorios: terrs.size }
+  }, [unidades])
+
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
@@ -200,7 +280,7 @@ export default function UnidadesPage() {
             <div className={styles.filtroBusca}>
               <Input
                 label="Buscar"
-                placeholder="Nome, município ou endereço"
+                placeholder="Nome, município, endereço ou território"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
               />
@@ -246,6 +326,34 @@ export default function UnidadesPage() {
         </CardBody>
       </Card>
 
+      {!loading && total > 0 && (
+        <div className={styles.resumoBar}>
+          {Object.keys(TIPOS_UNIDADE)
+            .filter((valor) => contagem.porTipo[valor])
+            .map((valor) => {
+              const ativo = tipo === valor
+              return (
+                <button
+                  key={valor}
+                  type="button"
+                  className={`${styles.resumoChip} ${ativo ? styles.resumoChipAtivo : ''}`}
+                  aria-pressed={ativo}
+                  onClick={() => setTipo(ativo ? '' : valor)}
+                >
+                  <span className={styles.resumoNum}>{contagem.porTipo[valor]}</span>
+                  {TIPOS_UNIDADE[valor]}
+                </button>
+              )
+            })}
+          {contagem.territorios > 0 && (
+            <span className={styles.resumoInfo}>
+              {contagem.territorios} território
+              {contagem.territorios === 1 ? '' : 's'}
+            </span>
+          )}
+        </div>
+      )}
+
       {mostrarMapa && (
         <Card>
           <CardBody>
@@ -287,69 +395,127 @@ export default function UnidadesPage() {
           )}
         </EmptyState>
       ) : (
-        <ul className={styles.grid}>
-          {unidades.map((u) => (
-            <li key={u.id}>
-              <Card className={styles.unidadeCard}>
-                <CardBody>
-                  <div className={styles.unidadeTopo}>
-                    <h2 className={styles.unidadeNome}>{u.nome}</h2>
-                    <div className={styles.badges}>
-                      <Badge variant={TIPO_VARIANT[u.tipo] || 'neutral'}>
-                        {TIPOS_UNIDADE[u.tipo] || u.tipo}
-                      </Badge>
-                      {!u.ativa && <Badge variant="danger">Inativa</Badge>}
-                    </div>
-                  </div>
+        <div className={styles.grupos}>
+          {grupos.map((g) => (
+            <section key={g.chave} className={styles.grupo}>
+              {temTerritorio && (
+                <div className={styles.grupoHeader}>
+                  <h2 className={styles.grupoTitulo}>{g.nome}</h2>
+                  <span className={styles.grupoCount}>
+                    {g.unidades.length} unidade{g.unidades.length === 1 ? '' : 's'}
+                  </span>
+                </div>
+              )}
 
-                  <p className={styles.unidadeEndereco}>
-                    <IconUnidades size={16} />
-                    {linhaEndereco(u)}
-                  </p>
+              <ul className={styles.grid}>
+                {g.unidades.map((u) => (
+                  <li key={u.id}>
+                    <Card className={styles.unidadeCard}>
+                      {u.mapa_cobertura && (
+                        <button
+                          type="button"
+                          className={styles.coberturaThumb}
+                          onClick={() => setCoberturaDe(u)}
+                          aria-label={`Ver área de cobertura de ${u.nome}`}
+                        >
+                          <img
+                            src={u.mapa_cobertura}
+                            alt=""
+                            loading="lazy"
+                            className={styles.coberturaThumbImg}
+                          />
+                          <span className={styles.coberturaThumbLabel}>
+                            🗺️ Ver área de cobertura
+                          </span>
+                        </button>
+                      )}
+                      <CardBody>
+                        <div className={styles.unidadeTopo}>
+                          <h3 className={styles.unidadeNome}>{u.nome}</h3>
+                          <div className={styles.badges}>
+                            <Badge variant={TIPO_VARIANT[u.tipo] || 'neutral'}>
+                              {TIPOS_UNIDADE[u.tipo] || u.tipo}
+                            </Badge>
+                            {!u.ativa && <Badge variant="danger">Inativa</Badge>}
+                          </div>
+                        </div>
 
-                  <dl className={styles.metaLista}>
-                    {u.telefone && (
-                      <div>
-                        <dt>Telefone</dt>
-                        <dd>{u.telefone}</dd>
-                      </div>
-                    )}
-                    {u.horario && (
-                      <div>
-                        <dt>Horário</dt>
-                        <dd>{u.horario}</dd>
-                      </div>
-                    )}
-                  </dl>
+                        <p className={styles.unidadeEndereco}>
+                          <IconUnidades size={16} />
+                          {linhaEndereco(u)}
+                        </p>
 
-                  <div className={styles.unidadeAcoes}>
-                    {u.maps_url ? (
-                      <a
-                        className={styles.mapsLink}
-                        href={u.maps_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Abrir no Maps →
-                      </a>
-                    ) : (
-                      <span className={styles.semMaps}>Sem link do mapa</span>
-                    )}
-                    {podeGerenciar && (
-                      <button
-                        type="button"
-                        className={styles.editarBtn}
-                        onClick={() => abrirEdicao(u)}
-                      >
-                        Editar
-                      </button>
-                    )}
-                  </div>
-                </CardBody>
-              </Card>
-            </li>
+                        {(u.telefone || u.horario) && (
+                          <dl className={styles.metaLista}>
+                            {u.telefone && (
+                              <div>
+                                <dt>Telefone</dt>
+                                <dd>{u.telefone}</dd>
+                              </div>
+                            )}
+                            {u.horario && (
+                              <div>
+                                <dt>Horário</dt>
+                                <dd>{u.horario}</dd>
+                              </div>
+                            )}
+                          </dl>
+                        )}
+
+                        {u.especialidades?.length > 0 && (
+                          <div className={styles.especialidades}>
+                            {u.especialidades.map((e) => (
+                              <Badge key={e.id} variant="info">
+                                {e.nome}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+
+                        {!u.mapa_cobertura &&
+                          (u.area_abrangencia || u.territorio_detail) && (
+                            <button
+                              type="button"
+                              className={styles.coberturaBtn}
+                              onClick={() => setCoberturaDe(u)}
+                            >
+                              🗺️ Ver área de cobertura
+                            </button>
+                          )}
+
+                        {(u.maps_url || podeGerenciar) && (
+                          <div className={styles.unidadeAcoes}>
+                            {u.maps_url ? (
+                              <a
+                                className={styles.mapsLink}
+                                href={u.maps_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Abrir no Maps →
+                              </a>
+                            ) : (
+                              <span />
+                            )}
+                            {podeGerenciar && (
+                              <button
+                                type="button"
+                                className={styles.editarBtn}
+                                onClick={() => abrirEdicao(u)}
+                              >
+                                Editar
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </CardBody>
+                    </Card>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
 
       <Modal
@@ -435,6 +601,64 @@ export default function UnidadesPage() {
             />
           </div>
 
+          {especialidades.length > 0 && (
+            <div className={styles.fieldGroup}>
+              <span className={styles.fieldLabel}>Especialidades atendidas</span>
+              <div className={styles.espChecks}>
+                {especialidades.map((e) => (
+                  <label key={e.id} className={styles.espCheck}>
+                    <input
+                      type="checkbox"
+                      checked={form.especialidades_ids.includes(e.id)}
+                      onChange={() => alternarEspecialidade(e.id)}
+                    />
+                    {e.nome}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className={styles.fieldGroup}>
+            <label htmlFor="uni-territorio" className={styles.fieldLabel}>
+              Território
+            </label>
+            <select
+              id="uni-territorio"
+              value={form.territorio}
+              onChange={setCampo('territorio')}
+              className={styles.select}
+            >
+              <option value="">Sem território</option>
+              {territorios.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.nome}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className={styles.fieldGroup}>
+            <label htmlFor="uni-area" className={styles.fieldLabel}>
+              Área de abrangência
+            </label>
+            <textarea
+              id="uni-area"
+              value={form.area_abrangencia}
+              onChange={setCampo('area_abrangencia')}
+              rows={2}
+              className={styles.textareaSimple}
+              placeholder="Bairros e ruas cobertos pela unidade"
+            />
+          </div>
+
+          {editandoId && (
+            <div className={styles.fieldGroup}>
+              <span className={styles.fieldLabel}>Mapa de cobertura (PNG/JPG)</span>
+              <input type="file" accept="image/*" onChange={enviarMapa} />
+            </div>
+          )}
+
           <div className={styles.formAcoes}>
             <Button
               type="button"
@@ -448,6 +672,37 @@ export default function UnidadesPage() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={!!coberturaDe}
+        onClose={() => setCoberturaDe(null)}
+        title={`Área de cobertura — ${coberturaDe?.nome ?? ''}`}
+        size="lg"
+      >
+        {coberturaDe?.mapa_cobertura && (
+          <img
+            src={coberturaDe.mapa_cobertura}
+            alt={`Mapa de cobertura de ${coberturaDe.nome}`}
+            className={styles.coberturaMapa}
+          />
+        )}
+        {coberturaDe?.area_abrangencia && (
+          <div className={styles.coberturaBloco}>
+            <span className={styles.coberturaLabel}>Área de abrangência</span>
+            <p className={styles.coberturaTexto}>{coberturaDe.area_abrangencia}</p>
+          </div>
+        )}
+        {coberturaDe?.territorio_detail?.servicos_referencia && (
+          <div className={styles.coberturaBloco}>
+            <span className={styles.coberturaLabel}>
+              Serviços de referência — {coberturaDe.territorio_detail.nome}
+            </span>
+            <p className={styles.coberturaTexto}>
+              {coberturaDe.territorio_detail.servicos_referencia}
+            </p>
+          </div>
+        )}
       </Modal>
     </div>
   )

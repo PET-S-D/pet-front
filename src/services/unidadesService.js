@@ -15,10 +15,35 @@ export function listUnidades(params = {}) {
 }
 
 /** Unidades especializadas (não-APS) — destinos válidos de um caso. */
-export async function listUnidadesEspecializadas() {
-  const { data } = await listUnidades({ ativa: 'true' })
+export async function listUnidadesEspecializadas(especialidade) {
+  const params = { ativa: 'true' }
+  if (especialidade) params.especialidade = especialidade
+  const { data } = await listUnidades(params)
   const results = data.results ?? data ?? []
   return results.filter((u) => u.tipo !== 'APS')
+}
+
+/** Lista as especialidades (áreas de atuação) cadastradas. */
+export function listEspecialidades() {
+  return api.get('/auth/especialidades/')
+}
+
+/** Territórios de referência. */
+export function listTerritorios() {
+  return api.get('/auth/territorios/')
+}
+
+/** Faz upload do mapa de cobertura (imagem) de uma unidade. */
+export function enviarMapaCobertura(id, arquivo) {
+  const fd = new FormData()
+  fd.append('mapa', arquivo)
+  return api.post(`/auth/unidades/${id}/mapa-cobertura/`, fd, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
+
+export function criarEspecialidade(nome) {
+  return api.post('/auth/especialidades/', { nome })
 }
 
 /**
@@ -26,11 +51,12 @@ export async function listUnidadesEspecializadas() {
  * de referência; aceita também `tipo` e `limite`. Só retorna unidades com
  * coordenadas cadastradas.
  */
-export function listUnidadesProximas({ origem, tipo, limite } = {}) {
+export function listUnidadesProximas({ origem, tipo, limite, especialidade } = {}) {
   const params = {}
   if (origem) params.origem = origem
   if (tipo) params.tipo = tipo
   if (limite) params.limite = limite
+  if (especialidade) params.especialidade = especialidade
   return api.get('/auth/unidades/proximas/', { params })
 }
 

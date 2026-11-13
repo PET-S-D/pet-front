@@ -20,6 +20,25 @@ export function listCasos({ estado = '', unidade = '', page = 1 } = {}) {
   return api.get('/casos/', { params })
 }
 
+/** Pendentes hoje: casos que aguardam ação do usuário, por prioridade. */
+export function getPainel() {
+  return api.get('/casos/painel/')
+}
+
+/** Rótulo e variante de badge para a prioridade do caso. */
+export const PRIORIDADE = {
+  alta: { rotulo: 'Alta', variant: 'danger' },
+  media: { rotulo: 'Média', variant: 'warning' },
+  baixa: { rotulo: 'Baixa', variant: 'neutral' },
+}
+
+/** Rótulo/variante do status de SLA. */
+export const SLA = {
+  vencido: { rotulo: 'Vencido', variant: 'danger' },
+  atencao: { rotulo: 'Atenção', variant: 'warning' },
+  ok: null,
+}
+
 export function getCaso(id) {
   return api.get(`/casos/${id}/`)
 }

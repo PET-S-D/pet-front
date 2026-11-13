@@ -97,3 +97,21 @@ export function IconRelatorios(props) {
     </Base>
   )
 }
+
+export function IconHorarios(props) {
+  return (
+    <Base {...props}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4l2.5 2.5" />
+    </Base>
+  )
+}
+
+export function IconAgenda(props) {
+  return (
+    <Base {...props}>
+      <rect x="4" y="5" width="16" height="16" rx="2" />
+      <path d="M4 9h16M8 3v4M16 3v4" />
+    </Base>
+  )
+}

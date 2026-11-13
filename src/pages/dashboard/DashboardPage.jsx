@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
-import { listCasos, ESTADOS } from '../../services/casosService'
+import {
+  listCasos,
+  getPainel,
+  ESTADOS,
+  PRIORIDADE,
+  SLA,
+} from '../../services/casosService'
+import { listReunioes } from '../../services/reunioesService'
 import {
   Badge,
   Button,
@@ -18,6 +25,36 @@ function formatarData(iso) {
   return new Date(iso).toLocaleDateString('pt-BR')
 }
 
+function isoLocal(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`
+}
+
+/** Intervalo {de, ate} em YYYY-MM-DD para "hoje" ou "semana" (próximos 7 dias). */
+function intervalo(periodo) {
+  const hoje = new Date()
+  const de = isoLocal(hoje)
+  if (periodo === 'hoje') return { de, ate: de }
+  const fim = new Date(hoje)
+  fim.setDate(fim.getDate() + 6)
+  return { de, ate: isoLocal(fim) }
+}
+
+const MODALIDADE = {
+  ONLINE: { rotulo: 'Online', variant: 'info' },
+  PRESENCIAL: { rotulo: 'Presencial', variant: 'success' },
+}
+
+function formatarReuniao(iso, comData) {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+  if (!comData) return hora
+  const dia = d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })
+  return `${dia} · ${hora}`
+}
+
 export default function DashboardPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -31,8 +68,40 @@ export default function DashboardPage() {
   const [pagination, setPagination] = useState({ page: 1, count: 0, totalPages: 1 })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [pendentes, setPendentes] = useState([])
+
+  // Agenda de reuniões de matriciamento na tela principal.
+  const [periodo, setPeriodo] = useState('hoje')
+  const [reunioes, setReunioes] = useState([])
+  const [reunioesLoading, setReunioesLoading] = useState(true)
 
   const isAPS = user?.perfil === 'APS'
+
+  // Pendentes hoje (bloco de priorização): casos que aguardam minha ação.
+  useEffect(() => {
+    getPainel()
+      .then(({ data }) => setPendentes(Array.isArray(data) ? data : []))
+      .catch(() => setPendentes([]))
+  }, [])
+
+  useEffect(() => {
+    let ativo = true
+    setReunioesLoading(true)
+    const { de, ate } = intervalo(periodo)
+    listReunioes({ de, ate })
+      .then(({ data }) => {
+        if (ativo) setReunioes(Array.isArray(data.results) ? data.results : [])
+      })
+      .catch(() => {
+        if (ativo) setReunioes([])
+      })
+      .finally(() => {
+        if (ativo) setReunioesLoading(false)
+      })
+    return () => {
+      ativo = false
+    }
+  }, [periodo])
 
   const fetchCasos = useCallback(
     async (page = 1) => {
@@ -93,6 +162,110 @@ export default function DashboardPage() {
         )}
       </div>
 
+      <Card>
+        <CardHeader
+          title="Reuniões de matriciamento"
+          action={
+            <div className={styles.periodoToggle} role="group" aria-label="Período da agenda">
+              <button
+                type="button"
+                className={`${styles.periodoBtn} ${periodo === 'hoje' ? styles.periodoBtnAtivo : ''}`}
+                aria-pressed={periodo === 'hoje'}
+                onClick={() => setPeriodo('hoje')}
+              >
+                Hoje
+              </button>
+              <button
+                type="button"
+                className={`${styles.periodoBtn} ${periodo === 'semana' ? styles.periodoBtnAtivo : ''}`}
+                aria-pressed={periodo === 'semana'}
+                onClick={() => setPeriodo('semana')}
+              >
+                Esta semana
+              </button>
+            </div>
+          }
+        />
+        <CardBody>
+          {reunioesLoading ? (
+            <div className={styles.loadingRow}>Carregando reuniões...</div>
+          ) : reunioes.length === 0 ? (
+            <EmptyState
+              compact
+              icon="📅"
+              title={
+                periodo === 'hoje'
+                  ? 'Nenhuma reunião hoje'
+                  : 'Nenhuma reunião nesta semana'
+              }
+              description="As reuniões agendadas a partir dos seus casos aparecem aqui."
+            />
+          ) : (
+            <ul className={styles.reunioes}>
+              {reunioes.map((r) => {
+                const mod = MODALIDADE[r.modalidade] || MODALIDADE.ONLINE
+                return (
+                  <li key={r.id} className={styles.reuniaoItem}>
+                    <span className={styles.reuniaoHora}>
+                      {formatarReuniao(r.data_hora, periodo === 'semana')}
+                    </span>
+                    <div className={styles.reuniaoInfo}>
+                      <span className={styles.reuniaoPront}>
+                        Prontuário {r.caso_prontuario}
+                      </span>
+                      <span className={styles.reuniaoMeta}>
+                        {r.duracao_minutos} min · {mod.rotulo}
+                      </span>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => navigate(`/casos/${r.caso}`)}
+                    >
+                      Abrir
+                    </Button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </CardBody>
+      </Card>
+
+      {pendentes.length > 0 && (
+        <Card>
+          <CardHeader title={`Pendentes hoje (${pendentes.length})`} />
+          <CardBody>
+            <ul className={styles.pendentes}>
+              {pendentes.map((c) => {
+                const prio = PRIORIDADE[c.prioridade] || PRIORIDADE.baixa
+                const sla = SLA[c.sla]
+                return (
+                  <li key={c.id} className={styles.pendenteItem}>
+                    <div className={styles.pendenteInfo}>
+                      <span className={styles.pendentePront}>{c.prontuario}</span>
+                      <span className={styles.pendenteMeta}>
+                        {c.estado_display} · parado há {c.dias_parado}d
+                      </span>
+                    </div>
+                    <div className={styles.pendenteTags}>
+                      <Badge variant={prio.variant}>{prio.rotulo}</Badge>
+                      {sla && <Badge variant={sla.variant}>{sla.rotulo}</Badge>}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => navigate(`/casos/${c.id}`)}
+                      >
+                        Abrir
+                      </Button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </CardBody>
+        </Card>
+      )}
 
       <Card>
         <CardBody>
@@ -159,6 +332,7 @@ export default function DashboardPage() {
                     <th>Origem → Destino</th>
                     <th>Criador</th>
                     <th>Estado</th>
+                    <th>Prioridade</th>
                     <th>Aberto em</th>
                     <th aria-label="Ações" />
                   </tr>
@@ -175,6 +349,22 @@ export default function DashboardPage() {
                       <td className={styles.cellMuted}>{c.criador_nome || '—'}</td>
                       <td>
                         <Badge caseState={c.estado} withDot />
+                      </td>
+                      <td>
+                        <div className={styles.prioCell}>
+                          <Badge
+                            variant={
+                              (PRIORIDADE[c.prioridade] || PRIORIDADE.baixa).variant
+                            }
+                          >
+                            {(PRIORIDADE[c.prioridade] || PRIORIDADE.baixa).rotulo}
+                          </Badge>
+                          {SLA[c.sla] && (
+                            <Badge variant={SLA[c.sla].variant}>
+                              {SLA[c.sla].rotulo}
+                            </Badge>
+                          )}
+                        </div>
                       </td>
                       <td className={styles.cellMuted}>{formatarData(c.created_at)}</td>
                       <td className={styles.cellAction}>
