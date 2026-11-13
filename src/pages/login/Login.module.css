@@ -144,19 +144,55 @@
 @media (max-width: 768px) {
   .loginWrapper {
     flex-direction: column;
+    min-height: 100dvh;
   }
 
   .loginBrand {
-    padding: var(--space-10) var(--space-6);
+    padding: var(--space-8) var(--space-6);
     flex: none;
+  }
+
+  .brandLogo {
+    width: 104px;
+    margin-bottom: var(--space-3);
   }
 
   .brandName {
     font-size: var(--font-size-2xl);
+    margin-bottom: var(--space-2);
+  }
+
+  .brandTagline {
+    font-size: var(--font-size-sm);
   }
 
   .loginPanel {
     flex: none;
     padding: var(--space-6) var(--space-4) var(--space-10);
+  }
+}
+
+/* Celular: hero bem compacto para o formulário aparecer sem rolar. */
+@media (max-width: 480px) {
+  .loginBrand {
+    padding: var(--space-6) var(--space-5) var(--space-5);
+  }
+
+  .brandLogo {
+    width: 72px;
+    margin-bottom: var(--space-2);
+  }
+
+  .brandName {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--space-1);
+  }
+
+  .loginPanel {
+    padding: var(--space-5) var(--space-4) var(--space-8);
+  }
+
+  .loginCard {
+    padding: var(--space-6) var(--space-5);
   }
 }
