@@ -76,3 +76,11 @@ O pipeline roda automaticamente em push e PR para `main` e `develop`:
 |-----|-----------|
 | Lint | `eslint` |
 | Build | `vite build` |
+
+## Licença
+
+Distribuído sob a licença **MIT** — veja [LICENSE](LICENSE).
+
+Para reportar vulnerabilidades, veja [SECURITY.md](SECURITY.md). Esta é uma
+plataforma de saúde: nunca inclua dados reais de pacientes ou segredos no
+repositório.
