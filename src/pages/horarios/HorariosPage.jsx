@@ -9,6 +9,7 @@ import {
   EmptyState,
 } from '../../components/ui'
 import DisponibilidadeEditor from '../../components/DisponibilidadeEditor'
+import { formatarCpf } from '../../utils/cpf'
 import styles from './HorariosPage.module.css'
 
 /** Data de hoje no formato YYYY-MM-DD (filtro padrão "a partir de hoje"). */
@@ -53,7 +54,7 @@ export default function HorariosPage() {
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>Horários</h1>
+        <h1 className={styles.pageTitle}>Agenda</h1>
         <p className={styles.pageSubtitle}>
           Sua disponibilidade semanal e a agenda de reuniões de matriciamento.
         </p>
@@ -122,7 +123,7 @@ export default function HorariosPage() {
                         {formatarDataHora(r.data_hora)}
                       </span>
                       <span className={styles.reuniaoMeta}>
-                        Prontuário {r.caso_prontuario} · {r.duracao_minutos} min
+                        CPF {formatarCpf(r.caso_prontuario)} · {r.duracao_minutos} min
                       </span>
                     </div>
                     <div className={styles.reuniaoAcoes}>

@@ -23,7 +23,7 @@ const ADMIN_ME = {
 
 const CASO = {
   id: 42,
-  prontuario: 'PRT-0042',
+  prontuario: '11144477735',
   estado: 'ABERTO',
   descricao: 'Paciente encaminhado para discussão com o especialista.',
   criador: 99,
@@ -119,14 +119,14 @@ test.describe('Navegação (regressão)', () => {
 
     // Dashboard carregou com o caso mockado na tabela.
     await expect(page.getByRole('heading', { name: 'Meus casos' })).toBeVisible()
-    await expect(page.getByText('PRT-0042')).toBeVisible()
+    await expect(page.getByText('111.444.777-35')).toBeVisible()
 
     // Abrir o caso pela ação "Ver" da linha.
     await page.getByRole('button', { name: 'Ver' }).click()
 
     await expect(page).toHaveURL(/\/casos\/42$/)
     await expect(page.getByRole('heading', { name: 'Caso #42' })).toBeVisible()
-    await expect(page.getByText('Prontuário PRT-0042')).toBeVisible()
+    await expect(page.getByText('CPF 111.444.777-35')).toBeVisible()
   })
 
   test('navega para a página de Notificações pela barra lateral', async ({
