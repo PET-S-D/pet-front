@@ -32,6 +32,7 @@ import CasoChat from './CasoChat'
 import AgendarReuniaoModal from './AgendarReuniaoModal'
 import { IconCasos } from '../../components/icons'
 import { formatarCpf } from '../../utils/cpf'
+import ParticipantesCard from './ParticipantesCard'
 import styles from './CasoDetailPage.module.css'
 
 // Ações contextuais por papel e estado atual — espelha a máquina de estados
@@ -216,6 +217,8 @@ export default function CasoDetailPage() {
     [caso, comentarios]
   )
   const participante = ehParticipante(user, caso)
+  const podeGerirParticipantes =
+    participante || ['GESTOR', 'ADMIN'].includes(user?.perfil)
   const encerrado = caso?.estado === 'ENCERRADO'
   const ehCriadorAPS = !!user && !!caso && user.id === caso.criador
   const podeAvaliar = encerrado && ehCriadorAPS
@@ -610,6 +613,11 @@ export default function CasoDetailPage() {
           </CardBody>
         </Card>
       )}
+
+      <ParticipantesCard
+        casoId={caso.id}
+        podeGerir={podeGerirParticipantes}
+      />
 
       {/* Cabeçalho-resumo do caso + fluxo origem -> destino (opção 3). */}
       <Card>

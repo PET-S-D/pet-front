@@ -5,7 +5,7 @@ import { useToast } from '../../contexts/ToastContext'
 import { createCaso } from '../../services/casosService'
 import {
   listEspecialidades,
-  listUnidadesEspecializadas,
+  listUnidadesSugeridas,
   listUnidadesProximas,
 } from '../../services/unidadesService'
 import { Button, Card, CardBody, CardHeader, Input, Modal } from '../../components/ui'
@@ -43,7 +43,7 @@ export default function NovoCasoPage() {
   // Recarrega destinos e proximidade filtrando pela especialidade escolhida.
   useEffect(() => {
     const esp = form.especialidade || undefined
-    listUnidadesEspecializadas(esp)
+    listUnidadesSugeridas(esp)
       .then(setUnidades)
       .catch(() => setError('Não foi possível carregar as unidades de destino.'))
     if (user?.unidade) {
@@ -213,6 +213,9 @@ export default function NovoCasoPage() {
                     <option key={u.id} value={u.id}>
                       {u.nome}
                       {u.municipio ? ` — ${u.municipio}` : ''}
+                      {u.blocos_comuns > 0
+                        ? ` · ${u.blocos_comuns} bloco(s) em comum`
+                        : ''}
                     </option>
                   ))}
                 </select>
@@ -220,6 +223,40 @@ export default function NovoCasoPage() {
                   <span className={styles.fieldError} role="alert">
                     {fieldErrors.unidade_destino}
                   </span>
+                )}
+
+                {unidades.some((u) => u.blocos_comuns > 0) && (
+                  <div className={styles.sugestoes}>
+                    <span className={styles.sugestoesLabel}>
+                      Melhor horário em comum com você:
+                    </span>
+                    <div className={styles.sugestoesLista}>
+                      {unidades
+                        .filter((u) => u.blocos_comuns > 0)
+                        .slice(0, 3)
+                        .map((u) => (
+                          <button
+                            key={u.id}
+                            type="button"
+                            className={`${styles.sugestaoChip} ${
+                              String(u.id) === form.unidade_destino
+                                ? styles.sugestaoChipAtivo
+                                : ''
+                            }`}
+                            onClick={() =>
+                              handleChange({
+                                target: {
+                                  name: 'unidade_destino',
+                                  value: String(u.id),
+                                },
+                              })
+                            }
+                          >
+                            {u.nome} · {u.blocos_comuns} bloco(s)
+                          </button>
+                        ))}
+                    </div>
+                  </div>
                 )}
 
                 {proximas.length > 0 && (

@@ -28,6 +28,17 @@ export function listEspecialidades() {
   return api.get('/auth/especialidades/')
 }
 
+/**
+ * Unidades de destino sugeridas, rankeadas por horário em comum com o usuário
+ * logado. Cada item traz `blocos_comuns` e `minutos_comuns`.
+ */
+export async function listUnidadesSugeridas(especialidade) {
+  const params = {}
+  if (especialidade) params.especialidade = especialidade
+  const { data } = await api.get('/auth/unidades/sugeridas/', { params })
+  return Array.isArray(data) ? data : []
+}
+
 /** Territórios de referência. */
 export function listTerritorios() {
   return api.get('/auth/territorios/')
