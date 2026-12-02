@@ -1,5 +1,6 @@
 import api from './api'
 import { getEstadoLabel } from './casosService'
+import { formatarCpf } from '../utils/cpf'
 
 export function listNotificacoes({ lida, page = 1 } = {}) {
   const params = { page }
@@ -17,7 +18,9 @@ export function marcarTodasLidas() {
 
 /** Monta o texto legível de uma notificação a partir do tipo + payload. */
 export function textoNotificacao({ tipo, payload = {} }) {
-  const pront = payload.prontuario ? `caso ${payload.prontuario}` : 'um caso'
+  const pront = payload.prontuario
+    ? `caso ${formatarCpf(payload.prontuario)}`
+    : 'um caso'
   switch (tipo) {
     case 'CASO_CRIADO':
       return `Novo ${pront} encaminhado para a sua unidade.`

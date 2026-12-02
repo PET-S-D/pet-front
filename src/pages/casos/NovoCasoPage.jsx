@@ -9,6 +9,7 @@ import {
   listUnidadesProximas,
 } from '../../services/unidadesService'
 import { Button, Card, CardBody, CardHeader, Input, Modal } from '../../components/ui'
+import { formatarCpf, cpfValido, digitosCpf } from '../../utils/cpf'
 import styles from './NovoCasoPage.module.css'
 
 const EMPTY_FORM = {
@@ -65,7 +66,7 @@ export default function NovoCasoPage() {
 
   function validar() {
     const errs = {}
-    if (!form.prontuario.trim()) errs.prontuario = 'Informe o prontuário.'
+    if (!cpfValido(form.prontuario)) errs.prontuario = 'Informe um CPF válido.'
     if (!form.descricao.trim()) errs.descricao = 'Descreva o caso.'
     if (!form.unidade_destino) errs.unidade_destino = 'Selecione a unidade de destino.'
     setFieldErrors(errs)
@@ -86,7 +87,7 @@ export default function NovoCasoPage() {
     setLoading(true)
     try {
       const { data } = await createCaso({
-        prontuario: form.prontuario.trim(),
+        prontuario: digitosCpf(form.prontuario),
         descricao: form.descricao.trim(),
         unidade_destino: form.unidade_destino,
         especialidade: form.especialidade || null,
@@ -129,11 +130,19 @@ export default function NovoCasoPage() {
             <CardHeader title="Dados do caso" />
             <CardBody className={styles.colBody}>
               <Input
-                label="Prontuário"
+                label="CPF do paciente"
                 name="prontuario"
                 value={form.prontuario}
-                onChange={handleChange}
-                placeholder="Identificador do prontuário"
+                onChange={(e) =>
+                  handleChange({
+                    target: {
+                      name: 'prontuario',
+                      value: formatarCpf(e.target.value),
+                    },
+                  })
+                }
+                placeholder="000.000.000-00"
+                inputMode="numeric"
                 error={fieldErrors.prontuario}
                 required
               />
@@ -294,7 +303,7 @@ export default function NovoCasoPage() {
         <p className={styles.confirmIntro}>Revise os dados antes de enviar o caso:</p>
         <dl className={styles.resumoLinhas}>
           <div className={styles.resumoLinha}>
-            <dt>Prontuário</dt>
+            <dt>CPF</dt>
             <dd>{form.prontuario.trim() || '—'}</dd>
           </div>
           <div className={styles.resumoLinha}>

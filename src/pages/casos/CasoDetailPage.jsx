@@ -31,6 +31,7 @@ import {
 import CasoChat from './CasoChat'
 import AgendarReuniaoModal from './AgendarReuniaoModal'
 import { IconCasos } from '../../components/icons'
+import { formatarCpf } from '../../utils/cpf'
 import styles from './CasoDetailPage.module.css'
 
 // Ações contextuais por papel e estado atual — espelha a máquina de estados
@@ -507,7 +508,7 @@ export default function CasoDetailPage() {
       <div className={styles.pageHeader}>
         <div>
           <h1 className={styles.pageTitle}>Caso #{caso.id}</h1>
-          <p className={styles.pageSubtitle}>Prontuário {caso.prontuario}</p>
+          <p className={styles.pageSubtitle}>CPF {formatarCpf(caso.prontuario)}</p>
         </div>
         <div className={styles.headerActions}>
           <Badge caseState={caso.estado} withDot />
@@ -619,7 +620,7 @@ export default function CasoDetailPage() {
             </span>
             <div className={styles.resumoTexto}>
               <span className={styles.resumoTitulo}>
-                Caso {caso.prontuario}
+                Caso {formatarCpf(caso.prontuario)}
               </span>
               <span className={styles.resumoSub}>
                 Aberto por {caso.criador_nome || '—'} ·{' '}
@@ -667,7 +668,7 @@ export default function CasoDetailPage() {
         <CardBody>
           <dl className={styles.linhas}>
             {[
-              { label: 'Prontuário', valor: caso.prontuario },
+              { label: 'CPF', valor: formatarCpf(caso.prontuario) },
               { label: 'Criado por', valor: caso.criador_nome || '—' },
               { label: 'Aberto em', valor: formatarDataHora(caso.created_at) },
               caso.unidade_origem_detail?.municipio && {

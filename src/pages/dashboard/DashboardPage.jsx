@@ -9,6 +9,7 @@ import {
   SLA,
 } from '../../services/casosService'
 import { listReunioes } from '../../services/reunioesService'
+import { formatarCpf } from '../../utils/cpf'
 import {
   Badge,
   Button,
@@ -211,7 +212,7 @@ export default function DashboardPage() {
                     </span>
                     <div className={styles.reuniaoInfo}>
                       <span className={styles.reuniaoPront}>
-                        Prontuário {r.caso_prontuario}
+                        CPF {formatarCpf(r.caso_prontuario)}
                       </span>
                       <span className={styles.reuniaoMeta}>
                         {r.duracao_minutos} min · {mod.rotulo}
@@ -243,7 +244,9 @@ export default function DashboardPage() {
                 return (
                   <li key={c.id} className={styles.pendenteItem}>
                     <div className={styles.pendenteInfo}>
-                      <span className={styles.pendentePront}>{c.prontuario}</span>
+                      <span className={styles.pendentePront}>
+                        {formatarCpf(c.prontuario)}
+                      </span>
                       <span className={styles.pendenteMeta}>
                         {c.estado_display} · parado há {c.dias_parado}d
                       </span>
@@ -328,7 +331,7 @@ export default function DashboardPage() {
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th>Prontuário</th>
+                    <th>CPF</th>
                     <th>Origem → Destino</th>
                     <th>Criador</th>
                     <th>Estado</th>
@@ -340,8 +343,8 @@ export default function DashboardPage() {
                 <tbody>
                   {casosVisiveis.map((c) => (
                     <tr key={c.id}>
-                      <td className={styles.cellStrong} data-label="Prontuário">
-                        {c.prontuario}
+                      <td className={styles.cellStrong} data-label="CPF">
+                        {formatarCpf(c.prontuario)}
                       </td>
                       <td className={styles.cellMuted} data-label="Origem → Destino">
                         {c.unidade_origem_detail?.nome ?? '—'}

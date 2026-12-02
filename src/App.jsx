@@ -74,7 +74,7 @@ export default function App() {
             }
           />
           <Route
-            path="/horarios"
+            path="/agenda"
             element={
               <PrivateRoute>
                 <HorariosPage />
