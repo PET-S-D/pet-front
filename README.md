@@ -1,86 +1,107 @@
-# pet-front
+<div align="center">
+
+# Matrici@mente — Frontend (`pet-front`)
+
+**Apoio especializado a um clique de distância.**
+Interface web (SPA + PWA) da plataforma de **matriciamento em saúde mental**.
 
 [![Frontend CI](https://github.com/PET-S-D/pet-front/actions/workflows/ci.yml/badge.svg)](https://github.com/PET-S-D/pet-front/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Demo](https://img.shields.io/badge/demo-online-00b0f0)](https://pet-front-weld.vercel.app)
+[![Backend](https://img.shields.io/badge/backend-pet--back-092E20)](https://github.com/PET-S-D/pet-back)
 
-Frontend do projeto PET, desenvolvido com React + Vite.
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![React Router](https://img.shields.io/badge/React%20Router-7-CA4245?logo=reactrouter&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-ready-5A0FC8?logo=pwa&logoColor=white)
+![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
-## Stack
+**[▶ Ver demo online](https://pet-front-weld.vercel.app)**
 
-- React 19
-- Vite 8
-- React Router DOM 7
-- ESLint + Prettier
-- Storybook 10 (catálogo do Design System)
+</div>
 
-## Configuração local
+---
+
+## ✨ O que é
+
+Matrici@mente apoia o **matriciamento**: a Atenção Primária (APS) discute casos
+com serviços especializados (CAPS, ambulatório, hospital). Este frontend entrega
+a experiência de uso — casos, chat, agenda, unidades e relatórios — pensada
+**mobile-first**, já que é usada no celular pelas equipes.
+
+## 🧩 Destaques
+
+- **Dashboard** com reuniões do dia/semana e pendências priorizadas
+- **Detalhe do caso**: discussão, linha do tempo, chat em tempo real, anexos,
+  resumo automático e reuniões
+- **Horários**: disponibilidade semanal + agenda de reuniões
+- **Unidades**: diretório agrupado por território, com mapa de cobertura por USF
+- **Relatórios** (gestão): gráficos + heatmap de carga por unidade
+- **Responsivo/mobile-first** e **PWA** (instalável)
+
+## 🛠️ Stack
+
+React 19 · Vite 8 · React Router 7 · CSS Modules + design tokens · Recharts ·
+Leaflet · PWA (vite-plugin-pwa) · Storybook 10 · ESLint + Prettier · Playwright
+(e2e + a11y com axe-core)
+
+## 🚀 Configuração local
 
 ```bash
-# Instalar dependências
 npm install
-
-# Servidor de desenvolvimento
-npm run dev
-
-# Lint
-npm run lint
-
-# Formatar código (Prettier)
-npm run format
-
-# Build de produção
-npm run build
-
-# Storybook (catálogo de componentes em http://localhost:6006)
-npm run storybook
-
-# Build estático do Storybook
-npm run build-storybook
+npm run dev        # http://localhost:5173
 ```
 
-## Docker
+Aponte a API pelo `.env` (veja [`.env.production.example`](.env.production.example)):
 
-### Desenvolvimento com hot-reload
 ```bash
-docker compose up app-dev
+VITE_API_URL=http://localhost:8000/api
 ```
-Acesse em `http://localhost:5173`
 
-### Produção
+Outros scripts:
+
 ```bash
-docker compose up app-prod
+npm run lint              # ESLint
+npm run build             # build de produção (dist/)
+npm run storybook         # catálogo de componentes (http://localhost:6006)
+npx playwright test       # testes e2e + acessibilidade
 ```
-Acesse em `http://localhost:3000`
 
-Para instruções detalhadas, veja [DOCKER_MANUAL.md](DOCKER_MANUAL.md).
+Com **Docker** (hot-reload): `docker compose up app-dev` →
+`http://localhost:5173`. Detalhes em [DOCKER_MANUAL.md](DOCKER_MANUAL.md).
 
-## Design System
+## 🎨 Design System
 
-O catálogo completo dos componentes vive no **Storybook** (`npm run storybook`).
-A documentação textual (tokens, princípios, API de cada componente, checklist
-de acessibilidade) está em [`docs/design-system.md`](docs/design-system.md).
+O catálogo dos componentes vive no **Storybook** (`npm run storybook`). Tokens,
+princípios e checklist de acessibilidade em
+[`docs/design-system.md`](docs/design-system.md).
 
-## Editor
+## ☁️ Deploy
 
-Abrindo o repositório no **VS Code**, ele sugere as extensões recomendadas
-(ESLint, Prettier, EditorConfig). Ao aceitar, o **format on save** com Prettier
-e o **fix on save** com ESLint ficam ativos automaticamente — basta salvar.
+Hospedado na **Vercel** (SPA via [`vercel.json`](vercel.json)); defina
+`VITE_API_URL` apontando para o backend. Passo a passo completo no
+[DEPLOY.md do backend](https://github.com/PET-S-D/pet-back/blob/main/DEPLOY.md).
 
-Detalhes, troubleshooting e setup para outros editores em
-[`docs/dev/eslint-prettier.md`](docs/dev/eslint-prettier.md).
+### CI
 
-## CI
-
-O pipeline roda automaticamente em push e PR para `main` e `develop`:
+Roda em push e PR para `main` e `develop`:
 
 | Job | Ferramenta |
 |-----|-----------|
 | Lint | `eslint` |
 | Build | `vite build` |
 
-## Licença
+## 📦 Repositórios
+
+| Parte | Repositório |
+|-------|-------------|
+| Frontend (este) | [`PET-S-D/pet-front`](https://github.com/PET-S-D/pet-front) |
+| Backend | [`PET-S-D/pet-back`](https://github.com/PET-S-D/pet-back) |
+
+## 📄 Licença
 
 Distribuído sob a licença **MIT** — veja [LICENSE](LICENSE).
 
-Para reportar vulnerabilidades, veja [SECURITY.md](SECURITY.md). Esta é uma
-plataforma de saúde: nunca inclua dados reais de pacientes ou segredos no
+Reporte vulnerabilidades conforme [SECURITY.md](SECURITY.md). Esta é uma
+plataforma de saúde: **nunca** inclua dados reais de pacientes ou segredos no
 repositório.
