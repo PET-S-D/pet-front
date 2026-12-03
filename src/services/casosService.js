@@ -64,6 +64,26 @@ export function getResumo(id) {
   return api.get(`/casos/${id}/resumo/`)
 }
 
+/** Participantes da discussão (equipe + convidados). */
+export function listParticipantes(id) {
+  return api.get(`/casos/${id}/participantes/`)
+}
+
+/** Adiciona um convidado à discussão. */
+export function addParticipante(id, usuarioId) {
+  return api.post(`/casos/${id}/participantes/`, { usuario: usuarioId })
+}
+
+/** Remove um convidado da discussão. */
+export function removerParticipante(id, usuarioId) {
+  return api.delete(`/casos/${id}/participantes/${usuarioId}/`)
+}
+
+/** Profissionais que podem ser convidados (busca por nome/e-mail). */
+export function participantesDisponiveis(id, q = '') {
+  return api.get(`/casos/${id}/participantes-disponiveis/`, { params: { q } })
+}
+
 /** Lista os anexos de um caso. */
 export function listAnexos(id) {
   return api.get(`/casos/${id}/anexos/`)
