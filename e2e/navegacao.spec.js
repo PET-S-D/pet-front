@@ -101,6 +101,18 @@ async function mockAdmin(page) {
   await page.route('**/api/notificacoes/**', (route) =>
     json(route, paginado([]))
   )
+  await page.route('**/api/relatorios/resumo/**', (route) =>
+    json(route, {
+      total: 0,
+      abertos: 0,
+      encerrados: 0,
+      recusados: 0,
+      tempo_medio_encerramento_horas: null,
+    })
+  )
+  await page.route('**/api/relatorios/carga-unidades/**', (route) =>
+    json(route, { estados: [], unidades: [], max_total: 0 })
+  )
 }
 
 /** Faz o login pela tela e aguarda o dashboard. */
@@ -122,7 +134,7 @@ test.describe('Navegação (regressão)', () => {
     await expect(page.getByText('111.444.777-35')).toBeVisible()
 
     // Abrir o caso pela ação "Ver" da linha.
-    await page.getByRole('button', { name: 'Ver' }).click()
+    await page.getByRole('button', { name: 'Ver', exact: true }).click()
 
     await expect(page).toHaveURL(/\/casos\/42$/)
     await expect(page.getByRole('heading', { name: 'Caso #42' })).toBeVisible()

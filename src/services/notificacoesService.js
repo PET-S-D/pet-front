@@ -32,6 +32,8 @@ export function textoNotificacao({ tipo, payload = {} }) {
       return `${payload.autor || 'Alguém'} comentou no ${pront}${
         payload.trecho ? `: "${payload.trecho}"` : '.'
       }`
+    case 'CONVIDADO':
+      return `Você foi adicionado à discussão do ${pront}.`
     default:
       return 'Você tem uma nova notificação.'
   }

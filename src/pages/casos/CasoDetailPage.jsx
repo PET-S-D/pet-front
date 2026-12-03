@@ -9,6 +9,7 @@ import {
   getCaso,
   getFeedback,
   getResumo,
+  getAcessos,
   listAnexos,
   enviarAnexo,
   removerAnexo,
@@ -210,6 +211,7 @@ export default function CasoDetailPage() {
   const [removendoAnexo, setRemovendoAnexo] = useState(null)
 
   const [resumo, setResumo] = useState(null)
+  const [acessos, setAcessos] = useState([])
 
   const acoes = useMemo(() => acoesDisponiveis(user, caso), [user, caso])
   const eventos = useMemo(
@@ -217,8 +219,8 @@ export default function CasoDetailPage() {
     [caso, comentarios]
   )
   const participante = ehParticipante(user, caso)
-  const podeGerirParticipantes =
-    participante || ['GESTOR', 'ADMIN'].includes(user?.perfil)
+  const ehGestorAdmin = ['GESTOR', 'ADMIN'].includes(user?.perfil)
+  const podeGerirParticipantes = participante || ehGestorAdmin
   const encerrado = caso?.estado === 'ENCERRADO'
   const ehCriadorAPS = !!user && !!caso && user.id === caso.criador
   const podeAvaliar = encerrado && ehCriadorAPS
@@ -278,6 +280,14 @@ export default function CasoDetailPage() {
     if (!caso) return
     recarregarAnexos()
   }, [caso, recarregarAnexos])
+
+  // Auditoria de acesso (gestor/admin).
+  useEffect(() => {
+    if (!caso || !ehGestorAdmin) return
+    getAcessos(id)
+      .then(({ data }) => setAcessos(Array.isArray(data) ? data : []))
+      .catch(() => setAcessos([]))
+  }, [id, caso, ehGestorAdmin])
 
   // Resumo automático: recarrega quando o caso ou os anexos mudam.
   useEffect(() => {
@@ -618,6 +628,31 @@ export default function CasoDetailPage() {
         casoId={caso.id}
         podeGerir={podeGerirParticipantes}
       />
+
+      {ehGestorAdmin && (
+        <Card>
+          <CardHeader title={`Auditoria de acesso (${acessos.length})`} />
+          <CardBody>
+            {acessos.length === 0 ? (
+              <p className={styles.auditoriaVazio}>Nenhum acesso registrado.</p>
+            ) : (
+              <ul className={styles.auditoriaLista}>
+                {acessos.map((a) => (
+                  <li key={a.id} className={styles.auditoriaItem}>
+                    <span className={styles.auditoriaUser}>
+                      {a.usuario}
+                      {a.perfil ? ` · ${a.perfil}` : ''}
+                    </span>
+                    <span className={styles.auditoriaData}>
+                      {formatarDataHora(a.quando)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardBody>
+        </Card>
+      )}
 
       {/* Cabeçalho-resumo do caso + fluxo origem -> destino (opção 3). */}
       <Card>

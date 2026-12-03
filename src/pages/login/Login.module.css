@@ -196,3 +196,19 @@
     padding: var(--space-6) var(--space-5);
   }
 }
+
+.legalLinks {
+  margin: var(--space-4) 0 0;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+}
+
+.legalLinks a {
+  color: var(--color-navy);
+  text-decoration: none;
+}
+
+.legalLinks a:hover {
+  text-decoration: underline;
+}
