@@ -79,6 +79,16 @@ export function liberarCaso(id) {
   return api.post(`/casos/${id}/liberar/`)
 }
 
+/** Gestor da unidade aloca/realoca o especialista responsável. */
+export function alocarCaso(id, usuarioId) {
+  return api.post(`/casos/${id}/alocar/`, { usuario: usuarioId })
+}
+
+/** Especialistas da unidade de destino (para o gestor alocar). */
+export function getEspecialistasUnidade(id) {
+  return api.get(`/casos/${id}/especialistas-unidade/`)
+}
+
 /** Participantes da discussão (equipe + convidados). */
 export function listParticipantes(id) {
   return api.get(`/casos/${id}/participantes/`)
