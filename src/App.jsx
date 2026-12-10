@@ -14,6 +14,7 @@ import UsersPage from './pages/admin/Users/UsersPage'
 import NotificacoesPage from './pages/notificacoes/NotificacoesPage'
 import UnidadesPage from './pages/unidades/UnidadesPage'
 import HorariosPage from './pages/horarios/HorariosPage'
+import EquipePage from './pages/equipe/EquipePage'
 import RelatoriosPage from './pages/relatorios/RelatoriosPage'
 import GoogleCallbackPage from './pages/google/GoogleCallbackPage'
 
@@ -82,6 +83,14 @@ export default function App() {
             element={
               <PrivateRoute>
                 <HorariosPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/equipe"
+            element={
+              <PrivateRoute>
+                <EquipePage />
               </PrivateRoute>
             }
           />
