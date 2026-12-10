@@ -33,6 +33,7 @@ export default function Sidebar({ onNavegar }) {
 
   const isAdmin = user?.perfil === 'ADMIN'
   const isGestor = user?.perfil === 'GESTOR' || user?.perfil === 'ADMIN'
+  const isGestorUnidade = user?.perfil === 'GESTOR' && !!user?.unidade
   const nome =
     [user?.first_name, user?.last_name].filter(Boolean).join(' ') ||
     user?.username ||
@@ -86,6 +87,12 @@ export default function Sidebar({ onNavegar }) {
           <IconUnidades size={20} />
           <span>Unidades</span>
         </NavLink>
+        {isGestorUnidade && (
+          <NavLink to="/equipe" className={linkClass} onClick={onNavegar}>
+            <IconUsuarios size={20} />
+            <span>Equipe</span>
+          </NavLink>
+        )}
         {isGestor && (
           <NavLink to="/relatorios" className={linkClass} onClick={onNavegar}>
             <IconRelatorios size={20} />

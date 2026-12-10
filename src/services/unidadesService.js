@@ -44,6 +44,16 @@ export function listTerritorios() {
   return api.get('/auth/territorios/')
 }
 
+/** Equipe (especialistas) da unidade do gestor, com carga de casos ativos. */
+export function getEquipe() {
+  return api.get('/auth/equipe/')
+}
+
+/** Ativa/desativa um profissional da unidade. */
+export function setMembroAtivo(id, isActive) {
+  return api.patch(`/auth/equipe/${id}/ativo/`, { is_active: isActive })
+}
+
 /** Faz upload do mapa de cobertura (imagem) de uma unidade. */
 export function enviarMapaCobertura(id, arquivo) {
   const fd = new FormData()
