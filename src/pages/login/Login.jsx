@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { Button, Input } from '../../components/ui'
 import styles from './Login.module.css'
@@ -85,6 +86,11 @@ export default function Login() {
               {loading ? 'Entrando...' : 'Entrar'}
             </Button>
           </form>
+          <p className={styles.legalLinks}>
+            <Link to="/privacidade">Política de Privacidade</Link>
+            {' · '}
+            <Link to="/termos">Termos de Uso</Link>
+          </p>
         </div>
       </div>
     </div>

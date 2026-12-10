@@ -64,6 +64,11 @@ export function getResumo(id) {
   return api.get(`/casos/${id}/resumo/`)
 }
 
+/** Auditoria de acesso ao caso (gestor/admin). */
+export function getAcessos(id) {
+  return api.get(`/casos/${id}/acessos/`)
+}
+
 /** Participantes da discussão (equipe + convidados). */
 export function listParticipantes(id) {
   return api.get(`/casos/${id}/participantes/`)

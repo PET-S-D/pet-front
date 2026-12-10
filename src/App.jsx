@@ -4,6 +4,8 @@ import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { ToastProvider } from './contexts/ToastContext'
 import AppLayout from './layout/AppLayout'
 import Login from './pages/login/Login'
+import PrivacidadePage from './pages/legal/PrivacidadePage'
+import TermosPage from './pages/legal/TermosPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import CasoDetailPage from './pages/casos/CasoDetailPage'
 import NovoCasoPage from './pages/casos/NovoCasoPage'
@@ -33,6 +35,8 @@ export default function App() {
         <ToastProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/privacidade" element={<PrivacidadePage />} />
+          <Route path="/termos" element={<TermosPage />} />
           <Route
             path="/dashboard"
             element={

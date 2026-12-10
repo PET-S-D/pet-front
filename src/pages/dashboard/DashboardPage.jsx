@@ -9,6 +9,10 @@ import {
   SLA,
 } from '../../services/casosService'
 import { listReunioes } from '../../services/reunioesService'
+import {
+  getResumo as getRelatorioResumo,
+  getCargaUnidades,
+} from '../../services/relatoriosService'
 import { formatarCpf } from '../../utils/cpf'
 import {
   Badge,
@@ -77,6 +81,21 @@ export default function DashboardPage() {
   const [reunioesLoading, setReunioesLoading] = useState(true)
 
   const isAPS = user?.perfil === 'APS'
+  const ehGestor = ['GESTOR', 'ADMIN'].includes(user?.perfil)
+
+  // Visão da gestão (KPIs) para gestor/admin.
+  const [gestao, setGestao] = useState(null)
+  useEffect(() => {
+    if (!ehGestor) return
+    Promise.all([getRelatorioResumo(), getCargaUnidades()])
+      .then(([r, c]) => {
+        const sobrecarga = (c.data?.unidades ?? []).filter(
+          (u) => u.total >= 5
+        ).length
+        setGestao({ ...r.data, unidades_sobrecarregadas: sobrecarga })
+      })
+      .catch(() => setGestao(null))
+  }, [ehGestor])
 
   // Pendentes hoje (bloco de priorização): casos que aguardam minha ação.
   useEffect(() => {
@@ -162,6 +181,49 @@ export default function DashboardPage() {
           <Button onClick={() => navigate('/casos/novo')}>+ Novo caso</Button>
         )}
       </div>
+
+      {ehGestor && gestao && (
+        <Card>
+          <CardHeader
+            title="Visão da gestão"
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => navigate('/relatorios')}
+              >
+                Ver relatórios
+              </Button>
+            }
+          />
+          <CardBody>
+            <div className={styles.kpis}>
+              {[
+                { rotulo: 'Total de casos', valor: gestao.total },
+                { rotulo: 'Ativos', valor: gestao.abertos },
+                { rotulo: 'Encerrados', valor: gestao.encerrados },
+                { rotulo: 'Recusados', valor: gestao.recusados },
+                {
+                  rotulo: 'Tempo médio (h)',
+                  valor:
+                    gestao.tempo_medio_encerramento_horas != null
+                      ? Math.round(gestao.tempo_medio_encerramento_horas)
+                      : '—',
+                },
+                {
+                  rotulo: 'Unid. sobrecarregadas',
+                  valor: gestao.unidades_sobrecarregadas ?? 0,
+                },
+              ].map((k) => (
+                <div key={k.rotulo} className={styles.kpi}>
+                  <span className={styles.kpiValor}>{k.valor}</span>
+                  <span className={styles.kpiRotulo}>{k.rotulo}</span>
+                </div>
+              ))}
+            </div>
+          </CardBody>
+        </Card>
+      )}
 
       <Card>
         <CardHeader
