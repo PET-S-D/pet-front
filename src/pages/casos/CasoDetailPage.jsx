@@ -10,6 +10,8 @@ import {
   getFeedback,
   getResumo,
   getAcessos,
+  assumirCaso,
+  liberarCaso,
   listAnexos,
   enviarAnexo,
   removerAnexo,
@@ -221,6 +223,37 @@ export default function CasoDetailPage() {
   const participante = ehParticipante(user, caso)
   const ehGestorAdmin = ['GESTOR', 'ADMIN'].includes(user?.perfil)
   const podeGerirParticipantes = participante || ehGestorAdmin
+  const ehEspecialistaDestino =
+    user?.perfil === 'ESPECIALIZADO' &&
+    !!caso &&
+    String(user?.unidade) === String(caso.unidade_destino)
+  const souResponsavel = !!caso && caso.responsavel === user?.id
+
+  const [mudandoResp, setMudandoResp] = useState(false)
+  async function handleAssumir() {
+    setMudandoResp(true)
+    try {
+      const { data } = await assumirCaso(id)
+      setCaso(data)
+      toast.success('Você assumiu a condução do caso.')
+    } catch {
+      toast.error('Não foi possível assumir o caso.')
+    } finally {
+      setMudandoResp(false)
+    }
+  }
+  async function handleLiberar() {
+    setMudandoResp(true)
+    try {
+      const { data } = await liberarCaso(id)
+      setCaso(data)
+      toast.success('Caso liberado.')
+    } catch {
+      toast.error('Não foi possível liberar o caso.')
+    } finally {
+      setMudandoResp(false)
+    }
+  }
   const encerrado = caso?.estado === 'ENCERRADO'
   const ehCriadorAPS = !!user && !!caso && user.id === caso.criador
   const podeAvaliar = encerrado && ehCriadorAPS
@@ -605,6 +638,36 @@ export default function CasoDetailPage() {
 
           {aba === 'geral' && (
             <div className={styles.tabPane}>
+      {(ehEspecialistaDestino || caso.responsavel) && (
+        <Card>
+          <CardBody>
+            <div className={styles.responsavelRow}>
+              <div>
+                <span className={styles.responsavelLabel}>Responsável</span>
+                <span className={styles.responsavelNome}>
+                  {caso.responsavel_nome || 'Sem responsável definido'}
+                </span>
+              </div>
+              {ehEspecialistaDestino && !souResponsavel && (
+                <Button size="sm" loading={mudandoResp} onClick={handleAssumir}>
+                  Assumir caso
+                </Button>
+              )}
+              {(souResponsavel || (ehGestorAdmin && caso.responsavel)) && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={mudandoResp}
+                  onClick={handleLiberar}
+                >
+                  Liberar
+                </Button>
+              )}
+            </div>
+          </CardBody>
+        </Card>
+      )}
+
       {resumo?.texto && (
         <Card>
           <CardHeader title="Resumo automático" />

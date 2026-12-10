@@ -69,6 +69,16 @@ export function getAcessos(id) {
   return api.get(`/casos/${id}/acessos/`)
 }
 
+/** Especialista do destino assume a condução do caso. */
+export function assumirCaso(id) {
+  return api.post(`/casos/${id}/assumir/`)
+}
+
+/** Libera o caso (remove o responsável). */
+export function liberarCaso(id) {
+  return api.post(`/casos/${id}/liberar/`)
+}
+
 /** Participantes da discussão (equipe + convidados). */
 export function listParticipantes(id) {
   return api.get(`/casos/${id}/participantes/`)
