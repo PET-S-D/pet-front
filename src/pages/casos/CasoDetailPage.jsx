@@ -12,6 +12,8 @@ import {
   getAcessos,
   assumirCaso,
   liberarCaso,
+  alocarCaso,
+  getEspecialistasUnidade,
   listAnexos,
   enviarAnexo,
   removerAnexo,
@@ -228,8 +230,36 @@ export default function CasoDetailPage() {
     !!caso &&
     String(user?.unidade) === String(caso.unidade_destino)
   const souResponsavel = !!caso && caso.responsavel === user?.id
+  const podeAlocar =
+    user?.perfil === 'ADMIN' ||
+    (user?.perfil === 'GESTOR' &&
+      !!caso &&
+      String(user?.unidade) === String(caso.unidade_destino))
+
+  const [especialistasUnidade, setEspecialistasUnidade] = useState([])
+  useEffect(() => {
+    if (!caso || !podeAlocar) return
+    getEspecialistasUnidade(id)
+      .then(({ data }) =>
+        setEspecialistasUnidade(Array.isArray(data) ? data : [])
+      )
+      .catch(() => setEspecialistasUnidade([]))
+  }, [id, caso, podeAlocar])
 
   const [mudandoResp, setMudandoResp] = useState(false)
+  async function handleAlocar(usuarioId) {
+    if (!usuarioId) return
+    setMudandoResp(true)
+    try {
+      const { data } = await alocarCaso(id, usuarioId)
+      setCaso(data)
+      toast.success('Médico alocado ao caso.')
+    } catch {
+      toast.error('Não foi possível alocar.')
+    } finally {
+      setMudandoResp(false)
+    }
+  }
   async function handleAssumir() {
     setMudandoResp(true)
     try {
@@ -638,7 +668,7 @@ export default function CasoDetailPage() {
 
           {aba === 'geral' && (
             <div className={styles.tabPane}>
-      {(ehEspecialistaDestino || caso.responsavel) && (
+      {(ehEspecialistaDestino || caso.responsavel || podeAlocar) && (
         <Card>
           <CardBody>
             <div className={styles.responsavelRow}>
@@ -664,6 +694,28 @@ export default function CasoDetailPage() {
                 </Button>
               )}
             </div>
+
+            {podeAlocar && (
+              <div className={styles.alocar}>
+                <label htmlFor="alocar-medico" className={styles.responsavelLabel}>
+                  Alocar / realocar médico
+                </label>
+                <select
+                  id="alocar-medico"
+                  className={styles.alocarSelect}
+                  value={caso.responsavel || ''}
+                  disabled={mudandoResp}
+                  onChange={(e) => handleAlocar(e.target.value)}
+                >
+                  <option value="">Selecione um especialista da unidade</option>
+                  {especialistasUnidade.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.nome}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </CardBody>
         </Card>
       )}

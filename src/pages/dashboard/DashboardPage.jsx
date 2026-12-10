@@ -87,7 +87,12 @@ export default function DashboardPage() {
   const [gestao, setGestao] = useState(null)
   useEffect(() => {
     if (!ehGestor) return
-    Promise.all([getRelatorioResumo(), getCargaUnidades()])
+    // Gestor de unidade (GESTOR com unidade) vê só os números da própria unidade.
+    const filtro =
+      user?.perfil === 'GESTOR' && user?.unidade
+        ? { unidade: user.unidade }
+        : {}
+    Promise.all([getRelatorioResumo(filtro), getCargaUnidades(filtro)])
       .then(([r, c]) => {
         const sobrecarga = (c.data?.unidades ?? []).filter(
           (u) => u.total >= 5
@@ -95,7 +100,7 @@ export default function DashboardPage() {
         setGestao({ ...r.data, unidades_sobrecarregadas: sobrecarga })
       })
       .catch(() => setGestao(null))
-  }, [ehGestor])
+  }, [ehGestor, user?.perfil, user?.unidade])
 
   // Pendentes hoje (bloco de priorização): casos que aguardam minha ação.
   useEffect(() => {
