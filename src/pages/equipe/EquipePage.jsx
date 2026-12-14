@@ -73,11 +73,15 @@ export default function EquipePage() {
     }
     setSalvandoNovo(true)
     try {
-      await cadastrarMembro(form)
+      const { data } = await cadastrarMembro(form)
       setModalAberto(false)
       setForm(FORM_VAZIO)
       await carregar()
-      toast.success('Especialista cadastrado.')
+      toast.success(
+        data?.status === 'PENDENTE'
+          ? 'Solicitação de cadastro enviada para aprovação do administrador.'
+          : 'Especialista cadastrado.'
+      )
     } catch (err) {
       const d = err?.response?.data
       setErroForm(

@@ -41,6 +41,13 @@ export function textoNotificacao({ tipo, payload = {} }) {
         payload.motivo ? ` Motivo: ${payload.motivo}` : ''
       }`
     }
+    case 'DECISAO_CADASTRO': {
+      const alvo = payload.alvo_nome || 'o profissional'
+      const dec = payload.status === 'ACEITA' ? 'aprovado' : 'recusado'
+      return `O cadastro de ${alvo} foi ${dec}.${
+        payload.motivo ? ` Motivo: ${payload.motivo}` : ''
+      }`
+    }
     default:
       return 'Você tem uma nova notificação.'
   }
