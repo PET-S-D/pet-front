@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getEquipe, setMembroAtivo } from '../../services/unidadesService'
+import {
+  getEquipe,
+  setMembroAtivo,
+  cadastrarMembro,
+} from '../../services/unidadesService'
 import { useToast } from '../../contexts/ToastContext'
 import {
   Badge,
@@ -8,8 +12,12 @@ import {
   CardBody,
   CardHeader,
   EmptyState,
+  Input,
+  Modal,
 } from '../../components/ui'
 import styles from './EquipePage.module.css'
+
+const FORM_VAZIO = { first_name: '', last_name: '', email: '', senha: '' }
 
 export default function EquipePage() {
   const toast = useToast()
@@ -17,6 +25,13 @@ export default function EquipePage() {
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(null)
+
+  const [modalAberto, setModalAberto] = useState(false)
+  const [form, setForm] = useState(FORM_VAZIO)
+  const [salvandoNovo, setSalvandoNovo] = useState(false)
+  const [erroForm, setErroForm] = useState('')
+
+  const maxCarga = Math.max(1, ...membros.map((m) => m.casos_ativos || 0))
 
   const carregar = useCallback(async () => {
     setLoading(true)
@@ -35,6 +50,35 @@ export default function EquipePage() {
   useEffect(() => {
     carregar()
   }, [carregar])
+
+  async function salvarNovo(e) {
+    e.preventDefault()
+    setErroForm('')
+    if (!form.first_name.trim() || !form.email.trim()) {
+      setErroForm('Nome e e-mail são obrigatórios.')
+      return
+    }
+    if (form.senha.length < 8) {
+      setErroForm('A senha deve ter ao menos 8 caracteres.')
+      return
+    }
+    setSalvandoNovo(true)
+    try {
+      await cadastrarMembro(form)
+      setModalAberto(false)
+      setForm(FORM_VAZIO)
+      await carregar()
+      toast.success('Especialista cadastrado.')
+    } catch (err) {
+      const d = err?.response?.data
+      setErroForm(
+        (d && (d.email?.[0] || d.senha?.[0] || d.first_name?.[0])) ||
+          'Não foi possível cadastrar.'
+      )
+    } finally {
+      setSalvandoNovo(false)
+    }
+  }
 
   async function alternar(m) {
     setSalvando(m.id)
@@ -59,7 +103,14 @@ export default function EquipePage() {
       </div>
 
       <Card>
-        <CardHeader title={`Profissionais${membros.length ? ` (${membros.length})` : ''}`} />
+        <CardHeader
+          title={`Profissionais${membros.length ? ` (${membros.length})` : ''}`}
+          action={
+            <Button size="sm" onClick={() => setModalAberto(true)}>
+              + Cadastrar especialista
+            </Button>
+          }
+        />
         <CardBody>
           {loading ? (
             <div className={styles.stateMsg}>Carregando equipe…</div>
@@ -81,6 +132,17 @@ export default function EquipePage() {
                   <div className={styles.info}>
                     <span className={styles.nome}>{m.nome}</span>
                     <span className={styles.email}>{m.email}</span>
+                    <div
+                      className={styles.barra}
+                      title={`${m.casos_ativos} caso(s) ativo(s)`}
+                    >
+                      <div
+                        className={styles.barraFill}
+                        style={{
+                          width: `${((m.casos_ativos || 0) / maxCarga) * 100}%`,
+                        }}
+                      />
+                    </div>
                   </div>
                   <div className={styles.acoes}>
                     <Badge variant={m.casos_ativos > 0 ? 'info' : 'neutral'}>
@@ -104,6 +166,58 @@ export default function EquipePage() {
           )}
         </CardBody>
       </Card>
+
+      <Modal
+        open={modalAberto}
+        onClose={() => setModalAberto(false)}
+        title="Cadastrar especialista"
+      >
+        <form className={styles.form} onSubmit={salvarNovo}>
+          {erroForm && (
+            <div className={styles.errorBox} role="alert">
+              {erroForm}
+            </div>
+          )}
+          <Input
+            label="Nome"
+            value={form.first_name}
+            onChange={(e) => setForm({ ...form, first_name: e.target.value })}
+            required
+          />
+          <Input
+            label="Sobrenome"
+            value={form.last_name}
+            onChange={(e) => setForm({ ...form, last_name: e.target.value })}
+          />
+          <Input
+            label="E-mail"
+            type="email"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            required
+          />
+          <Input
+            label="Senha inicial"
+            type="password"
+            value={form.senha}
+            onChange={(e) => setForm({ ...form, senha: e.target.value })}
+            placeholder="Mínimo 8 caracteres"
+            required
+          />
+          <div className={styles.formAcoes}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setModalAberto(false)}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" loading={salvandoNovo}>
+              Cadastrar
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }
