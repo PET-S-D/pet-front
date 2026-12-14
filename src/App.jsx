@@ -12,6 +12,7 @@ import NovoCasoPage from './pages/casos/NovoCasoPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import UsersPage from './pages/admin/Users/UsersPage'
 import SolicitacoesPage from './pages/admin/Solicitacoes/SolicitacoesPage'
+import AuditoriaPacientePage from './pages/admin/Auditoria/AuditoriaPacientePage'
 import NotificacoesPage from './pages/notificacoes/NotificacoesPage'
 import UnidadesPage from './pages/unidades/UnidadesPage'
 import HorariosPage from './pages/horarios/HorariosPage'
@@ -132,6 +133,14 @@ export default function App() {
             element={
               <PrivateRoute>
                 <SolicitacoesPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/auditoria"
+            element={
+              <PrivateRoute>
+                <AuditoriaPacientePage />
               </PrivateRoute>
             }
           />
