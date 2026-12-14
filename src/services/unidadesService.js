@@ -54,6 +54,11 @@ export function setMembroAtivo(id, isActive) {
   return api.patch(`/auth/equipe/${id}/ativo/`, { is_active: isActive })
 }
 
+/** Cadastra um especialista na unidade do gestor. */
+export function cadastrarMembro({ first_name, last_name, email, senha }) {
+  return api.post('/auth/equipe/', { first_name, last_name, email, senha })
+}
+
 /** Faz upload do mapa de cobertura (imagem) de uma unidade. */
 export function enviarMapaCobertura(id, arquivo) {
   const fd = new FormData()

@@ -99,3 +99,32 @@
     align-items: flex-start;
   }
 }
+
+.barra {
+  margin-top: var(--space-1);
+  height: 6px;
+  width: 160px;
+  max-width: 100%;
+  background: var(--color-gray-200, #e5e7eb);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barraFill {
+  height: 100%;
+  background: var(--color-cyan);
+  border-radius: 999px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.formAcoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
