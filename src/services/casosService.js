@@ -69,6 +69,11 @@ export function getAcessos(id) {
   return api.get(`/casos/${id}/acessos/`)
 }
 
+/** Auditoria de acessos por paciente/CPF (gestor/admin — direito LGPD). */
+export function getAcessosPaciente(cpf) {
+  return api.get('/casos/acessos-paciente/', { params: { cpf } })
+}
+
 /** Especialista do destino assume a condução do caso. */
 export function assumirCaso(id) {
   return api.post(`/casos/${id}/assumir/`)

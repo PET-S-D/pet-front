@@ -111,6 +111,12 @@ export default function Sidebar({ onNavegar }) {
             <span>Solicitações</span>
           </NavLink>
         )}
+        {isGestor && (
+          <NavLink to="/auditoria" className={linkClass} onClick={onNavegar}>
+            <IconRelatorios size={20} />
+            <span>Auditoria</span>
+          </NavLink>
+        )}
       </nav>
 
       <div className={styles.userArea} ref={userRef}>

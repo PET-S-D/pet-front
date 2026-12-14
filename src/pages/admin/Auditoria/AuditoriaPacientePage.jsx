@@ -1,0 +1,108 @@
+import { useState } from 'react'
+import { getAcessosPaciente } from '../../../services/casosService'
+import { useToast } from '../../../contexts/ToastContext'
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  EmptyState,
+} from '../../../components/ui'
+import styles from './AuditoriaPacientePage.module.css'
+
+const PERFIL = {
+  APS: { rotulo: 'APS', variant: 'info' },
+  ESPECIALIZADO: { rotulo: 'Especialista', variant: 'success' },
+  GESTOR: { rotulo: 'Gestor', variant: 'warning' },
+  ADMIN: { rotulo: 'Admin', variant: 'danger' },
+}
+
+function dataHora(iso) {
+  return iso ? new Date(iso).toLocaleString('pt-BR') : '—'
+}
+
+export default function AuditoriaPacientePage() {
+  const toast = useToast()
+  const [cpf, setCpf] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [resultado, setResultado] = useState(null)
+
+  async function buscar(e) {
+    e.preventDefault()
+    const limpo = cpf.replace(/\D/g, '')
+    if (limpo.length !== 11) {
+      toast.error('Informe um CPF com 11 dígitos.')
+      return
+    }
+    setLoading(true)
+    try {
+      const { data } = await getAcessosPaciente(limpo)
+      setResultado(data)
+    } catch (err) {
+      toast.error(
+        err.response?.data?.detail || 'Não foi possível consultar os acessos.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className={styles.page}>
+      <h1 className={styles.title}>Auditoria de acessos por paciente</h1>
+      <p className={styles.sub}>
+        Consulte quem acessou os casos de um paciente (CPF). Atende ao direito
+        do titular de saber quem tratou seus dados (LGPD).
+      </p>
+
+      <Card>
+        <CardBody>
+          <form className={styles.form} onSubmit={buscar}>
+            <input
+              className={styles.input}
+              value={cpf}
+              onChange={(e) => setCpf(e.target.value)}
+              placeholder="CPF do paciente"
+              inputMode="numeric"
+              aria-label="CPF do paciente"
+            />
+            <Button type="submit" variant="primary" loading={loading}>
+              Consultar
+            </Button>
+          </form>
+        </CardBody>
+      </Card>
+
+      {resultado && (
+        <Card>
+          <CardHeader
+            title={`Acessos — CPF ${resultado.cpf} (${resultado.casos} caso(s))`}
+          />
+          <CardBody>
+            {resultado.acessos.length === 0 ? (
+              <EmptyState title="Nenhum acesso registrado para este paciente." />
+            ) : (
+              <ul className={styles.lista}>
+                {resultado.acessos.map((a) => {
+                  const p = PERFIL[a.perfil] || { rotulo: a.perfil, variant: 'info' }
+                  return (
+                    <li key={a.id} className={styles.item}>
+                      <div className={styles.linha}>
+                        <strong>{a.usuario}</strong>
+                        <Badge variant={p.variant}>{p.rotulo}</Badge>
+                      </div>
+                      <span className={styles.meta}>
+                        caso #{a.caso_id} · {dataHora(a.quando)}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </CardBody>
+        </Card>
+      )}
+    </div>
+  )
+}
