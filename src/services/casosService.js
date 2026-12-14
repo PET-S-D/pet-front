@@ -55,8 +55,8 @@ export function addComentario(id, texto) {
   return api.post(`/casos/${id}/comentarios/`, { texto })
 }
 
-export function transicionarCaso(id, estado, motivo = '', parecer = '') {
-  return api.post(`/casos/${id}/transicao/`, { estado, motivo, parecer })
+export function transicionarCaso(id, estado, motivo = '', parecer = '', extra = {}) {
+  return api.post(`/casos/${id}/transicao/`, { estado, motivo, parecer, ...extra })
 }
 
 /** Resumo automático (determinístico) do caso. */

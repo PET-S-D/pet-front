@@ -188,6 +188,11 @@ export default function CasoDetailPage() {
   const [parecer, setParecer] = useState('')
   const [encerrando, setEncerrando] = useState(false)
   const [erroEncerramento, setErroEncerramento] = useState('')
+  // Desfecho + devolutiva estruturada (resolutividade + ciclo do matriciamento)
+  const [desfecho, setDesfecho] = useState('')
+  const [conduta, setConduta] = useState('')
+  const [planoAcompanhamento, setPlanoAcompanhamento] = useState('')
+  const [sinaisAlerta, setSinaisAlerta] = useState('')
 
   // S8-05 — feedback (avaliação em estrelas)
   const [feedback, setFeedback] = useState(null)
@@ -437,17 +442,23 @@ export default function CasoDetailPage() {
   // S8-04 — confirma o encerramento enviando o parecer final.
   async function confirmarEncerramento() {
     const texto = parecer.trim()
-    if (!texto) return
+    if (!texto || !desfecho) return
     setEncerrando(true)
     setErroEncerramento('')
     try {
-      const { data } = await transicionarCaso(id, 'ENCERRADO', '', texto)
+      const { data } = await transicionarCaso(id, 'ENCERRADO', '', texto, {
+        desfecho,
+        conduta: conduta.trim(),
+        plano_acompanhamento: planoAcompanhamento.trim(),
+        sinais_alerta: sinaisAlerta.trim(),
+      })
       setCaso(data)
       setAcaoSelecionada(null)
       toast.success('Caso encerrado com sucesso.')
     } catch (err) {
       const backendMsg =
         err.response?.data?.parecer?.[0] ||
+        err.response?.data?.desfecho?.[0] ||
         err.response?.data?.detail ||
         'Não foi possível encerrar o caso.'
       setErroEncerramento(backendMsg)
@@ -896,10 +907,40 @@ export default function CasoDetailPage() {
         <Card>
           <CardHeader title="Parecer final" />
           <CardBody>
+            {caso.desfecho_display && (
+              <p className={styles.parecerText}>
+                <strong>Desfecho:</strong> {caso.desfecho_display}
+              </p>
+            )}
             <p className={styles.parecerText}>{caso.parecer_final}</p>
           </CardBody>
         </Card>
       )}
+
+      {encerrado &&
+        (caso.conduta || caso.plano_acompanhamento || caso.sinais_alerta) && (
+          <Card>
+            <CardHeader title="Devolutiva à APS" />
+            <CardBody>
+              {caso.conduta && (
+                <p className={styles.parecerText}>
+                  <strong>Conduta proposta:</strong> {caso.conduta}
+                </p>
+              )}
+              {caso.plano_acompanhamento && (
+                <p className={styles.parecerText}>
+                  <strong>Plano de acompanhamento:</strong>{' '}
+                  {caso.plano_acompanhamento}
+                </p>
+              )}
+              {caso.sinais_alerta && (
+                <p className={styles.parecerText}>
+                  <strong>Sinais de alerta:</strong> {caso.sinais_alerta}
+                </p>
+              )}
+            </CardBody>
+          </Card>
+        )}
 
       {podeAvaliar && (
         <Card>
@@ -1312,7 +1353,7 @@ export default function CasoDetailPage() {
               variant="primary"
               onClick={confirmarEncerramento}
               loading={encerrando}
-              disabled={!parecer.trim()}
+              disabled={!parecer.trim() || !desfecho}
             >
               Encerrar caso
             </Button>
@@ -1321,6 +1362,24 @@ export default function CasoDetailPage() {
       >
         <div className={styles.encerramentoGrid}>
           <div className={styles.comentarioForm}>
+            <label htmlFor="desfecho" className={styles.fieldLabel}>
+              Desfecho <span className={styles.required}>*</span>
+            </label>
+            <select
+              id="desfecho"
+              value={desfecho}
+              onChange={(e) => setDesfecho(e.target.value)}
+              className={styles.comentarioInput}
+            >
+              <option value="">Selecione o desfecho…</option>
+              <option value="RESOLVIDO_APS">Resolvido na APS</option>
+              <option value="ENCAMINHADO">Encaminhado para a especializada</option>
+              <option value="OUTRO">Outro</option>
+            </select>
+            <span className={styles.helperText}>
+              Base do indicador de resolutividade (resolvido na APS × encaminhado).
+            </span>
+
             <label htmlFor="parecer-final" className={styles.fieldLabel}>
               Parecer final <span className={styles.required}>*</span>
             </label>
@@ -1328,13 +1387,48 @@ export default function CasoDetailPage() {
               id="parecer-final"
               value={parecer}
               onChange={(e) => setParecer(e.target.value)}
-              rows={10}
+              rows={6}
               className={styles.comentarioInput}
               placeholder="Descreva as condutas, orientações e o desfecho do matriciamento..."
             />
+
+            <label htmlFor="conduta" className={styles.fieldLabel}>
+              Conduta proposta à APS
+            </label>
+            <textarea
+              id="conduta"
+              value={conduta}
+              onChange={(e) => setConduta(e.target.value)}
+              rows={3}
+              className={styles.comentarioInput}
+              placeholder="Orientação de conduta para a equipe da APS conduzir o caso…"
+            />
+
+            <label htmlFor="plano-acompanhamento" className={styles.fieldLabel}>
+              Plano de acompanhamento
+            </label>
+            <textarea
+              id="plano-acompanhamento"
+              value={planoAcompanhamento}
+              onChange={(e) => setPlanoAcompanhamento(e.target.value)}
+              rows={2}
+              className={styles.comentarioInput}
+              placeholder="Como e quando a APS deve acompanhar o paciente…"
+            />
+
+            <label htmlFor="sinais-alerta" className={styles.fieldLabel}>
+              Sinais de alerta
+            </label>
+            <textarea
+              id="sinais-alerta"
+              value={sinaisAlerta}
+              onChange={(e) => setSinaisAlerta(e.target.value)}
+              rows={2}
+              className={styles.comentarioInput}
+              placeholder="Sinais que indicam reavaliação ou reencaminhamento…"
+            />
             <span className={styles.helperText}>
-              O parecer será registrado no caso e no PDF. As quebras de linha são
-              preservadas.
+              A devolutiva fica registrada no caso e no PDF, orientando a APS.
             </span>
           </div>
           <div className={styles.previewPanel}>

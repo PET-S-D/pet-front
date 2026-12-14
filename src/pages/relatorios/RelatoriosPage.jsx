@@ -288,7 +288,43 @@ export default function RelatoriosPage() {
               label="Tempo médio de encerramento"
               valor={formatarHoras(resumo?.tempo_medio_encerramento_horas)}
             />
+            <StatCard
+              label="Resolutividade na APS"
+              valor={
+                resumo?.resolutividade?.taxa_aps == null
+                  ? '—'
+                  : `${resumo.resolutividade.taxa_aps}%`
+              }
+            />
           </div>
+
+          {/* Resolutividade do matriciamento (resolvido na APS × encaminhado) */}
+          {resumo?.resolutividade && (
+            <Card>
+              <CardHeader title="Resolutividade do matriciamento" />
+              <CardBody>
+                <div className={styles.kpiGrid}>
+                  <StatCard
+                    label="Resolvidos na APS"
+                    valor={resumo.resolutividade.resolvido_aps}
+                  />
+                  <StatCard
+                    label="Encaminhados"
+                    valor={resumo.resolutividade.encaminhado}
+                  />
+                  <StatCard label="Outro" valor={resumo.resolutividade.outro} />
+                  <StatCard
+                    label="Sem desfecho registrado"
+                    valor={resumo.resolutividade.sem_registro}
+                  />
+                </div>
+                <p className={styles.pageSub}>
+                  A taxa de resolutividade considera apenas casos com desfecho
+                  clínico definido (resolvido na APS ÷ resolvidos + encaminhados).
+                </p>
+              </CardBody>
+            </Card>
+          )}
 
           {/* S9-04 — Casos por estado */}
           <Card>
