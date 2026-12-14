@@ -16,6 +16,7 @@ import {
 const TIPO = {
   DESATIVACAO: { rotulo: 'Desativação', variant: 'danger' },
   CADASTRO: { rotulo: 'Cadastro', variant: 'info' },
+  ALOCACAO: { rotulo: 'Alocação', variant: 'warning' },
 }
 import styles from './SolicitacoesPage.module.css'
 
@@ -97,6 +98,9 @@ export default function SolicitacoesPage() {
                     <span className={styles.meta}>
                       {s.tipo === 'CADASTRO' && s.alvo_email
                         ? `${s.alvo_email} · `
+                        : ''}
+                      {s.tipo === 'ALOCACAO' && s.caso_prontuario
+                        ? `caso ${s.caso_prontuario} · `
                         : ''}
                       {s.unidade_nome} · solicitado por {s.solicitante_nome} ·{' '}
                       {dataHora(s.created_at)}

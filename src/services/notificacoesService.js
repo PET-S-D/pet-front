@@ -48,6 +48,13 @@ export function textoNotificacao({ tipo, payload = {} }) {
         payload.motivo ? ` Motivo: ${payload.motivo}` : ''
       }`
     }
+    case 'DECISAO_ALOCACAO': {
+      const alvo = payload.alvo_nome || 'o profissional'
+      const dec = payload.status === 'ACEITA' ? 'aprovada' : 'recusada'
+      return `Sua solicitação de alocação de ${alvo} foi ${dec}.${
+        payload.motivo ? ` Motivo: ${payload.motivo}` : ''
+      }`
+    }
     default:
       return 'Você tem uma nova notificação.'
   }
