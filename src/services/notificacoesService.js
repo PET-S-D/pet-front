@@ -34,6 +34,13 @@ export function textoNotificacao({ tipo, payload = {} }) {
       }`
     case 'CONVIDADO':
       return `Você foi adicionado à discussão do ${pront}.`
+    case 'DECISAO_DESATIVACAO': {
+      const alvo = payload.alvo_nome || 'o profissional'
+      const dec = payload.status === 'ACEITA' ? 'aceita' : 'recusada'
+      return `Sua solicitação de desativação de ${alvo} foi ${dec}.${
+        payload.motivo ? ` Motivo: ${payload.motivo}` : ''
+      }`
+    }
     default:
       return 'Você tem uma nova notificação.'
   }
