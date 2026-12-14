@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   getEquipe,
-  setMembroAtivo,
   cadastrarMembro,
+  solicitarDesativacao,
+  listSolicitacoes,
 } from '../../services/unidadesService'
 import { useToast } from '../../contexts/ToastContext'
 import {
@@ -33,12 +34,20 @@ export default function EquipePage() {
 
   const maxCarga = Math.max(1, ...membros.map((m) => m.casos_ativos || 0))
 
+  const [pendentes, setPendentes] = useState(new Set())
+
   const carregar = useCallback(async () => {
     setLoading(true)
     setErro('')
     try {
       const { data } = await getEquipe()
       setMembros(Array.isArray(data) ? data : [])
+      try {
+        const { data: sols } = await listSolicitacoes('PENDENTE')
+        setPendentes(new Set((sols || []).map((s) => s.alvo)))
+      } catch {
+        setPendentes(new Set())
+      }
     } catch {
       setErro('Não foi possível carregar a equipe. (Disponível para gestor de unidade.)')
       setMembros([])
@@ -80,14 +89,18 @@ export default function EquipePage() {
     }
   }
 
-  async function alternar(m) {
+  async function solicitar(m) {
+    const motivo = window.prompt(
+      `Solicitar desativação de ${m.nome}? (motivo, opcional)`
+    )
+    if (motivo === null) return // cancelou
     setSalvando(m.id)
     try {
-      await setMembroAtivo(m.id, !m.is_active)
+      await solicitarDesativacao(m.id, motivo || '')
       await carregar()
-      toast.success(m.is_active ? `${m.nome} desativado.` : `${m.nome} ativado.`)
+      toast.success('Solicitação enviada para aprovação do administrador.')
     } catch {
-      toast.error('Não foi possível alterar o profissional.')
+      toast.error('Não foi possível enviar a solicitação.')
     } finally {
       setSalvando(null)
     }
@@ -151,14 +164,19 @@ export default function EquipePage() {
                     <Badge variant={m.is_active ? 'success' : 'danger'}>
                       {m.is_active ? 'Ativo' : 'Inativo'}
                     </Badge>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      loading={salvando === m.id}
-                      onClick={() => alternar(m)}
-                    >
-                      {m.is_active ? 'Desativar' : 'Ativar'}
-                    </Button>
+                    {m.is_active &&
+                      (pendentes.has(m.id) ? (
+                        <Badge variant="warning">Desativação pendente</Badge>
+                      ) : (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          loading={salvando === m.id}
+                          onClick={() => solicitar(m)}
+                        >
+                          Solicitar desativação
+                        </Button>
+                      ))}
                   </div>
                 </li>
               ))}

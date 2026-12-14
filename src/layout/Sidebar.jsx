@@ -105,6 +105,12 @@ export default function Sidebar({ onNavegar }) {
             <span>Usuários</span>
           </NavLink>
         )}
+        {isAdmin && (
+          <NavLink to="/admin/solicitacoes" className={linkClass} onClick={onNavegar}>
+            <IconUsuarios size={20} />
+            <span>Solicitações</span>
+          </NavLink>
+        )}
       </nav>
 
       <div className={styles.userArea} ref={userRef}>

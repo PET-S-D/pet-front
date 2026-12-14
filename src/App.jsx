@@ -11,6 +11,7 @@ import CasoDetailPage from './pages/casos/CasoDetailPage'
 import NovoCasoPage from './pages/casos/NovoCasoPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import UsersPage from './pages/admin/Users/UsersPage'
+import SolicitacoesPage from './pages/admin/Solicitacoes/SolicitacoesPage'
 import NotificacoesPage from './pages/notificacoes/NotificacoesPage'
 import UnidadesPage from './pages/unidades/UnidadesPage'
 import HorariosPage from './pages/horarios/HorariosPage'
@@ -123,6 +124,14 @@ export default function App() {
             element={
               <PrivateRoute>
                 <UsersPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/solicitacoes"
+            element={
+              <PrivateRoute>
+                <SolicitacoesPage />
               </PrivateRoute>
             }
           />

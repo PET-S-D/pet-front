@@ -59,6 +59,23 @@ export function cadastrarMembro({ first_name, last_name, email, senha }) {
   return api.post('/auth/equipe/', { first_name, last_name, email, senha })
 }
 
+/** Gestor solicita a desativação de um profissional (admin aprova). */
+export function solicitarDesativacao(usuario, motivo = '') {
+  return api.post('/auth/solicitacoes-desativacao/', { usuario, motivo })
+}
+
+/** Lista solicitações de desativação (admin: pendentes; gestor: as próprias). */
+export function listSolicitacoes(status) {
+  const params = {}
+  if (status) params.status = status
+  return api.get('/auth/solicitacoes-desativacao/', { params })
+}
+
+/** Admin decide uma solicitação: acao = 'aceitar' | 'recusar'. */
+export function decidirSolicitacao(id, acao, motivo = '') {
+  return api.post(`/auth/solicitacoes-desativacao/${id}/decidir/`, { acao, motivo })
+}
+
 /** Faz upload do mapa de cobertura (imagem) de uma unidade. */
 export function enviarMapaCobertura(id, arquivo) {
   const fd = new FormData()
