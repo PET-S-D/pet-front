@@ -5,12 +5,18 @@ import {
 } from '../../../services/unidadesService'
 import { useToast } from '../../../contexts/ToastContext'
 import {
+  Badge,
   Button,
   Card,
   CardBody,
   CardHeader,
   EmptyState,
 } from '../../../components/ui'
+
+const TIPO = {
+  DESATIVACAO: { rotulo: 'Desativação', variant: 'danger' },
+  CADASTRO: { rotulo: 'Cadastro', variant: 'info' },
+}
 import styles from './SolicitacoesPage.module.css'
 
 function dataHora(iso) {
@@ -82,8 +88,16 @@ export default function SolicitacoesPage() {
               {itens.map((s) => (
                 <li key={s.id} className={styles.item}>
                   <div className={styles.info}>
-                    <span className={styles.nome}>{s.alvo_nome}</span>
+                    <span className={styles.nome}>
+                      <Badge variant={(TIPO[s.tipo] || {}).variant || 'neutral'}>
+                        {(TIPO[s.tipo] || {}).rotulo || s.tipo}
+                      </Badge>{' '}
+                      {s.alvo_nome}
+                    </span>
                     <span className={styles.meta}>
+                      {s.tipo === 'CADASTRO' && s.alvo_email
+                        ? `${s.alvo_email} · `
+                        : ''}
                       {s.unidade_nome} · solicitado por {s.solicitante_nome} ·{' '}
                       {dataHora(s.created_at)}
                     </span>
