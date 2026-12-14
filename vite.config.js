@@ -80,6 +80,16 @@ export default defineConfig({
   test: {
     projects: [
       {
+        // Testes unitários de funções puras (utils/serviços) — ambiente node,
+        // rápidos e sem browser. Rodados no CI via `npm run test:unit`.
+        extends: true,
+        test: {
+          name: 'unit',
+          environment: 'node',
+          include: ['src/**/*.test.{js,jsx}'],
+        },
+      },
+      {
         extends: true,
         plugins: [
           // The plugin will run tests for the stories defined in your Storybook config

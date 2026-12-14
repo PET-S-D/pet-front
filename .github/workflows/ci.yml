@@ -26,6 +26,9 @@ jobs:
       - name: Verificar lint (ESLint)
         run: npm run lint
 
+      - name: Testes unitários (Vitest)
+        run: npm run test:unit
+
       - name: Build de produção
         run: npm run build
 
