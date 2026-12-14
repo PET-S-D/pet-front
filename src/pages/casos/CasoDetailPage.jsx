@@ -252,8 +252,12 @@ export default function CasoDetailPage() {
     setMudandoResp(true)
     try {
       const { data } = await alocarCaso(id, usuarioId)
-      setCaso(data)
-      toast.success('Médico alocado ao caso.')
+      if (data?.status === 'PENDENTE') {
+        toast.success('Solicitação de alocação enviada para aprovação do admin.')
+      } else {
+        setCaso(data)
+        toast.success('Médico alocado ao caso.')
+      }
     } catch {
       toast.error('Não foi possível alocar.')
     } finally {
