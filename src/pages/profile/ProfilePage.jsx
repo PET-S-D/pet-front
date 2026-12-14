@@ -6,6 +6,7 @@ import {
   getGoogleAuthUrl,
   disconnectGoogle,
 } from '../../services/googleService'
+import { setup2fa, confirm2fa, disable2fa } from '../../services/twoFactorService'
 import {
   Badge,
   Button,
@@ -85,6 +86,56 @@ export default function ProfilePage() {
   const perfilLabel = PERFIL_LABELS[user?.perfil] || user?.perfil
   const perfilVariant = PERFIL_VARIANT[user?.perfil] || 'neutral'
   const unidadeNome = user?.unidade_detail?.nome
+
+  // 2FA (TOTP) — admin/gestor
+  const pode2fa = user?.perfil === 'ADMIN' || user?.perfil === 'GESTOR'
+  const [otpAtivo, setOtpAtivo] = useState(!!user?.otp_enabled)
+  const [otpSetup, setOtpSetup] = useState(null) // {secret, otpauth_uri}
+  const [otpCodigo, setOtpCodigo] = useState('')
+  const [otpBusy, setOtpBusy] = useState(false)
+  const [otpError, setOtpError] = useState('')
+
+  const iniciarSetup2fa = async () => {
+    setOtpBusy(true)
+    setOtpError('')
+    try {
+      const { data } = await setup2fa()
+      setOtpSetup(data)
+    } catch {
+      setOtpError('Não foi possível iniciar a configuração do 2FA.')
+    } finally {
+      setOtpBusy(false)
+    }
+  }
+
+  const confirmar2fa = async () => {
+    setOtpBusy(true)
+    setOtpError('')
+    try {
+      await confirm2fa(otpCodigo)
+      setOtpAtivo(true)
+      setOtpSetup(null)
+      setOtpCodigo('')
+    } catch {
+      setOtpError('Código inválido. Tente novamente.')
+    } finally {
+      setOtpBusy(false)
+    }
+  }
+
+  const desativar2fa = async () => {
+    setOtpBusy(true)
+    setOtpError('')
+    try {
+      await disable2fa(otpCodigo)
+      setOtpAtivo(false)
+      setOtpCodigo('')
+    } catch {
+      setOtpError('Código inválido. Informe um código válido para desativar.')
+    } finally {
+      setOtpBusy(false)
+    }
+  }
 
   // Integração com Google Calendar
   const [googleStatus, setGoogleStatus] = useState(null)
@@ -169,6 +220,96 @@ export default function ProfilePage() {
           </dl>
         </CardBody>
       </Card>
+
+      {pode2fa && (
+        <Card>
+          <CardHeader title="Verificação em duas etapas (2FA)" />
+          <CardBody>
+            <p className={styles.sectionHint}>
+              Protege contas de gestão com um código de uso único do seu
+              aplicativo autenticador (Google Authenticator, Authy, etc.).
+            </p>
+
+            {otpAtivo ? (
+              <>
+                <p>
+                  Status: <Badge variant="success">Ativo</Badge>
+                </p>
+                <label htmlFor="otp-off" className={styles.toggleTitulo}>
+                  Código do autenticador para desativar
+                </label>
+                <input
+                  id="otp-off"
+                  className={styles.otpInput}
+                  value={otpCodigo}
+                  onChange={(e) => setOtpCodigo(e.target.value)}
+                  inputMode="numeric"
+                  placeholder="000000"
+                />
+                <Button
+                  variant="ghost"
+                  onClick={desativar2fa}
+                  loading={otpBusy}
+                  disabled={!otpCodigo}
+                >
+                  Desativar 2FA
+                </Button>
+              </>
+            ) : otpSetup ? (
+              <>
+                <p className={styles.sectionHint}>
+                  Escaneie o QR no app ou cadastre a chave manual e digite o
+                  código gerado para confirmar.
+                </p>
+                <p className={styles.otpUri}>
+                  <strong>Chave:</strong> {otpSetup.secret}
+                </p>
+                <p className={styles.otpUri}>
+                  <strong>URI:</strong> {otpSetup.otpauth_uri}
+                </p>
+                <label htmlFor="otp-on" className={styles.toggleTitulo}>
+                  Código do autenticador
+                </label>
+                <input
+                  id="otp-on"
+                  className={styles.otpInput}
+                  value={otpCodigo}
+                  onChange={(e) => setOtpCodigo(e.target.value)}
+                  inputMode="numeric"
+                  placeholder="000000"
+                />
+                <Button
+                  variant="primary"
+                  onClick={confirmar2fa}
+                  loading={otpBusy}
+                  disabled={!otpCodigo}
+                >
+                  Confirmar e ativar
+                </Button>
+              </>
+            ) : (
+              <>
+                <p>
+                  Status: <Badge variant="neutral">Inativo</Badge>
+                </p>
+                <Button
+                  variant="primary"
+                  onClick={iniciarSetup2fa}
+                  loading={otpBusy}
+                >
+                  Ativar 2FA
+                </Button>
+              </>
+            )}
+
+            {otpError && (
+              <p className={styles.sectionErro} role="alert">
+                {otpError}
+              </p>
+            )}
+          </CardBody>
+        </Card>
+      )}
 
       <Card>
         <CardHeader title="Acessibilidade" />
