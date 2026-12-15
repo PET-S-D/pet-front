@@ -115,6 +115,20 @@
   opacity: 1;
 }
 
+.statCardLink {
+  cursor: pointer;
+}
+
+.statCardLink:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.08));
+}
+
+.statCardLink:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
 .statValue {
   display: block;
   font-size: var(--font-size-3xl);
