@@ -244,6 +244,8 @@ export default function ProfilePage() {
                   value={otpCodigo}
                   onChange={(e) => setOtpCodigo(e.target.value)}
                   inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
                   placeholder="000000"
                 />
                 <Button
@@ -258,8 +260,8 @@ export default function ProfilePage() {
             ) : otpSetup ? (
               <>
                 <p className={styles.sectionHint}>
-                  Escaneie o QR no app ou cadastre a chave manual e digite o
-                  código gerado para confirmar.
+                  Cadastre a chave abaixo no seu app autenticador (Google
+                  Authenticator, Authy…) e digite o código gerado para confirmar.
                 </p>
                 <p className={styles.otpUri}>
                   <strong>Chave:</strong> {otpSetup.secret}
@@ -276,6 +278,8 @@ export default function ProfilePage() {
                   value={otpCodigo}
                   onChange={(e) => setOtpCodigo(e.target.value)}
                   inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
                   placeholder="000000"
                 />
                 <Button
