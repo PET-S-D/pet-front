@@ -24,6 +24,11 @@ describe('casosService', () => {
     get.mockClear()
     listCasos({})
     expect(get).toHaveBeenCalledWith('/casos/', { params: { page: 1 } })
+    get.mockClear()
+    listCasos({ desfecho: 'RESOLVIDO_APS' })
+    expect(get).toHaveBeenCalledWith('/casos/', {
+      params: { page: 1, desfecho: 'RESOLVIDO_APS' },
+    })
   })
 
   it('transicionarCaso espalha os campos extra da devolutiva', () => {
