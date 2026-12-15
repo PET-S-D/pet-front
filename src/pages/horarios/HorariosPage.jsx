@@ -10,16 +10,12 @@ import {
 } from '../../components/ui'
 import DisponibilidadeEditor from '../../components/DisponibilidadeEditor'
 import { formatarCpf } from '../../utils/cpf'
+import { formatarDataHora } from '../../utils/data'
 import styles from './HorariosPage.module.css'
 
 /** Data de hoje no formato YYYY-MM-DD (filtro padrão "a partir de hoje"). */
 function hojeISO() {
   return new Date().toISOString().slice(0, 10)
-}
-
-function formatarDataHora(iso) {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleString('pt-BR')
 }
 
 const MODALIDADE = {

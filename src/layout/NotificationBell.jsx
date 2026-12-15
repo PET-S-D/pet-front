@@ -7,14 +7,10 @@ import {
   textoNotificacao,
 } from '../services/notificacoesService'
 import { IconNotificacoes } from '../components/icons'
+import { formatarDataHora } from '../utils/data'
 import styles from './NotificationBell.module.css'
 
 const POLL_MS = 30000
-
-function formatarData(iso) {
-  if (!iso) return ''
-  return new Date(iso).toLocaleString('pt-BR')
-}
 
 /**
  * Sino de notificações no topo (S4-04). Mostra a contagem de não lidas,
@@ -136,7 +132,7 @@ export default function NotificationBell() {
                     onClick={() => abrirNotificacao(n)}
                   >
                     <span className={styles.itemTexto}>{textoNotificacao(n)}</span>
-                    <span className={styles.itemData}>{formatarData(n.created_at)}</span>
+                    <span className={styles.itemData}>{formatarDataHora(n.created_at, '')}</span>
                   </button>
                 </li>
               ))}

@@ -7,12 +7,8 @@ import {
   textoNotificacao,
 } from '../../services/notificacoesService'
 import { Button, Card, CardBody, CardHeader, EmptyState } from '../../components/ui'
+import { formatarDataHora } from '../../utils/data'
 import styles from './NotificacoesPage.module.css'
-
-function formatarData(iso) {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleString('pt-BR')
-}
 
 // Opções do filtro lida/não lida. `lida` é o valor enviado ao serviço.
 const FILTROS = [
@@ -156,7 +152,7 @@ export default function NotificacoesPage() {
                     <span className={styles.itemDot} aria-hidden="true" data-lida={n.lida} />
                     <span className={styles.itemConteudo}>
                       <span className={styles.itemTexto}>{textoNotificacao(n)}</span>
-                      <span className={styles.itemData}>{formatarData(n.created_at)}</span>
+                      <span className={styles.itemData}>{formatarDataHora(n.created_at)}</span>
                     </span>
                     {!n.lida && <span className={styles.itemTag}>Não lida</span>}
                   </button>
