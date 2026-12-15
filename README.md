@@ -34,16 +34,22 @@ a experiência de uso — casos, chat, agenda, unidades e relatórios — pensad
 - **Dashboard** com reuniões do dia/semana e pendências priorizadas
 - **Detalhe do caso**: discussão, linha do tempo, chat em tempo real, anexos,
   resumo automático e reuniões
-- **Horários**: disponibilidade semanal + agenda de reuniões
+- **Encerramento com devolutiva à APS** (conduta, plano, sinais de alerta) e
+  **desfecho** do caso
+- **Agenda**: disponibilidade semanal + agenda de reuniões
 - **Unidades**: diretório agrupado por território, com mapa de cobertura por USF
-- **Relatórios** (gestão): gráficos + heatmap de carga por unidade
+- **Equipe** (gestor): cadastro/desativação/realocação com aprovação do admin
+- **Solicitações** (admin): fila de aprovação das ações do gestor
+- **Auditoria por paciente** (gestor/admin): quem acessou os casos de um CPF
+- **Relatórios** (gestão): gráficos, heatmap de carga + **resolutividade na APS**
+- **2FA (TOTP)** no login e no perfil (gestor/admin)
 - **Responsivo/mobile-first** e **PWA** (instalável)
 
 ## 🛠️ Stack
 
 React 19 · Vite 8 · React Router 7 · CSS Modules + design tokens · Recharts ·
-Leaflet · PWA (vite-plugin-pwa) · Storybook 10 · ESLint + Prettier · Playwright
-(e2e + a11y com axe-core)
+Leaflet · PWA (vite-plugin-pwa) · Storybook 10 · ESLint + Prettier · Vitest
+(unitários) · Playwright (e2e + a11y com axe-core) · Sentry (observabilidade)
 
 ## 🚀 Configuração local
 
@@ -62,10 +68,13 @@ Outros scripts:
 
 ```bash
 npm run lint              # ESLint
+npm run test:unit         # testes unitários (Vitest)
 npm run build             # build de produção (dist/)
 npm run storybook         # catálogo de componentes (http://localhost:6006)
 npx playwright test       # testes e2e + acessibilidade
 ```
+
+Observabilidade opcional: defina `VITE_SENTRY_DSN` para ativar o Sentry.
 
 Com **Docker** (hot-reload): `docker compose up app-dev` →
 `http://localhost:5173`. Detalhes em [DOCKER_MANUAL.md](DOCKER_MANUAL.md).
@@ -89,7 +98,10 @@ Roda em push e PR para `main` e `develop`:
 | Job | Ferramenta |
 |-----|-----------|
 | Lint | `eslint` |
+| Testes unitários | `vitest run` |
 | Build | `vite build` |
+| Storybook | `build-storybook` |
+| E2E | `playwright test` |
 
 ## 📦 Repositórios
 
