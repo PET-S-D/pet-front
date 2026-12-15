@@ -23,6 +23,7 @@ import {
 import {
   listReunioes,
   cancelarReuniao,
+  baixarIcsReuniao,
 } from '../../services/reunioesService'
 import {
   Badge,
@@ -414,6 +415,20 @@ export default function CasoDetailPage() {
   async function handleReuniaoAgendada() {
     setAgendarAberto(false)
     await Promise.all([recarregarReunioes(), recarregarCaso()])
+  }
+
+  async function handleBaixarIcs(reuniaoId) {
+    try {
+      const { data } = await baixarIcsReuniao(reuniaoId)
+      const url = URL.createObjectURL(data)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `reuniao-${reuniaoId}.ics`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      toast.error('Não foi possível baixar o arquivo da agenda.')
+    }
   }
 
   async function handleCancelarReuniao(reuniaoId) {
@@ -1253,16 +1268,26 @@ export default function CasoDetailPage() {
                         </span>
                       )}
                     </div>
-                    {user?.id === r.criado_por && (
+                    <div className={styles.reuniaoAcoes}>
                       <Button
-                        variant="danger"
+                        variant="ghost"
                         size="sm"
-                        loading={cancelando === r.id}
-                        onClick={() => handleCancelarReuniao(r.id)}
+                        onClick={() => handleBaixarIcs(r.id)}
+                        title="Adicionar à agenda (.ics)"
                       >
-                        Cancelar
+                        Agenda
                       </Button>
-                    )}
+                      {user?.id === r.criado_por && (
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          loading={cancelando === r.id}
+                          onClick={() => handleCancelarReuniao(r.id)}
+                        >
+                          Cancelar
+                        </Button>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
