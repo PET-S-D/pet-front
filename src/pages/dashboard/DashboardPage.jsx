@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import {
@@ -65,6 +65,9 @@ export default function DashboardPage() {
   const { user } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  // Drill-down vindo dos Relatórios: /dashboard?desfecho=RESOLVIDO_APS
+  const desfechoInicial = searchParams.get('desfecho') || ''
 
   // filters = inputs do form; applied = filtros que disparam fetch
   const ativosInicial = (() => {
@@ -77,12 +80,12 @@ export default function DashboardPage() {
   const [filters, setFilters] = useState({
     search: '',
     estado: '',
-    desfecho: '',
+    desfecho: desfechoInicial,
     ativos: ativosInicial,
   })
   const [applied, setApplied] = useState({
     estado: '',
-    desfecho: '',
+    desfecho: desfechoInicial,
     ativos: ativosInicial,
   })
   const [search, setSearch] = useState('')

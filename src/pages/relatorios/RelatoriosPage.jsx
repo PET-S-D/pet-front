@@ -338,12 +338,18 @@ export default function RelatoriosPage() {
                   <StatCard
                     label="Resolvidos na APS"
                     valor={resumo.resolutividade.resolvido_aps}
+                    onClick={() => navigate('/dashboard?desfecho=RESOLVIDO_APS')}
                   />
                   <StatCard
                     label="Encaminhados"
                     valor={resumo.resolutividade.encaminhado}
+                    onClick={() => navigate('/dashboard?desfecho=ENCAMINHADO')}
                   />
-                  <StatCard label="Outro" valor={resumo.resolutividade.outro} />
+                  <StatCard
+                    label="Outro"
+                    valor={resumo.resolutividade.outro}
+                    onClick={() => navigate('/dashboard?desfecho=OUTRO')}
+                  />
                   <StatCard
                     label="Sem desfecho registrado"
                     valor={resumo.resolutividade.sem_registro}
@@ -625,9 +631,26 @@ export default function RelatoriosPage() {
   )
 }
 
-function StatCard({ label, valor }) {
+function StatCard({ label, valor, onClick }) {
+  const interativo = typeof onClick === 'function'
   return (
-    <Card className={styles.statCard}>
+    <Card
+      className={`${styles.statCard}${interativo ? ' ' + styles.statCardLink : ''}`}
+      onClick={onClick}
+      role={interativo ? 'button' : undefined}
+      tabIndex={interativo ? 0 : undefined}
+      onKeyDown={
+        interativo
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onClick()
+              }
+            }
+          : undefined
+      }
+      title={interativo ? 'Ver casos com este desfecho' : undefined}
+    >
       <CardBody>
         <span className={styles.statValue}>{valor}</span>
         <span className={styles.statLabel}>{label}</span>
@@ -639,4 +662,5 @@ function StatCard({ label, valor }) {
 StatCard.propTypes = {
   label: PropTypes.string.isRequired,
   valor: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
+  onClick: PropTypes.func,
 }
