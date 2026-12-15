@@ -7,6 +7,7 @@ import {
   disconnectGoogle,
 } from '../../services/googleService'
 import { setup2fa, confirm2fa, disable2fa } from '../../services/twoFactorService'
+import { atualizarPreferencias } from '../../services/preferenciasService'
 import {
   Badge,
   Button,
@@ -54,7 +55,23 @@ function lerContrastePreferencia() {
 }
 
 export default function ProfilePage() {
-  const { user } = useAuth()
+  const { user, setUser } = useAuth()
+  const [receberEmails, setReceberEmails] = useState(!!user?.receber_emails)
+  const [emailBusy, setEmailBusy] = useState(false)
+
+  const alternarEmails = async (valor) => {
+    setEmailBusy(true)
+    setReceberEmails(valor) // otimista
+    try {
+      const { data } = await atualizarPreferencias({ receber_emails: valor })
+      setReceberEmails(!!data.receber_emails)
+      setUser?.(data)
+    } catch {
+      setReceberEmails(!valor) // rollback
+    } finally {
+      setEmailBusy(false)
+    }
+  }
 
   // Alto contraste (S10-06): estado inicial via lazy init (sem setState em
   // efeito). O toggle escreve no localStorage e no <html> imediatamente.
@@ -332,6 +349,35 @@ export default function ProfilePage() {
           </CardBody>
         </Card>
       )}
+
+      <Card>
+        <CardHeader title="Notificações" />
+        <CardBody>
+          <div className={styles.toggleRow}>
+            <label htmlFor="toggle-emails" className={styles.toggleTexto}>
+              <span className={styles.toggleTitulo}>Receber e-mails</span>
+              <span className={styles.toggleDescricao}>
+                Avisos de casos, reuniões e decisões no seu e-mail. Os detalhes
+                do paciente ficam só na plataforma.
+              </span>
+            </label>
+            <button
+              id="toggle-emails"
+              type="button"
+              role="switch"
+              aria-checked={receberEmails}
+              disabled={emailBusy}
+              className={`${styles.switch} ${receberEmails ? styles.switchOn : ''}`}
+              onClick={() => alternarEmails(!receberEmails)}
+            >
+              <span className={styles.switchKnob} aria-hidden="true" />
+              <span className={styles.switchEstado}>
+                {receberEmails ? 'Ativado' : 'Desativado'}
+              </span>
+            </button>
+          </div>
+        </CardBody>
+      </Card>
 
       <Card>
         <CardHeader title="Acessibilidade" />
