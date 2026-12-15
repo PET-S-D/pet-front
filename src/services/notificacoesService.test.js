@@ -47,6 +47,15 @@ describe('textoNotificacao', () => {
     expect(txt).toContain('10/03/2026')
   })
 
+  it('REUNIAO_CANCELADA mostra data/hora', () => {
+    const txt = textoNotificacao({
+      tipo: 'REUNIAO_CANCELADA',
+      payload: { data_hora: '2026-03-10T14:30:00-03:00' },
+    })
+    expect(txt).toContain('foi cancelada')
+    expect(txt).toContain('10/03/2026')
+  })
+
   it('tipo desconhecido tem fallback', () => {
     expect(textoNotificacao({ tipo: 'XPTO' })).toBe('Você tem uma nova notificação.')
   })
