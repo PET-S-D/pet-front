@@ -26,6 +26,11 @@ export function cancelarReuniao(id) {
   return api.delete(`/reunioes/${id}/`)
 }
 
+/** Baixa o .ics da reunião (adicionar à agenda pessoal). */
+export function baixarIcsReuniao(id) {
+  return api.get(`/reunioes/${id}/ics/`, { responseType: 'blob' })
+}
+
 /** Sugestões de horário ideal p/ o caso (fase 2): slots livres comuns. */
 export function getSugestoesHorario(caso, duracao) {
   return api.get('/reunioes/sugestoes/', { params: { caso, duracao } })

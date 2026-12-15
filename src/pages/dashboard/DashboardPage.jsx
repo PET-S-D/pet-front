@@ -8,7 +8,7 @@ import {
   PRIORIDADE,
   SLA,
 } from '../../services/casosService'
-import { listReunioes } from '../../services/reunioesService'
+import { listReunioes, baixarIcsReuniao } from '../../services/reunioesService'
 import {
   getResumo as getRelatorioResumo,
   getCargaUnidades,
@@ -167,6 +167,20 @@ export default function DashboardPage() {
     )
   }, [casos, search])
 
+  async function baixarIcs(id) {
+    try {
+      const { data } = await baixarIcsReuniao(id)
+      const url = URL.createObjectURL(data)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `reuniao-${id}.ics`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      // download opcional; falha silenciosa não quebra a agenda
+    }
+  }
+
   function handleFilterChange(e) {
     const { name, type, value, checked } = e.target
     setFilters((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }))
@@ -291,6 +305,14 @@ export default function DashboardPage() {
                         {r.duracao_minutos} min · {mod.rotulo}
                       </span>
                     </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => baixarIcs(r.id)}
+                      title="Adicionar à agenda (.ics)"
+                    >
+                      Agenda
+                    </Button>
                     <Button
                       variant="secondary"
                       size="sm"
