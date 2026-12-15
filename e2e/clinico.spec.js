@@ -322,4 +322,33 @@ test.describe('Fluxos clínicos', () => {
       page.getByRole('button', { name: 'Assumir caso' })
     ).toBeVisible()
   })
+
+  test('APS criadora envia complemento e retoma a discussão', async ({ page }) => {
+    // Usuária APS que é a criadora do caso (id = caso.criador).
+    const estado = await mock(page, usuario('APS', { id: 99 }))
+    estado.caso = {
+      ...estado.caso,
+      estado: 'AGUARDANDO_COMPLEMENTO',
+      estado_display: 'Aguardando complemento',
+    }
+    await page.route('**/api/casos/*/transicao/', (route) => {
+      estado.transicaoBody = JSON.parse(route.request().postData() || '{}')
+      return json(route, {
+        ...estado.caso,
+        estado: 'EM_DISCUSSAO',
+        estado_display: 'Em discussão',
+      })
+    })
+
+    await login(page)
+    await page.goto('/casos/42')
+    await expect(page.getByRole('heading', { name: 'Caso #42' })).toBeVisible()
+
+    await page
+      .getByRole('button', { name: 'Enviar complemento e retomar' })
+      .click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
+
+    await expect.poll(() => estado.transicaoBody?.estado).toBe('EM_DISCUSSAO')
+  })
 })
