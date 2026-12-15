@@ -258,6 +258,7 @@ export default function AgendarReuniaoModal({ open, onClose, casoId, onSuccess }
               name="data_hora"
               value={form.data_hora}
               onChange={handleChange}
+              min={paraInputLocal(new Date().toISOString())}
               className={styles.input}
             />
             {fieldError && (
