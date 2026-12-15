@@ -1,5 +1,8 @@
 import { useState } from 'react'
-import { getAcessosPaciente } from '../../../services/casosService'
+import {
+  getAcessosPaciente,
+  exportAcessosPacienteCsv,
+} from '../../../services/casosService'
 import { useToast } from '../../../contexts/ToastContext'
 import {
   Badge,
@@ -48,6 +51,20 @@ export default function AuditoriaPacientePage() {
     }
   }
 
+  async function exportarCsv() {
+    try {
+      const { data } = await exportAcessosPacienteCsv(resultado.cpf)
+      const url = URL.createObjectURL(data)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `acessos-${resultado.cpf}.csv`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      toast.error('Não foi possível exportar o CSV.')
+    }
+  }
+
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Auditoria de acessos por paciente</h1>
@@ -78,6 +95,13 @@ export default function AuditoriaPacientePage() {
         <Card>
           <CardHeader
             title={`Acessos — CPF ${resultado.cpf} (${resultado.casos} caso(s))`}
+            action={
+              resultado.acessos.length > 0 && (
+                <Button variant="secondary" size="sm" onClick={exportarCsv}>
+                  Exportar CSV
+                </Button>
+              )
+            }
           />
           <CardBody>
             {resultado.acessos.length === 0 ? (

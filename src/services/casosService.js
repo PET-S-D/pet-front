@@ -75,6 +75,14 @@ export function getAcessosPaciente(cpf) {
   return api.get('/casos/acessos-paciente/', { params: { cpf } })
 }
 
+/** Baixa o CSV da auditoria de acessos de um paciente (blob). */
+export function exportAcessosPacienteCsv(cpf) {
+  return api.get('/casos/acessos-paciente/', {
+    params: { cpf, formato: 'csv' },
+    responseType: 'blob',
+  })
+}
+
 /** Especialista do destino assume a condução do caso. */
 export function assumirCaso(id) {
   return api.post(`/casos/${id}/assumir/`)
