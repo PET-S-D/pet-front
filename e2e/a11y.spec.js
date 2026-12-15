@@ -49,6 +49,9 @@ async function mock(page) {
     json(route, paginado([]))
   )
   await page.route('**/api/casos/painel/**', (route) => json(route, []))
+  await page.route('**/api/google/status/**', (route) =>
+    json(route, { habilitado: false, conectado: false })
+  )
   await page.route('**/api/relatorios/resumo/**', (route) =>
     json(route, {
       total: 0,
@@ -126,6 +129,28 @@ test.describe('Acessibilidade (axe-core)', () => {
     await page.goto('/relatorios')
     await expect(
       page.getByRole('heading', { name: 'Relatórios', level: 1 })
+    ).toBeVisible()
+    const graves = await analisar(page)
+    expect(graves, JSON.stringify(graves, null, 2)).toEqual([])
+  })
+
+  test('meu perfil sem violações serious/critical', async ({ page }) => {
+    await mock(page)
+    await login(page)
+    await page.goto('/perfil')
+    await expect(
+      page.getByRole('heading', { name: 'Meu perfil', level: 1 })
+    ).toBeVisible()
+    const graves = await analisar(page)
+    expect(graves, JSON.stringify(graves, null, 2)).toEqual([])
+  })
+
+  test('notificações sem violações serious/critical', async ({ page }) => {
+    await mock(page)
+    await login(page)
+    await page.goto('/notificacoes')
+    await expect(
+      page.getByRole('heading', { name: 'Notificações', level: 1 })
     ).toBeVisible()
     const graves = await analisar(page)
     expect(graves, JSON.stringify(graves, null, 2)).toEqual([])
