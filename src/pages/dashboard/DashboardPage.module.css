@@ -472,3 +472,12 @@
   letter-spacing: 0.04em;
   color: var(--color-gray-500);
 }
+
+.ativosToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--color-text-muted, #475569);
+  white-space: nowrap;
+}

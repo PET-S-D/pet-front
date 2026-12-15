@@ -65,8 +65,8 @@ export default function DashboardPage() {
   const navigate = useNavigate()
 
   // filters = inputs do form; applied = filtros que disparam fetch
-  const [filters, setFilters] = useState({ search: '', estado: '' })
-  const [applied, setApplied] = useState({ estado: '' })
+  const [filters, setFilters] = useState({ search: '', estado: '', ativos: false })
+  const [applied, setApplied] = useState({ estado: '', ativos: false })
   const [search, setSearch] = useState('')
 
   const [casos, setCasos] = useState([])
@@ -133,7 +133,11 @@ export default function DashboardPage() {
       setLoading(true)
       setError('')
       try {
-        const { data } = await listCasos({ estado: applied.estado, page })
+        const { data } = await listCasos({
+          estado: applied.estado,
+          ativos: applied.ativos,
+          page,
+        })
         setCasos(data.results ?? [])
         const pageSize = data.results?.length || 20
         const totalPages = Math.ceil((data.count ?? 0) / pageSize) || 1
@@ -164,13 +168,15 @@ export default function DashboardPage() {
   }, [casos, search])
 
   function handleFilterChange(e) {
-    setFilters((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+    const { name, type, value, checked } = e.target
+    setFilters((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }))
   }
 
   function handleFilterSubmit(e) {
     e.preventDefault()
     setSearch(filters.search)
-    setApplied({ estado: filters.estado }) // dispara fetch via useCallback
+    // dispara fetch via useCallback
+    setApplied({ estado: filters.estado, ativos: filters.ativos })
   }
 
   return (
@@ -361,6 +367,17 @@ export default function DashboardPage() {
                 </option>
               ))}
             </select>
+            {ehGestor && (
+              <label className={styles.ativosToggle}>
+                <input
+                  type="checkbox"
+                  name="ativos"
+                  checked={filters.ativos}
+                  onChange={handleFilterChange}
+                />
+                Somente ativos
+              </label>
+            )}
             <Button type="submit" variant="secondary" size="md">
               Filtrar
             </Button>
