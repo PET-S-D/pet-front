@@ -56,6 +56,10 @@ export function textoNotificacao({ tipo, payload = {} }) {
       return `Lembrete: você tem uma reunião de matriciamento em ${formatarDataHora(
         payload.data_hora
       )}.`
+    case 'REUNIAO_CANCELADA':
+      return `A reunião de matriciamento de ${formatarDataHora(
+        payload.data_hora
+      )} foi cancelada.`
     case 'DECISAO_DESATIVACAO': {
       const alvo = payload.alvo_nome || 'o profissional'
       const dec = payload.status === 'ACEITA' ? 'aceita' : 'recusada'
