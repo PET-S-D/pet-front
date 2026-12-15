@@ -152,6 +152,37 @@ export default function RelatoriosPage() {
     }))
   }, [resumo])
 
+  const dadosResolutividade = useMemo(() => {
+    const r = resumo?.resolutividade
+    if (!r) return []
+    return [
+      {
+        chave: 'resolvido_aps',
+        nome: 'Resolvidos na APS',
+        total: r.resolvido_aps ?? 0,
+        cor: corToken('--color-success-500', '#22c55e'),
+      },
+      {
+        chave: 'encaminhado',
+        nome: 'Encaminhados',
+        total: r.encaminhado ?? 0,
+        cor: corToken('--color-primary-500', '#2563eb'),
+      },
+      {
+        chave: 'outro',
+        nome: 'Outro',
+        total: r.outro ?? 0,
+        cor: corToken('--color-gray-400', '#94a3b8'),
+      },
+      {
+        chave: 'sem_registro',
+        nome: 'Sem desfecho',
+        total: r.sem_registro ?? 0,
+        cor: corToken('--color-warning-500', '#f59e0b'),
+      },
+    ]
+  }, [resumo])
+
   const dadosTemporais = useMemo(() => {
     if (!temporal?.meses) return []
     return temporal.meses.map((m) => ({
@@ -318,6 +349,43 @@ export default function RelatoriosPage() {
                     valor={resumo.resolutividade.sem_registro}
                   />
                 </div>
+                {dadosResolutividade.some((d) => d.total > 0) && (
+                  <div className={styles.chartWrapper}>
+                    <ResponsiveContainer width="100%" height={240}>
+                      <BarChart
+                        data={dadosResolutividade}
+                        margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke={corToken('--color-gray-200', '#e2e8f0')}
+                        />
+                        <XAxis
+                          dataKey="nome"
+                          tick={{
+                            fontSize: 12,
+                            fill: corToken('--color-gray-500', '#64748b'),
+                          }}
+                          interval={0}
+                          height={40}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          tick={{
+                            fontSize: 12,
+                            fill: corToken('--color-gray-500', '#64748b'),
+                          }}
+                        />
+                        <Tooltip />
+                        <Bar dataKey="total" name="Casos" radius={[4, 4, 0, 0]}>
+                          {dadosResolutividade.map((d) => (
+                            <Cell key={d.chave} fill={d.cor} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
                 <p className={styles.pageSub}>
                   A taxa de resolutividade considera apenas casos com desfecho
                   clínico definido (resolvido na APS ÷ resolvidos + encaminhados).
