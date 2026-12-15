@@ -65,8 +65,19 @@ export default function DashboardPage() {
   const navigate = useNavigate()
 
   // filters = inputs do form; applied = filtros que disparam fetch
-  const [filters, setFilters] = useState({ search: '', estado: '', ativos: false })
-  const [applied, setApplied] = useState({ estado: '', ativos: false })
+  const ativosInicial = (() => {
+    try {
+      return localStorage.getItem('dashboard.ativos') === 'true'
+    } catch {
+      return false
+    }
+  })()
+  const [filters, setFilters] = useState({
+    search: '',
+    estado: '',
+    ativos: ativosInicial,
+  })
+  const [applied, setApplied] = useState({ estado: '', ativos: ativosInicial })
   const [search, setSearch] = useState('')
 
   const [casos, setCasos] = useState([])
@@ -191,6 +202,11 @@ export default function DashboardPage() {
     setSearch(filters.search)
     // dispara fetch via useCallback
     setApplied({ estado: filters.estado, ativos: filters.ativos })
+    try {
+      localStorage.setItem('dashboard.ativos', String(filters.ativos))
+    } catch {
+      // localStorage indisponível (modo privado): ignora a persistência.
+    }
   }
 
   return (
