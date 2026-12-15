@@ -20,7 +20,7 @@
 }
 
 .offline {
-  color: var(--color-warning);
+  color: var(--color-badge-warning-text);
 }
 
 /* Lista de mensagens */
