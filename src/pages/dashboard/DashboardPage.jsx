@@ -15,6 +15,7 @@ import {
   getCargaUnidades,
 } from '../../services/relatoriosService'
 import { formatarCpf } from '../../utils/cpf'
+import { formatarData } from '../../utils/data'
 import {
   Badge,
   Button,
@@ -25,11 +26,6 @@ import {
   Input,
 } from '../../components/ui'
 import styles from './DashboardPage.module.css'
-
-function formatarData(iso) {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('pt-BR')
-}
 
 function isoLocal(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(

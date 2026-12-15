@@ -38,6 +38,7 @@ import CasoChat from './CasoChat'
 import AgendarReuniaoModal from './AgendarReuniaoModal'
 import { IconCasos } from '../../components/icons'
 import { formatarCpf } from '../../utils/cpf'
+import { formatarDataHora } from '../../utils/data'
 import ParticipantesCard from './ParticipantesCard'
 import styles from './CasoDetailPage.module.css'
 
@@ -95,11 +96,6 @@ function ehParticipante(user, caso) {
   const ehEspecialistaDestino =
     user.perfil === 'ESPECIALIZADO' && user.unidade === caso.unidade_destino
   return ehCriador || ehEspecialistaDestino
-}
-
-function formatarDataHora(iso) {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleString('pt-BR')
 }
 
 /** Tamanho de arquivo legível (B / KB / MB). */
