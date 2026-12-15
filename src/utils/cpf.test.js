@@ -17,6 +17,10 @@ describe('formatarCpf', () => {
     expect(formatarCpf('111444777')).toBe('111.444.777')
     expect(formatarCpf('11144477735')).toBe('111.444.777-35')
   })
+
+  it('preserva prontuário anonimizado (não é CPF)', () => {
+    expect(formatarCpf('ANON-123')).toBe('ANON-123')
+  })
 })
 
 describe('cpfValido', () => {

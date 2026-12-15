@@ -7,6 +7,8 @@ export function digitosCpf(valor) {
 
 /** Formata como 000.000.000-00 (parcial enquanto digita). */
 export function formatarCpf(valor) {
+  // Prontuário anonimizado (ex.: "ANON-123") não é CPF: mostra como está.
+  if (/[a-zA-Z]/.test(valor || '')) return valor
   const d = digitosCpf(valor)
   if (d.length <= 3) return d
   if (d.length <= 6) return `${d.slice(0, 3)}.${d.slice(3)}`
