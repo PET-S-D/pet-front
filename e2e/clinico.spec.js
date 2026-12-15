@@ -105,6 +105,18 @@ async function mock(page, me) {
       }
       return json(route, estado.caso)
     }
+    if (method === 'POST' && path.endsWith('/assumir/')) {
+      estado.caso = {
+        ...estado.caso,
+        responsavel: me.id,
+        responsavel_nome: 'Dra Especialista',
+      }
+      return json(route, estado.caso)
+    }
+    if (method === 'POST' && path.endsWith('/liberar/')) {
+      estado.caso = { ...estado.caso, responsavel: null, responsavel_nome: null }
+      return json(route, estado.caso)
+    }
     if (path.endsWith('/comentarios/')) {
       if (method === 'POST') {
         const body = JSON.parse(req.postData() || '{}')
@@ -284,6 +296,30 @@ test.describe('Fluxos clínicos', () => {
     expect(estado.comentarios[0].texto).toContain('reavaliação medicamentosa')
     await expect(
       page.getByText('Sugiro reavaliação medicamentosa.')
+    ).toBeVisible()
+  })
+
+  test('especialista assume e depois libera a condução do caso', async ({
+    page,
+  }) => {
+    await mock(page, usuario('ESPECIALIZADO'))
+    await login(page)
+    await page.goto('/casos/42')
+    await expect(page.getByRole('heading', { name: 'Caso #42' })).toBeVisible()
+    await expect(page.getByText('Sem responsável definido')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Assumir caso' }).click()
+    // Passa a ser o responsável: nome aparece e surge o botão Liberar.
+    await expect(
+      page.getByRole('button', { name: 'Liberar' })
+    ).toBeVisible()
+    await expect(page.getByText('Sem responsável definido')).toBeHidden()
+
+    await page.getByRole('button', { name: 'Liberar' }).click()
+    // Volta a ficar sem responsável e reaparece o botão Assumir.
+    await expect(page.getByText('Sem responsável definido')).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Assumir caso' })
     ).toBeVisible()
   })
 })
