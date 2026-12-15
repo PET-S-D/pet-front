@@ -94,6 +94,7 @@ export default function ProfilePage() {
   const [otpCodigo, setOtpCodigo] = useState('')
   const [otpBusy, setOtpBusy] = useState(false)
   const [otpError, setOtpError] = useState('')
+  const [chaveCopiada, setChaveCopiada] = useState(false)
 
   const iniciarSetup2fa = async () => {
     setOtpBusy(true)
@@ -105,6 +106,16 @@ export default function ProfilePage() {
       setOtpError('Não foi possível iniciar a configuração do 2FA.')
     } finally {
       setOtpBusy(false)
+    }
+  }
+
+  const copiarChave = async () => {
+    try {
+      await navigator.clipboard.writeText(otpSetup.secret)
+      setChaveCopiada(true)
+      setTimeout(() => setChaveCopiada(false), 2000)
+    } catch {
+      // clipboard indisponível: a chave continua visível para digitação manual.
     }
   }
 
@@ -264,7 +275,14 @@ export default function ProfilePage() {
                   Authenticator, Authy…) e digite o código gerado para confirmar.
                 </p>
                 <p className={styles.otpUri}>
-                  <strong>Chave:</strong> {otpSetup.secret}
+                  <strong>Chave:</strong> {otpSetup.secret}{' '}
+                  <button
+                    type="button"
+                    className={styles.copiarChave}
+                    onClick={copiarChave}
+                  >
+                    {chaveCopiada ? 'Copiado!' : 'Copiar'}
+                  </button>
                 </p>
                 <p className={styles.otpUri}>
                   <strong>URI:</strong> {otpSetup.otpauth_uri}
