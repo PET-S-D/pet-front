@@ -38,6 +38,15 @@ describe('textoNotificacao', () => {
     ).toBe('Sua solicitação de alocação de Dr. Luiz foi aprovada.')
   })
 
+  it('REUNIAO_AGENDADA mostra data/hora formatada', () => {
+    const txt = textoNotificacao({
+      tipo: 'REUNIAO_AGENDADA',
+      payload: { data_hora: '2026-03-10T14:30:00-03:00' },
+    })
+    expect(txt).toContain('Reunião de matriciamento agendada para')
+    expect(txt).toContain('10/03/2026')
+  })
+
   it('tipo desconhecido tem fallback', () => {
     expect(textoNotificacao({ tipo: 'XPTO' })).toBe('Você tem uma nova notificação.')
   })

@@ -16,6 +16,20 @@ export function marcarTodasLidas() {
   return api.post('/notificacoes/marcar-todas-lidas/')
 }
 
+/** Data/hora ISO → "DD/MM/AAAA HH:MM" (pt-BR). Vazio se inválida. */
+function formatarDataHora(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
 /** Monta o texto legível de uma notificação a partir do tipo + payload. */
 export function textoNotificacao({ tipo, payload = {} }) {
   const pront = payload.prontuario
@@ -34,6 +48,14 @@ export function textoNotificacao({ tipo, payload = {} }) {
       }`
     case 'CONVIDADO':
       return `Você foi adicionado à discussão do ${pront}.`
+    case 'REUNIAO_AGENDADA':
+      return `Reunião de matriciamento agendada para ${formatarDataHora(
+        payload.data_hora
+      )}.`
+    case 'LEMBRETE_REUNIAO':
+      return `Lembrete: você tem uma reunião de matriciamento em ${formatarDataHora(
+        payload.data_hora
+      )}.`
     case 'DECISAO_DESATIVACAO': {
       const alvo = payload.alvo_nome || 'o profissional'
       const dec = payload.status === 'ACEITA' ? 'aceita' : 'recusada'
