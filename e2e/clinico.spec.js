@@ -61,7 +61,12 @@ function paginado(results) {
  * o teste inspecionar o que foi enviado ao backend.
  */
 async function mock(page, me) {
-  const estado = { caso: casoEmDiscussao(), transicaoBody: null, alocarBody: null }
+  const estado = {
+    caso: casoEmDiscussao(),
+    transicaoBody: null,
+    alocarBody: null,
+    comentarios: [],
+  }
 
   // Rota genérica de /auth/ PRIMEIRO: no Playwright a última rota registrada
   // tem precedência, então as específicas (login/me) são registradas depois.
@@ -100,7 +105,19 @@ async function mock(page, me) {
       }
       return json(route, estado.caso)
     }
-    if (path.endsWith('/comentarios/')) return json(route, [])
+    if (path.endsWith('/comentarios/')) {
+      if (method === 'POST') {
+        const body = JSON.parse(req.postData() || '{}')
+        estado.comentarios.push({
+          id: estado.comentarios.length + 1,
+          texto: body.texto,
+          autor_nome: 'Dra Especialista',
+          created_at: new Date().toISOString(),
+        })
+        return json(route, estado.comentarios.at(-1))
+      }
+      return json(route, estado.comentarios)
+    }
     if (path.endsWith('/mensagens/')) return json(route, [])
     if (path.endsWith('/anexos/')) return json(route, [])
     if (path.endsWith('/acessos/')) return json(route, [])
@@ -245,5 +262,28 @@ test.describe('Fluxos clínicos', () => {
 
     await expect.poll(() => estado.transicaoBody?.estado).toBe('EM_DISCUSSAO')
     expect(estado.transicaoBody.motivo).toBe('')
+  })
+
+  test('participante comenta na discussão e o comentário aparece na timeline', async ({
+    page,
+  }) => {
+    const estado = await mock(page, usuario('ESPECIALIZADO'))
+    await login(page)
+    await page.goto('/casos/42')
+    await expect(page.getByRole('heading', { name: 'Caso #42' })).toBeVisible()
+
+    // O formulário de comentário fica na aba "Linha do tempo".
+    await page.getByRole('tab', { name: 'Linha do tempo' }).click()
+    await page
+      .getByLabel('Novo comentário')
+      .fill('Sugiro reavaliação medicamentosa.')
+    await page.getByRole('button', { name: 'Comentar' }).click()
+
+    // Backend recebe o texto e a timeline mostra o comentário após o re-fetch.
+    await expect.poll(() => estado.comentarios.length).toBe(1)
+    expect(estado.comentarios[0].texto).toContain('reavaliação medicamentosa')
+    await expect(
+      page.getByText('Sugiro reavaliação medicamentosa.')
+    ).toBeVisible()
   })
 })
