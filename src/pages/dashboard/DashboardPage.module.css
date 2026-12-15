@@ -350,7 +350,8 @@
   flex-shrink: 0;
 }
 
-.prioCell {
+.prioCell,
+.estadoCell {
   display: flex;
   gap: var(--space-1);
   flex-wrap: wrap;

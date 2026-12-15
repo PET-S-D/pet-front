@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
+import { useToast } from '../../contexts/ToastContext'
 import {
   listCasos,
   getPainel,
@@ -62,6 +63,7 @@ function formatarReuniao(iso, comData) {
 
 export default function DashboardPage() {
   const { user } = useAuth()
+  const toast = useToast()
   const navigate = useNavigate()
 
   // filters = inputs do form; applied = filtros que disparam fetch
@@ -188,7 +190,7 @@ export default function DashboardPage() {
       a.click()
       URL.revokeObjectURL(url)
     } catch {
-      // download opcional; falha silenciosa não quebra a agenda
+      toast.error('Não foi possível baixar o arquivo da agenda. Tente de novo.')
     }
   }
 
@@ -477,7 +479,12 @@ export default function DashboardPage() {
                         {c.criador_nome || '—'}
                       </td>
                       <td data-label="Estado">
-                        <Badge caseState={c.estado} withDot />
+                        <div className={styles.estadoCell}>
+                          <Badge caseState={c.estado} withDot />
+                          {c.desfecho_display && (
+                            <Badge variant="neutral">{c.desfecho_display}</Badge>
+                          )}
+                        </div>
                       </td>
                       <td data-label="Prioridade">
                         <div className={styles.prioCell}>
