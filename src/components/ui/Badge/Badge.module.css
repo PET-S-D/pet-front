@@ -32,25 +32,25 @@
 }
 .success {
   background: var(--color-success-bg);
-  color: var(--color-success);
+  color: var(--color-badge-success-text);
 }
 .warning {
   background: var(--color-warning-bg);
-  color: var(--color-warning);
+  color: var(--color-badge-warning-text);
 }
 .danger {
   background: var(--color-danger-bg);
-  color: var(--color-danger);
+  color: var(--color-badge-danger-text);
 }
 
 /* ----- Variantes de estado de Caso (dominio) ----- */
 .case-aberto {
   background: #dbeafe;
-  color: var(--color-case-aberto);
+  color: var(--color-badge-aberto-text);
 }
 .case-em_discussao {
   background: var(--color-warning-bg);
-  color: var(--color-case-em-discussao);
+  color: var(--color-badge-warning-text);
 }
 .case-aguardando_reuniao {
   background: #ede9fe;
@@ -58,13 +58,13 @@
 }
 .case-aguardando_complemento {
   background: #fef9c3;
-  color: var(--color-case-aguardando-complemento);
+  color: var(--color-badge-aguardando-complemento-text);
 }
 .case-encerrado {
   background: var(--color-success-bg);
-  color: var(--color-case-encerrado);
+  color: var(--color-badge-success-text);
 }
 .case-recusado {
   background: var(--color-danger-bg);
-  color: var(--color-case-recusado);
+  color: var(--color-badge-danger-text);
 }

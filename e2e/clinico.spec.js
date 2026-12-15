@@ -218,4 +218,32 @@ test.describe('Fluxos clínicos', () => {
     // Não deve enviar campos de devolutiva na recusa.
     expect(estado.transicaoBody.desfecho).toBeUndefined()
   })
+
+  test('especialista inicia a discussão de um caso ABERTO (sem motivo)', async ({
+    page,
+  }) => {
+    const estado = await mock(page, usuario('ESPECIALIZADO'))
+    estado.caso = { ...estado.caso, estado: 'ABERTO', estado_display: 'Aberto' }
+    await page.route('**/api/casos/*/transicao/', (route) => {
+      estado.transicaoBody = JSON.parse(route.request().postData() || '{}')
+      return json(route, {
+        ...estado.caso,
+        estado: 'EM_DISCUSSAO',
+        estado_display: 'Em discussão',
+      })
+    })
+
+    await login(page)
+    await page.goto('/casos/42')
+    await expect(page.getByRole('heading', { name: 'Caso #42' })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Iniciar discussão' }).click()
+    const modal = page.getByRole('dialog')
+    // Ação sem motivo: não há campo obrigatório, confirma direto.
+    await expect(modal.getByLabel('Motivo')).toHaveCount(0)
+    await modal.getByRole('button', { name: 'Confirmar' }).click()
+
+    await expect.poll(() => estado.transicaoBody?.estado).toBe('EM_DISCUSSAO')
+    expect(estado.transicaoBody.motivo).toBe('')
+  })
 })

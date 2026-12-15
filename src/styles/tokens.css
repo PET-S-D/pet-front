@@ -51,6 +51,15 @@
   --color-case-encerrado: #16a34a;
   --color-case-recusado: #dc2626;
 
+  /* Texto AA (contraste >= 4.5:1) para chips/badges sobre os fundos claros
+     acima — os tokens de estado servem a preenchimentos/bordas/mapa e são
+     claros demais como texto em fundo claro. */
+  --color-badge-success-text: #166534;
+  --color-badge-warning-text: #92400e;
+  --color-badge-danger-text: #b91c1c;
+  --color-badge-aberto-text: #1d4ed8;
+  --color-badge-aguardando-complemento-text: #854d0e;
+
   /* -------- TIPOGRAFIA -------- */
   --font-family-base:
     'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

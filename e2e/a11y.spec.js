@@ -130,4 +130,47 @@ test.describe('Acessibilidade (axe-core)', () => {
     const graves = await analisar(page)
     expect(graves, JSON.stringify(graves, null, 2)).toEqual([])
   })
+
+  test('detalhe do caso sem violações serious/critical', async ({ page }) => {
+    await mock(page)
+    // Rotas específicas do detalhe registradas depois (última vence no Playwright).
+    const CASO = {
+      id: 42,
+      prontuario: '11144477735',
+      estado: 'EM_DISCUSSAO',
+      estado_display: 'Em discussão',
+      descricao: 'Paciente encaminhado para discussão com o especialista.',
+      criador: 99,
+      criador_nome: 'Maria APS',
+      responsavel: null,
+      responsavel_nome: null,
+      unidade_destino: 2,
+      created_at: '2026-09-01T12:00:00Z',
+      unidade_origem_detail: { id: 1, nome: 'UBS Central' },
+      unidade_destino_detail: { id: 2, nome: 'CAPS II' },
+      historico: [],
+    }
+    await page.route('**/api/casos/**', (route) => {
+      const path = new URL(route.request().url()).pathname
+      if (path.endsWith('/especialistas-unidade/'))
+        return json(route, [{ id: 10, nome: 'Dra Especialista' }])
+      if (
+        path.endsWith('/comentarios/') ||
+        path.endsWith('/mensagens/') ||
+        path.endsWith('/anexos/') ||
+        path.endsWith('/acessos/') ||
+        path.endsWith('/participantes/')
+      )
+        return json(route, [])
+      if (path.endsWith('/resumo/')) return json(route, { texto: '', destaques: [] })
+      if (/\/api\/casos\/\d+\/$/.test(path)) return json(route, CASO)
+      return json(route, paginado([CASO]))
+    })
+
+    await login(page)
+    await page.goto('/casos/42')
+    await expect(page.getByRole('heading', { name: 'Caso #42' })).toBeVisible()
+    const graves = await analisar(page)
+    expect(graves, JSON.stringify(graves, null, 2)).toEqual([])
+  })
 })
