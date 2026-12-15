@@ -13,9 +13,16 @@ export function getEstadoLabel(value) {
   return ESTADOS.find((e) => e.value === value)?.label ?? value
 }
 
-export function listCasos({ estado = '', unidade = '', ativos = false, page = 1 } = {}) {
+export function listCasos({
+  estado = '',
+  desfecho = '',
+  unidade = '',
+  ativos = false,
+  page = 1,
+} = {}) {
   const params = { page }
   if (estado) params.estado = estado
+  if (desfecho) params.desfecho = desfecho
   if (unidade) params.unidade = unidade
   if (ativos) params.ativos = 'true'
   return api.get('/casos/', { params })

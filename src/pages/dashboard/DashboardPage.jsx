@@ -77,9 +77,14 @@ export default function DashboardPage() {
   const [filters, setFilters] = useState({
     search: '',
     estado: '',
+    desfecho: '',
     ativos: ativosInicial,
   })
-  const [applied, setApplied] = useState({ estado: '', ativos: ativosInicial })
+  const [applied, setApplied] = useState({
+    estado: '',
+    desfecho: '',
+    ativos: ativosInicial,
+  })
   const [search, setSearch] = useState('')
 
   const [casos, setCasos] = useState([])
@@ -148,6 +153,7 @@ export default function DashboardPage() {
       try {
         const { data } = await listCasos({
           estado: applied.estado,
+          desfecho: applied.desfecho,
           ativos: applied.ativos,
           page,
         })
@@ -203,7 +209,11 @@ export default function DashboardPage() {
     e.preventDefault()
     setSearch(filters.search)
     // dispara fetch via useCallback
-    setApplied({ estado: filters.estado, ativos: filters.ativos })
+    setApplied({
+      estado: filters.estado,
+      desfecho: filters.desfecho,
+      ativos: filters.ativos,
+    })
     try {
       localStorage.setItem('dashboard.ativos', String(filters.ativos))
     } catch {
@@ -407,6 +417,20 @@ export default function DashboardPage() {
                 </option>
               ))}
             </select>
+            {ehGestor && (
+              <select
+                name="desfecho"
+                value={filters.desfecho}
+                onChange={handleFilterChange}
+                className={styles.select}
+                aria-label="Filtrar por desfecho"
+              >
+                <option value="">Todos os desfechos</option>
+                <option value="RESOLVIDO_APS">Resolvido na APS</option>
+                <option value="ENCAMINHADO">Encaminhado</option>
+                <option value="OUTRO">Outro</option>
+              </select>
+            )}
             {ehGestor && (
               <label className={styles.ativosToggle}>
                 <input
