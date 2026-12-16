@@ -22,6 +22,7 @@ import {
   getGeografico,
   getCargaUnidades,
   exportarCasos,
+  exportarRelatorioPdf,
 } from '../../services/relatoriosService'
 import { listUnidades } from '../../services/unidadesService'
 import { Button, Card, CardBody, CardHeader } from '../../components/ui'
@@ -134,7 +135,11 @@ export default function RelatoriosPage() {
     setExportando(formato)
     setExportError('')
     try {
-      await exportarCasos(formato, applied)
+      if (formato === 'pdf') {
+        await exportarRelatorioPdf(applied)
+      } else {
+        await exportarCasos(formato, applied)
+      }
     } catch {
       setExportError('Erro ao exportar o relatório.')
     } finally {
@@ -204,6 +209,15 @@ export default function RelatoriosPage() {
           </p>
         </div>
         <div className={styles.exportActions}>
+          <Button
+            variant="primary"
+            size="md"
+            loading={exportando === 'pdf'}
+            disabled={loading || !!exportando}
+            onClick={() => handleExport('pdf')}
+          >
+            Relatório executivo (PDF)
+          </Button>
           <Button
             variant="secondary"
             size="md"
