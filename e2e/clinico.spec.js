@@ -219,6 +219,32 @@ test.describe('Fluxos clínicos', () => {
     await expect(page.getByText('Sem responsável definido')).toBeHidden()
   })
 
+  test('badge de alocação pendente aparece quando há solicitação em aberto', async ({
+    page,
+  }) => {
+    const estado = await mock(page, usuario('GESTOR'))
+    // Gestor abriu uma solicitação que aguarda aprovação do admin: o detalhe
+    // expõe alocacao_pendente e o bloco do responsável mostra o badge.
+    estado.caso = {
+      ...estado.caso,
+      alocacao_pendente: {
+        especialista_nome: 'Dra Especialista',
+        solicitante_nome: 'Gestor Teste',
+        created_at: new Date().toISOString(),
+      },
+    }
+    await login(page)
+    await page.goto('/casos/42')
+
+    await expect(page.getByRole('heading', { name: 'Caso #42' })).toBeVisible()
+    await expect(
+      page.getByText('Alocação pendente de aprovação')
+    ).toBeVisible()
+    await expect(
+      page.getByText('Dra Especialista aguardando aprovação do admin.')
+    ).toBeVisible()
+  })
+
   test('especialista recusa um caso ABERTO informando o motivo', async ({
     page,
   }) => {

@@ -848,6 +848,18 @@
   border-left: 4px solid var(--color-navy);
 }
 
+.alocacaoPendente {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.alocacaoPendenteTexto {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-600);
+}
+
 .responsavelAcoes {
   display: flex;
   align-items: flex-end;
