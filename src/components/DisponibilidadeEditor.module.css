@@ -126,12 +126,12 @@
 }
 
 /* Hover em célula vazia: prévia verde-clara = "clicar marca este horário". */
-.celula:not(.celulaAtiva):hover {
+.celula:not(.celulaAtiva):not(.celulaRemovida):hover {
   background: var(--color-success-bg, #dcfce7);
 }
 
 /* "+" discreto no hover, reforçando que o clique adiciona o horário. */
-.celula:not(.celulaAtiva):hover::after {
+.celula:not(.celulaAtiva):not(.celulaRemovida):hover::after {
   content: '+';
   position: absolute;
   inset: 0;
@@ -155,6 +155,22 @@
 
 .celulaAtiva:hover {
   background: var(--color-success-strong, #15803d);
+}
+
+/* Faixa marcada mas ainda NAO salva: verde mais claro + contorno tracejado. */
+.celulaPendente {
+  background: var(--color-success-light, #86efac);
+  box-shadow: inset 0 0 0 1px var(--color-success, #16a34a);
+}
+
+.celulaPendente:hover {
+  background: var(--color-success-light, #86efac);
+}
+
+/* Faixa que estava salva e foi desmarcada: some ao salvar (marca em vermelho). */
+.celulaRemovida {
+  background: var(--color-danger-bg, #fee2e2);
+  box-shadow: inset 0 0 0 1px var(--color-danger, #dc2626);
 }
 
 .celula:focus-visible {
@@ -188,6 +204,12 @@
 .legendaCorLivre {
   background: var(--color-success, #16a34a);
   border-color: var(--color-success, #16a34a);
+}
+
+.legendaCorPendente {
+  background: var(--color-success-light, #86efac);
+  border-color: var(--color-success, #16a34a);
+  border-style: dashed;
 }
 
 /* ---- Ações ---- */
