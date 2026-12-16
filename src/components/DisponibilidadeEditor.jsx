@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Button } from './ui'
+import { Button, Badge } from './ui'
 import { useToast } from '../contexts/ToastContext'
 import {
   DIAS_SEMANA,
@@ -97,6 +97,8 @@ export default function DisponibilidadeEditor() {
   const [pintura, setPintura] = useState(null)
 
   const alterado = serializar(grade) !== baseline
+  // Estado salvo (baseline) por célula, para destacar o que ainda não foi salvo.
+  const salvoArrays = JSON.parse(baseline)
 
   useEffect(() => {
     getMinhaDisponibilidade()
@@ -200,14 +202,22 @@ export default function DisponibilidadeEditor() {
         role="status"
         aria-live="polite"
       >
-        <span className={styles.statusIcone} aria-hidden="true">
-          {alterado ? '●' : '✓'}
-        </span>
-        <span>
-          {alterado
-            ? 'Alterações não salvas — clique em “Salvar disponibilidade”.'
-            : 'Agenda salva. Tudo certo.'}
-        </span>
+        {alterado ? (
+          <>
+            <Badge variant="warning">Não salvo</Badge>
+            <span>
+              Alteração não concluída — clique em “Salvar disponibilidade”
+              para confirmar.
+            </span>
+          </>
+        ) : (
+          <>
+            <span className={styles.statusIcone} aria-hidden="true">
+              ✓
+            </span>
+            <span>Agenda salva. Tudo certo.</span>
+          </>
+        )}
       </div>
 
       <div
@@ -243,7 +253,7 @@ export default function DisponibilidadeEditor() {
         </div>
 
         {/* Colunas de dias com as células */}
-        {DIAS_SEMANA.map((d) => (
+        {DIAS_SEMANA.map((d, di) => (
           <div
             key={`c-${d.valor}`}
             className={styles.coluna}
@@ -253,9 +263,14 @@ export default function DisponibilidadeEditor() {
             {grade[d.valor].map((ativo, idx) => {
               const horaCheia =
                 (HORA_INICIO * 60 + idx * SLOT_MIN) % 60 === 0
+              const salvoAtivo = !!salvoArrays[di]?.[idx]
+              const pendenteAdd = ativo && !salvoAtivo
+              const pendenteRem = !ativo && salvoAtivo
               const classes = [
                 styles.celula,
                 ativo ? styles.celulaAtiva : '',
+                pendenteAdd ? styles.celulaPendente : '',
+                pendenteRem ? styles.celulaRemovida : '',
                 horaCheia ? styles.celulaHora : '',
               ]
                 .filter(Boolean)
@@ -268,7 +283,7 @@ export default function DisponibilidadeEditor() {
                   aria-pressed={ativo}
                   title={`${slotParaHora(idx)} — clique para ${
                     ativo ? 'desmarcar' : 'marcar como livre'
-                  }`}
+                  }${pendenteAdd || pendenteRem ? ' (não salvo)' : ''}`}
                   aria-label={`${d.nome} ${slotParaHora(idx)} ${
                     ativo ? '(livre)' : '(indisponível)'
                   }`}
@@ -293,8 +308,16 @@ export default function DisponibilidadeEditor() {
       <div className={styles.legenda}>
         <span className={styles.legendaItem}>
           <span className={`${styles.legendaCor} ${styles.legendaCorLivre}`} />
-          Livre
+          Livre (salvo)
         </span>
+        {alterado && (
+          <span className={styles.legendaItem}>
+            <span
+              className={`${styles.legendaCor} ${styles.legendaCorPendente}`}
+            />
+            Não salvo
+          </span>
+        )}
         <span className={styles.legendaItem}>
           <span className={styles.legendaCor} />
           Indisponível

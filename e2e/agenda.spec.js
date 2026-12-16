@@ -73,7 +73,10 @@ test('agenda sinaliza estado salvo e alterações pendentes', async ({ page }) =
   })
   await celula.click()
   await expect(
-    page.getByText('Alterações não salvas', { exact: false })
+    page.getByText('Alteração não concluída', { exact: false })
+  ).toBeVisible()
+  await expect(
+    page.getByRole('status').getByText('Não salvo')
   ).toBeVisible()
   await expect(salvar).toBeEnabled()
 
