@@ -12,6 +12,8 @@ import {
   CardHeader,
   EmptyState,
 } from '../../../components/ui'
+import { formatarCpf, digitosCpf } from '../../../utils/cpf'
+import { formatarDataHora } from '../../../utils/data'
 import styles from './AuditoriaPacientePage.module.css'
 
 const PERFIL = {
@@ -21,26 +23,24 @@ const PERFIL = {
   ADMIN: { rotulo: 'Admin', variant: 'danger' },
 }
 
-function dataHora(iso) {
-  return iso ? new Date(iso).toLocaleString('pt-BR') : '—'
-}
-
 export default function AuditoriaPacientePage() {
   const toast = useToast()
   const [cpf, setCpf] = useState('')
   const [loading, setLoading] = useState(false)
   const [resultado, setResultado] = useState(null)
 
+  const digitos = digitosCpf(cpf)
+  const cpfCompleto = digitos.length === 11
+
   async function buscar(e) {
     e.preventDefault()
-    const limpo = cpf.replace(/\D/g, '')
-    if (limpo.length !== 11) {
+    if (!cpfCompleto) {
       toast.error('Informe um CPF com 11 dígitos.')
       return
     }
     setLoading(true)
     try {
-      const { data } = await getAcessosPaciente(limpo)
+      const { data } = await getAcessosPaciente(digitos)
       setResultado(data)
     } catch (err) {
       toast.error(
@@ -78,23 +78,32 @@ export default function AuditoriaPacientePage() {
           <form className={styles.form} onSubmit={buscar}>
             <input
               className={styles.input}
-              value={cpf}
-              onChange={(e) => setCpf(e.target.value)}
-              placeholder="CPF do paciente"
+              value={formatarCpf(cpf)}
+              onChange={(e) => setCpf(digitosCpf(e.target.value))}
+              placeholder="000.000.000-00"
               inputMode="numeric"
               aria-label="CPF do paciente"
             />
-            <Button type="submit" variant="primary" loading={loading}>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={loading}
+              disabled={!cpfCompleto}
+            >
               Consultar
             </Button>
           </form>
+          <p className={styles.hint}>
+            Digite os 11 números do CPF do paciente. A máscara é preenchida
+            automaticamente.
+          </p>
         </CardBody>
       </Card>
 
       {resultado && (
         <Card>
           <CardHeader
-            title={`Acessos — CPF ${resultado.cpf} (${resultado.casos} caso(s))`}
+            title={`Acessos — CPF ${formatarCpf(resultado.cpf)} (${resultado.casos} caso(s))`}
             action={
               resultado.acessos.length > 0 && (
                 <Button variant="secondary" size="sm" onClick={exportarCsv}>
@@ -117,13 +126,21 @@ export default function AuditoriaPacientePage() {
                         <Badge variant={p.variant}>{p.rotulo}</Badge>
                       </div>
                       <span className={styles.meta}>
-                        caso #{a.caso_id} · {dataHora(a.quando)}
+                        caso #{a.caso_id} · {formatarDataHora(a.quando)}
                       </span>
                     </li>
                   )
                 })}
               </ul>
             )}
+          </CardBody>
+        </Card>
+      )}
+
+      {!resultado && !loading && (
+        <Card>
+          <CardBody>
+            <EmptyState title="Informe um CPF e clique em Consultar para ver quem acessou os casos do paciente." />
           </CardBody>
         </Card>
       )}
