@@ -107,7 +107,40 @@ test.describe('Acessibilidade (axe-core)', () => {
 
   test('dashboard sem violações serious/critical', async ({ page }) => {
     await mock(page)
+    // Lista com estados variados para que os badges de estado (amarelo/verde/
+    // azul/vermelho) de fato renderizem e sejam varridos pelo axe — guard real
+    // do contraste AA corrigido.
+    const casos = [
+      { estado: 'ABERTO', estado_display: 'Aberto' },
+      { estado: 'EM_DISCUSSAO', estado_display: 'Em discussão' },
+      {
+        estado: 'AGUARDANDO_COMPLEMENTO',
+        estado_display: 'Aguardando complemento',
+      },
+      {
+        estado: 'ENCERRADO',
+        estado_display: 'Encerrado',
+        desfecho_display: 'Resolvido na APS',
+      },
+      { estado: 'RECUSADO', estado_display: 'Recusado' },
+    ].map((c, i) => ({
+      id: i + 1,
+      prontuario: '11144477735',
+      criador_nome: 'Maria APS',
+      descricao: 'Caso de teste',
+      created_at: '2026-09-01T12:00:00Z',
+      unidade_destino_detail: { id: 2, nome: 'CAPS II' },
+      ...c,
+    }))
+    await page.route('**/api/casos/**', (route) => {
+      const path = new URL(route.request().url()).pathname
+      if (path.endsWith('/painel/')) return json(route, [])
+      return json(route, paginado(casos))
+    })
+
     await login(page)
+    // Âncora estável: a tabela de casos renderiza o CPF (e, com ela, os badges).
+    await expect(page.getByText('111.444.777-35').first()).toBeVisible()
     const graves = await analisar(page)
     expect(graves, JSON.stringify(graves, null, 2)).toEqual([])
   })
