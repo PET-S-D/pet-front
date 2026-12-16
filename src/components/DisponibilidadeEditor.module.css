@@ -18,106 +18,7 @@
   font-size: var(--font-size-sm);
 }
 
-.dias {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--space-3);
-}
-
-.dia {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface-muted);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.diaHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.diaNome {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-navy);
-}
-
-.addBtn {
-  border: none;
-  background: none;
-  color: var(--color-cyan-dark);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  padding: var(--space-1);
-  border-radius: var(--radius-sm);
-}
-
-.addBtn:hover {
-  background: var(--color-info-bg);
-}
-
-.semHorario {
-  font-size: var(--font-size-xs);
-  color: var(--color-gray-400);
-  font-style: italic;
-}
-
-.faixas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.faixa {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.time {
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-family-base);
-  font-size: var(--font-size-sm);
-  color: var(--color-gray-700);
-  background: var(--color-surface);
-}
-
-.time:focus-visible {
-  outline: none;
-  border-color: var(--color-cyan);
-  box-shadow: var(--shadow-focus);
-}
-
-.ate {
-  font-size: var(--font-size-xs);
-  color: var(--color-gray-500);
-}
-
-.remBtn {
-  margin-left: auto;
-  border: none;
-  background: none;
-  color: var(--color-gray-400);
-  font-size: var(--font-size-lg);
-  line-height: 1;
-  cursor: pointer;
-  padding: 0 var(--space-1);
-}
-
-.remBtn:hover {
-  color: var(--color-danger);
-}
-
+/* ---- Status salvo x alterado ---- */
 .status {
   display: flex;
   align-items: center;
@@ -146,6 +47,129 @@
   border-color: var(--color-badge-warning-text, #92400e);
 }
 
+/* ---- Calendário semanal (estilo Google Agenda) ---- */
+.calendario {
+  --cel-h: 15px;
+  --reg-w: 52px;
+  display: grid;
+  grid-template-columns: var(--reg-w) repeat(7, 1fr);
+  grid-template-rows: auto auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  user-select: none;
+  background: var(--color-surface);
+}
+
+.cantoHeader {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.diaHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.diaNome {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-navy);
+}
+
+.diaResumo {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-400);
+}
+
+.regua {
+  position: relative;
+  background: var(--color-surface-muted);
+}
+
+.reguaHora {
+  position: absolute;
+  top: calc(var(--slot) * var(--cel-h));
+  right: var(--space-2);
+  transform: translateY(-50%);
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+  white-space: nowrap;
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--color-border);
+}
+
+.celula {
+  height: var(--cel-h);
+  border: none;
+  border-bottom: 1px solid var(--color-gray-100);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.08s ease;
+}
+
+.celula:hover {
+  background: var(--color-info-bg, #eff6ff);
+}
+
+.celulaHora {
+  border-top: 1px solid var(--color-border);
+}
+
+.celulaAtiva {
+  background: var(--color-cyan, #22b8cf);
+  border-bottom-color: var(--color-cyan, #22b8cf);
+}
+
+.celulaAtiva:hover {
+  background: var(--color-cyan-dark, #1098ad);
+}
+
+.celula:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: -2px;
+}
+
+/* ---- Legenda ---- */
+.legenda {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-500);
+}
+
+.legendaItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legendaCor {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.legendaCorLivre {
+  background: var(--color-cyan, #22b8cf);
+  border-color: var(--color-cyan, #22b8cf);
+}
+
+/* ---- Ações ---- */
 .acoes {
   display: flex;
   justify-content: flex-end;
