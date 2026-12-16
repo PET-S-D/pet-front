@@ -207,12 +207,15 @@ test.describe('Fluxos clínicos', () => {
     await expect(page.getByRole('heading', { name: 'Caso #42' })).toBeVisible()
     await expect(page.getByText('Sem responsável definido')).toBeVisible()
 
-    await page.getByLabel('Alocar / realocar médico').selectOption('10')
+    // Bloco de responsável/alocação fica em destaque no topo do caso
+    // (fora das abas), de acesso imediato ao abrir o caso.
+    await expect(page.getByLabel('Alocar médico')).toBeVisible()
+    await page.locator('#alocar-medico').selectOption('10')
 
     // O backend recebe o id do médico e o detalhe passa a refletir o responsável:
     // o select fica com o id alocado e o placeholder "sem responsável" some.
     await expect.poll(() => estado.alocarBody?.usuario).toBe('10')
-    await expect(page.getByLabel('Alocar / realocar médico')).toHaveValue('10')
+    await expect(page.locator('#alocar-medico')).toHaveValue('10')
     await expect(page.getByText('Sem responsável definido')).toBeHidden()
   })
 

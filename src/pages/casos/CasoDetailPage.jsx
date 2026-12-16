@@ -626,6 +626,65 @@ export default function CasoDetailPage() {
           )}
         </div>
       </div>
+
+      {(ehEspecialistaDestino || caso.responsavel || podeAlocar) && (
+        <Card className={styles.responsavelDestaque}>
+          <CardBody>
+            <div className={styles.responsavelRow}>
+              <div>
+                <span className={styles.responsavelLabel}>Responsável</span>
+                <span className={styles.responsavelNome}>
+                  {caso.responsavel_nome || 'Sem responsável definido'}
+                </span>
+              </div>
+              <div className={styles.responsavelAcoes}>
+                {podeAlocar && (
+                  <div className={styles.alocarInline}>
+                    <label
+                      htmlFor="alocar-medico"
+                      className={styles.alocarInlineLabel}
+                    >
+                      {caso.responsavel ? 'Realocar médico' : 'Alocar médico'}
+                    </label>
+                    <select
+                      id="alocar-medico"
+                      className={styles.alocarSelect}
+                      value={caso.responsavel || ''}
+                      disabled={mudandoResp}
+                      onChange={(e) => handleAlocar(e.target.value)}
+                    >
+                      <option value="">
+                        Selecione um especialista da unidade
+                      </option>
+                      {especialistasUnidade.map((e) => (
+                        <option key={e.id} value={e.id}>
+                          {e.nome}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {ehEspecialistaDestino && !souResponsavel && (
+                  <Button size="sm" loading={mudandoResp} onClick={handleAssumir}>
+                    Assumir caso
+                  </Button>
+                )}
+                {(souResponsavel || (ehGestorAdmin && caso.responsavel)) && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    loading={mudandoResp}
+                    onClick={handleLiberar}
+                  >
+                    Liberar
+                  </Button>
+                )}
+              </div>
+            </div>
+          </CardBody>
+        </Card>
+      )}
+
       {erroPdf && (
         <div className={styles.errorBox} role="alert">
           {erroPdf}
@@ -694,58 +753,6 @@ export default function CasoDetailPage() {
 
           {aba === 'geral' && (
             <div className={styles.tabPane}>
-      {(ehEspecialistaDestino || caso.responsavel || podeAlocar) && (
-        <Card>
-          <CardBody>
-            <div className={styles.responsavelRow}>
-              <div>
-                <span className={styles.responsavelLabel}>Responsável</span>
-                <span className={styles.responsavelNome}>
-                  {caso.responsavel_nome || 'Sem responsável definido'}
-                </span>
-              </div>
-              {ehEspecialistaDestino && !souResponsavel && (
-                <Button size="sm" loading={mudandoResp} onClick={handleAssumir}>
-                  Assumir caso
-                </Button>
-              )}
-              {(souResponsavel || (ehGestorAdmin && caso.responsavel)) && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={mudandoResp}
-                  onClick={handleLiberar}
-                >
-                  Liberar
-                </Button>
-              )}
-            </div>
-
-            {podeAlocar && (
-              <div className={styles.alocar}>
-                <label htmlFor="alocar-medico" className={styles.responsavelLabel}>
-                  Alocar / realocar médico
-                </label>
-                <select
-                  id="alocar-medico"
-                  className={styles.alocarSelect}
-                  value={caso.responsavel || ''}
-                  disabled={mudandoResp}
-                  onChange={(e) => handleAlocar(e.target.value)}
-                >
-                  <option value="">Selecione um especialista da unidade</option>
-                  {especialistasUnidade.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.nome}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </CardBody>
-        </Card>
-      )}
-
       {resumo?.texto && (
         <Card>
           <CardHeader title="Resumo automático" />
