@@ -256,6 +256,7 @@ export default function CasoDetailPage() {
       const { data } = await alocarCaso(id, usuarioId)
       if (data?.status === 'PENDENTE') {
         toast.success('Solicitação de alocação enviada para aprovação do admin.')
+        await recarregarCaso()
       } else {
         setCaso(data)
         toast.success('Médico alocado ao caso.')
@@ -636,6 +637,16 @@ export default function CasoDetailPage() {
                 <span className={styles.responsavelNome}>
                   {caso.responsavel_nome || 'Sem responsável definido'}
                 </span>
+                {caso.alocacao_pendente && (
+                  <div className={styles.alocacaoPendente}>
+                    <Badge variant="warning">Alocação pendente de aprovação</Badge>
+                    <span className={styles.alocacaoPendenteTexto}>
+                      {caso.alocacao_pendente.especialista_nome
+                        ? `${caso.alocacao_pendente.especialista_nome} aguardando aprovação do admin.`
+                        : 'Aguardando aprovação do admin.'}
+                    </span>
+                  </div>
+                )}
               </div>
               <div className={styles.responsavelAcoes}>
                 {podeAlocar && (
