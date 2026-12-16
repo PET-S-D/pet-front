@@ -54,10 +54,24 @@ export async function exportarCasos(formato = 'csv', filtros = {}) {
     responseType: 'blob',
   })
 
+  baixarBlob(data, `relatorio-casos.${formato}`)
+}
+
+/** Baixa o relatório executivo de indicadores em PDF (S9-06). */
+export async function exportarRelatorioPdf(filtros = {}) {
+  const { data } = await api.get('/relatorios/export-pdf/', {
+    params: montarParams(filtros),
+    responseType: 'blob',
+  })
+  baixarBlob(data, 'relatorio-executivo-matricimente.pdf')
+}
+
+/** Dispara o download de um blob criando um <a download> temporário. */
+function baixarBlob(data, nomeArquivo) {
   const url = window.URL.createObjectURL(new Blob([data]))
   const link = document.createElement('a')
   link.href = url
-  link.download = `relatorio-casos.${formato}`
+  link.download = nomeArquivo
   document.body.appendChild(link)
   link.click()
   link.remove()
