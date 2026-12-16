@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { Button } from './ui'
 import { useToast } from '../contexts/ToastContext'
 import {
@@ -8,105 +8,162 @@ import {
 } from '../services/disponibilidadeService'
 import styles from './DisponibilidadeEditor.module.css'
 
-const BLOCO_PADRAO = { hora_inicio: '08:00', hora_fim: '12:00' }
+// Grade no estilo "Google Agenda": colunas = dias, linhas = faixas de 30 min.
+const HORA_INICIO = 6 // 06:00
+const HORA_FIM = 21 // 21:00
+const SLOT_MIN = 30
+const N_SLOTS = ((HORA_FIM - HORA_INICIO) * 60) / SLOT_MIN
 
-/** Normaliza "HH:MM:SS" (vindo do backend) para "HH:MM". */
-function hhmm(valor) {
-  return (valor || '').slice(0, 5)
+/** Índice do slot (0..N) -> "HH:MM". */
+function slotParaHora(idx) {
+  const total = HORA_INICIO * 60 + idx * SLOT_MIN
+  const h = String(Math.floor(total / 60)).padStart(2, '0')
+  const m = String(total % 60).padStart(2, '0')
+  return `${h}:${m}`
 }
 
-/** Serializa o mapa de dias para comparar estado salvo x atual. */
-function serializar(mapa) {
-  return JSON.stringify(
-    DIAS_SEMANA.map((d) => [d.valor, mapa[d.valor]])
+/** "HH:MM[:SS]" -> índice do slot (arredonda para a grade). */
+function horaParaSlot(valor) {
+  const [h, m] = (valor || '0:0').split(':').map(Number)
+  return Math.round((h * 60 + m - HORA_INICIO * 60) / SLOT_MIN)
+}
+
+/** Grade vazia: cada dia com N_SLOTS células falsas. */
+function gradeVazia() {
+  return Object.fromEntries(
+    DIAS_SEMANA.map((d) => [d.valor, Array(N_SLOTS).fill(false)])
   )
 }
 
-/**
- * Editor da tabela de disponibilidade semanal do profissional.
- * Cada dia tem 0+ faixas de horário (início–fim), adicionáveis/removíveis.
- * Salvar substitui toda a tabela no backend.
- */
+/** Blocos do backend -> grade de células. */
+function blocosParaGrade(blocos) {
+  const grade = gradeVazia()
+  for (const b of blocos) {
+    const ini = Math.max(0, horaParaSlot(b.hora_inicio))
+    const fim = Math.min(N_SLOTS, horaParaSlot(b.hora_fim))
+    for (let i = ini; i < fim; i++) grade[b.dia_semana][i] = true
+  }
+  return grade
+}
+
+/** Grade -> blocos contíguos { dia_semana, hora_inicio, hora_fim }. */
+function gradeParaBlocos(grade) {
+  const blocos = []
+  for (const d of DIAS_SEMANA) {
+    const cel = grade[d.valor]
+    let ini = null
+    for (let i = 0; i <= N_SLOTS; i++) {
+      if (i < N_SLOTS && cel[i]) {
+        if (ini === null) ini = i
+      } else if (ini !== null) {
+        blocos.push({
+          dia_semana: d.valor,
+          hora_inicio: slotParaHora(ini),
+          hora_fim: slotParaHora(i),
+        })
+        ini = null
+      }
+    }
+  }
+  return blocos
+}
+
+function serializar(grade) {
+  return JSON.stringify(DIAS_SEMANA.map((d) => grade[d.valor]))
+}
+
+/** Resumo textual das faixas de um dia (ex.: "08:00–12:00, 14:00–17:00"). */
+function resumoDia(cel) {
+  const faixas = []
+  let ini = null
+  for (let i = 0; i <= N_SLOTS; i++) {
+    if (i < N_SLOTS && cel[i]) {
+      if (ini === null) ini = i
+    } else if (ini !== null) {
+      faixas.push(`${slotParaHora(ini)}–${slotParaHora(i)}`)
+      ini = null
+    }
+  }
+  return faixas
+}
+
 export default function DisponibilidadeEditor() {
   const toast = useToast()
-  // Mapa dia_semana -> array de { hora_inicio, hora_fim }
-  const [porDia, setPorDia] = useState(() =>
-    Object.fromEntries(DIAS_SEMANA.map((d) => [d.valor, []]))
-  )
+  const [grade, setGrade] = useState(gradeVazia)
   const [loading, setLoading] = useState(true)
   const [salvando, setSalvando] = useState(false)
-  // Snapshot do estado salvo no backend, para saber se há alterações pendentes.
-  const [baseline, setBaseline] = useState(() =>
-    serializar(Object.fromEntries(DIAS_SEMANA.map((d) => [d.valor, []])))
-  )
+  const [baseline, setBaseline] = useState(() => serializar(gradeVazia()))
+  // Estado da "pintura" por arrasto: modo = ligar/desligar células.
+  const [pintura, setPintura] = useState(null)
 
-  const alterado = serializar(porDia) !== baseline
+  const alterado = serializar(grade) !== baseline
 
   useEffect(() => {
     getMinhaDisponibilidade()
       .then(({ data }) => {
-        const mapa = Object.fromEntries(DIAS_SEMANA.map((d) => [d.valor, []]))
-        for (const b of data) {
-          mapa[b.dia_semana].push({
-            hora_inicio: hhmm(b.hora_inicio),
-            hora_fim: hhmm(b.hora_fim),
-          })
-        }
-        setPorDia(mapa)
-        setBaseline(serializar(mapa))
+        const g = blocosParaGrade(data)
+        setGrade(g)
+        setBaseline(serializar(g))
       })
       .catch(() => toast.error('Não foi possível carregar sua disponibilidade.'))
       .finally(() => setLoading(false))
   }, [toast])
 
-  function descartar() {
-    const mapa = Object.fromEntries(
-      DIAS_SEMANA.map((d) => [d.valor, []])
-    )
-    for (const [valor, faixas] of JSON.parse(baseline)) {
-      mapa[valor] = faixas.map((b) => ({ ...b }))
+  // Solta o mouse em qualquer lugar: encerra a pintura.
+  useEffect(() => {
+    if (!pintura) return
+    const fim = () => setPintura(null)
+    window.addEventListener('mouseup', fim)
+    window.addEventListener('mouseleave', fim)
+    return () => {
+      window.removeEventListener('mouseup', fim)
+      window.removeEventListener('mouseleave', fim)
     }
-    setPorDia(mapa)
+  }, [pintura])
+
+  const pintar = useCallback((dia, idx, valor) => {
+    setGrade((prev) => {
+      if (prev[dia][idx] === valor) return prev
+      const dias = { ...prev }
+      const col = prev[dia].slice()
+      col[idx] = valor
+      dias[dia] = col
+      return dias
+    })
+  }, [])
+
+  function iniciarPintura(dia, idx) {
+    const valor = !grade[dia][idx]
+    setPintura({ valor })
+    pintar(dia, idx, valor)
   }
 
-  function adicionar(dia) {
-    setPorDia((prev) => ({ ...prev, [dia]: [...prev[dia], { ...BLOCO_PADRAO }] }))
+  function entrarCelula(dia, idx) {
+    if (pintura) pintar(dia, idx, pintura.valor)
   }
 
-  function remover(dia, idx) {
-    setPorDia((prev) => ({
-      ...prev,
-      [dia]: prev[dia].filter((_, i) => i !== idx),
-    }))
+  function alternar(dia, idx) {
+    pintar(dia, idx, !grade[dia][idx])
   }
 
-  function alterar(dia, idx, campo, valor) {
-    setPorDia((prev) => ({
-      ...prev,
-      [dia]: prev[dia].map((b, i) => (i === idx ? { ...b, [campo]: valor } : b)),
-    }))
+  function limparTudo() {
+    setGrade(gradeVazia())
+  }
+
+  function restaurarBaseline() {
+    const arrays = JSON.parse(baseline)
+    const g = gradeVazia()
+    DIAS_SEMANA.forEach((d, i) => {
+      g[d.valor] = arrays[i].slice()
+    })
+    setGrade(g)
   }
 
   async function salvar() {
-    // Valida faixas (fim > início) antes de enviar.
-    const blocos = []
-    for (const d of DIAS_SEMANA) {
-      for (const b of porDia[d.valor]) {
-        if (b.hora_fim <= b.hora_inicio) {
-          toast.error(`Em ${d.nome}, o fim deve ser maior que o início.`)
-          return
-        }
-        blocos.push({
-          dia_semana: d.valor,
-          hora_inicio: b.hora_inicio,
-          hora_fim: b.hora_fim,
-        })
-      }
-    }
     setSalvando(true)
     try {
-      await salvarDisponibilidade(blocos)
-      setBaseline(serializar(porDia))
+      await salvarDisponibilidade(gradeParaBlocos(grade))
+      setBaseline(serializar(grade))
       toast.success('Disponibilidade salva.')
     } catch {
       toast.error('Não foi possível salvar a disponibilidade.')
@@ -119,11 +176,19 @@ export default function DisponibilidadeEditor() {
     return <div className={styles.estado}>Carregando disponibilidade...</div>
   }
 
+  // Marcações de hora cheia (para a régua da esquerda).
+  const horasCheias = []
+  for (let i = 0; i <= N_SLOTS; i++) {
+    if ((HORA_INICIO * 60 + i * SLOT_MIN) % 60 === 0) {
+      horasCheias.push({ idx: i, label: slotParaHora(i) })
+    }
+  }
+
   return (
     <div className={styles.wrap}>
       <p className={styles.ajuda}>
-        Informe os horários em que você costuma estar livre. Usamos isso para
-        sugerir o melhor horário de reunião entre as equipes.
+        Clique (ou arraste) nas faixas de horário em que você costuma estar
+        livre. Usamos isso para sugerir o melhor horário de reunião.
       </p>
 
       <div
@@ -143,66 +208,106 @@ export default function DisponibilidadeEditor() {
         </span>
       </div>
 
-      <div className={styles.dias}>
-        {DIAS_SEMANA.map((d) => (
-          <div key={d.valor} className={styles.dia}>
-            <div className={styles.diaHeader}>
-              <span className={styles.diaNome}>{d.nome}</span>
-              <button
-                type="button"
-                className={styles.addBtn}
-                onClick={() => adicionar(d.valor)}
-              >
-                + horário
-              </button>
+      <div
+        className={styles.calendario}
+        style={{ '--n-slots': N_SLOTS }}
+        onMouseLeave={() => pintura && setPintura(null)}
+      >
+        {/* Cabeçalho: canto vazio + dias */}
+        <div className={styles.cantoHeader} />
+        {DIAS_SEMANA.map((d) => {
+          const faixas = resumoDia(grade[d.valor])
+          return (
+            <div key={`h-${d.valor}`} className={styles.diaHeader}>
+              <span className={styles.diaNome}>{d.curto}</span>
+              <span className={styles.diaResumo}>
+                {faixas.length === 0 ? '—' : `${faixas.length}x`}
+              </span>
             </div>
+          )
+        })}
 
-            {porDia[d.valor].length === 0 ? (
-              <span className={styles.semHorario}>Indisponível</span>
-            ) : (
-              <ul className={styles.faixas}>
-                {porDia[d.valor].map((b, idx) => (
-                  <li key={idx} className={styles.faixa}>
-                    <input
-                      type="time"
-                      value={b.hora_inicio}
-                      onChange={(e) =>
-                        alterar(d.valor, idx, 'hora_inicio', e.target.value)
-                      }
-                      className={styles.time}
-                      aria-label={`${d.nome} — início`}
-                    />
-                    <span className={styles.ate}>até</span>
-                    <input
-                      type="time"
-                      value={b.hora_fim}
-                      onChange={(e) =>
-                        alterar(d.valor, idx, 'hora_fim', e.target.value)
-                      }
-                      className={styles.time}
-                      aria-label={`${d.nome} — fim`}
-                    />
-                    <button
-                      type="button"
-                      className={styles.remBtn}
-                      onClick={() => remover(d.valor, idx)}
-                      aria-label="Remover horário"
-                    >
-                      ×
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+        {/* Régua de horas */}
+        <div className={styles.regua}>
+          {horasCheias.map((h) => (
+            <span
+              key={h.idx}
+              className={styles.reguaHora}
+              style={{ '--slot': h.idx }}
+            >
+              {h.label}
+            </span>
+          ))}
+        </div>
+
+        {/* Colunas de dias com as células */}
+        {DIAS_SEMANA.map((d) => (
+          <div
+            key={`c-${d.valor}`}
+            className={styles.coluna}
+            role="group"
+            aria-label={d.nome}
+          >
+            {grade[d.valor].map((ativo, idx) => {
+              const horaCheia =
+                (HORA_INICIO * 60 + idx * SLOT_MIN) % 60 === 0
+              const classes = [
+                styles.celula,
+                ativo ? styles.celulaAtiva : '',
+                horaCheia ? styles.celulaHora : '',
+              ]
+                .filter(Boolean)
+                .join(' ')
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  className={classes}
+                  aria-pressed={ativo}
+                  aria-label={`${d.nome} ${slotParaHora(idx)} ${
+                    ativo ? '(livre)' : '(indisponível)'
+                  }`}
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    iniciarPintura(d.valor, idx)
+                  }}
+                  onMouseEnter={() => entrarCelula(d.valor, idx)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      alternar(d.valor, idx)
+                    }
+                  }}
+                />
+              )
+            })}
           </div>
         ))}
       </div>
 
+      <div className={styles.legenda}>
+        <span className={styles.legendaItem}>
+          <span className={`${styles.legendaCor} ${styles.legendaCorLivre}`} />
+          Livre
+        </span>
+        <span className={styles.legendaItem}>
+          <span className={styles.legendaCor} />
+          Indisponível
+        </span>
+      </div>
+
       <div className={styles.acoes}>
+        <Button
+          variant="ghost"
+          onClick={limparTudo}
+          disabled={salvando}
+        >
+          Limpar tudo
+        </Button>
         {alterado && (
           <Button
             variant="secondary"
-            onClick={descartar}
+            onClick={restaurarBaseline}
             disabled={salvando}
           >
             Descartar alterações

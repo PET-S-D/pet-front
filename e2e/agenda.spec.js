@@ -67,8 +67,11 @@ test('agenda sinaliza estado salvo e alterações pendentes', async ({ page }) =
   await expect(page.getByText('Agenda salva. Tudo certo.')).toBeVisible()
   await expect(salvar).toBeDisabled()
 
-  // Ao adicionar um horário, passa a sinalizar alterações pendentes.
-  await page.getByRole('button', { name: '+ horário' }).first().click()
+  // Pintar uma célula da grade (Segunda 08:00) sinaliza alterações pendentes.
+  const celula = page.getByRole('button', {
+    name: /Segunda-feira 08:00/,
+  })
+  await celula.click()
   await expect(
     page.getByText('Alterações não salvas', { exact: false })
   ).toBeVisible()
@@ -80,7 +83,7 @@ test('agenda sinaliza estado salvo e alterações pendentes', async ({ page }) =
   await expect(salvar).toBeDisabled()
 
   // Alterar de novo e salvar: envia ao backend e volta ao estado salvo.
-  await page.getByRole('button', { name: '+ horário' }).first().click()
+  await page.getByRole('button', { name: /Segunda-feira 08:00/ }).click()
   await expect(salvar).toBeEnabled()
   await salvar.click()
   await expect.poll(() => salvou).toBe(true)
