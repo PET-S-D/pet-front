@@ -15,6 +15,13 @@ function hhmm(valor) {
   return (valor || '').slice(0, 5)
 }
 
+/** Serializa o mapa de dias para comparar estado salvo x atual. */
+function serializar(mapa) {
+  return JSON.stringify(
+    DIAS_SEMANA.map((d) => [d.valor, mapa[d.valor]])
+  )
+}
+
 /**
  * Editor da tabela de disponibilidade semanal do profissional.
  * Cada dia tem 0+ faixas de horário (início–fim), adicionáveis/removíveis.
@@ -28,6 +35,12 @@ export default function DisponibilidadeEditor() {
   )
   const [loading, setLoading] = useState(true)
   const [salvando, setSalvando] = useState(false)
+  // Snapshot do estado salvo no backend, para saber se há alterações pendentes.
+  const [baseline, setBaseline] = useState(() =>
+    serializar(Object.fromEntries(DIAS_SEMANA.map((d) => [d.valor, []])))
+  )
+
+  const alterado = serializar(porDia) !== baseline
 
   useEffect(() => {
     getMinhaDisponibilidade()
@@ -40,10 +53,21 @@ export default function DisponibilidadeEditor() {
           })
         }
         setPorDia(mapa)
+        setBaseline(serializar(mapa))
       })
       .catch(() => toast.error('Não foi possível carregar sua disponibilidade.'))
       .finally(() => setLoading(false))
   }, [toast])
+
+  function descartar() {
+    const mapa = Object.fromEntries(
+      DIAS_SEMANA.map((d) => [d.valor, []])
+    )
+    for (const [valor, faixas] of JSON.parse(baseline)) {
+      mapa[valor] = faixas.map((b) => ({ ...b }))
+    }
+    setPorDia(mapa)
+  }
 
   function adicionar(dia) {
     setPorDia((prev) => ({ ...prev, [dia]: [...prev[dia], { ...BLOCO_PADRAO }] }))
@@ -82,6 +106,7 @@ export default function DisponibilidadeEditor() {
     setSalvando(true)
     try {
       await salvarDisponibilidade(blocos)
+      setBaseline(serializar(porDia))
       toast.success('Disponibilidade salva.')
     } catch {
       toast.error('Não foi possível salvar a disponibilidade.')
@@ -100,6 +125,23 @@ export default function DisponibilidadeEditor() {
         Informe os horários em que você costuma estar livre. Usamos isso para
         sugerir o melhor horário de reunião entre as equipes.
       </p>
+
+      <div
+        className={`${styles.status} ${
+          alterado ? styles.statusAlterado : styles.statusOk
+        }`}
+        role="status"
+        aria-live="polite"
+      >
+        <span className={styles.statusIcone} aria-hidden="true">
+          {alterado ? '●' : '✓'}
+        </span>
+        <span>
+          {alterado
+            ? 'Alterações não salvas — clique em “Salvar disponibilidade”.'
+            : 'Agenda salva. Tudo certo.'}
+        </span>
+      </div>
 
       <div className={styles.dias}>
         {DIAS_SEMANA.map((d) => (
@@ -157,7 +199,16 @@ export default function DisponibilidadeEditor() {
       </div>
 
       <div className={styles.acoes}>
-        <Button onClick={salvar} loading={salvando}>
+        {alterado && (
+          <Button
+            variant="secondary"
+            onClick={descartar}
+            disabled={salvando}
+          >
+            Descartar alterações
+          </Button>
+        )}
+        <Button onClick={salvar} loading={salvando} disabled={!alterado}>
           Salvar disponibilidade
         </Button>
       </div>
