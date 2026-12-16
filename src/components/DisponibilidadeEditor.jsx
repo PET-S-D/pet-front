@@ -187,8 +187,10 @@ export default function DisponibilidadeEditor() {
   return (
     <div className={styles.wrap}>
       <p className={styles.ajuda}>
-        Clique (ou arraste) nas faixas de horário em que você costuma estar
-        livre. Usamos isso para sugerir o melhor horário de reunião.
+        Clique em um horário para marcá-lo como livre — ele fica{' '}
+        <strong className={styles.ajudaVerde}>verde</strong>. Clique de novo
+        (ou arraste) para desmarcar. Usamos isso para sugerir o melhor horário
+        de reunião.
       </p>
 
       <div
@@ -264,6 +266,9 @@ export default function DisponibilidadeEditor() {
                   type="button"
                   className={classes}
                   aria-pressed={ativo}
+                  title={`${slotParaHora(idx)} — clique para ${
+                    ativo ? 'desmarcar' : 'marcar como livre'
+                  }`}
                   aria-label={`${d.nome} ${slotParaHora(idx)} ${
                     ativo ? '(livre)' : '(indisponível)'
                   }`}
